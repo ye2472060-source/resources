@@ -3,133 +3,639 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Learning Resources</title>
+<title>系统学习资料库</title>
 <style>
-* { box-sizing: border-box; }
+  /* ================= 1. 极简瑞士风设计令牌 ================= */
+  :root {
+    --bg-page: #fafafa;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f3f4f6;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --border-light: #e5e7eb;
+    --border-hover: #111827;
+    --radius-card: 10px;
+    --radius-pill: 9999px;
+    --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-body {
-  margin: 0;
-  padding: 50px 24px;
-  font-family: Arial, sans-serif;
-  background: #f5f6f8;
-  color: #20242c;
-}
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-.container {
-  max-width: 1100px;
-  margin: auto;
-}
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 56px 24px 96px;
+  }
 
-h1 { font-size: 32px; }
-.subtitle { color: #777; margin-bottom: 35px; }
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
-}
+  /* ================= 2. 顶部极简页头与语言切换 ================= */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
 
-.card {
-  display: block;
-  padding: 24px;
-  background: white;
-  border: 1px solid #e8e8e8;
-  border-radius: 12px;
-  text-decoration: none;
-  color: inherit;
-  transition: .2s;
-}
+  .header-text h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
 
-.card:hover {
-  transform: translateY(-4px);
-  border-color: #888;
-}
+  .header-text p {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
 
-.card h3 { margin: 0 0 10px; }
-.card p { color: #888; font-size: 13px; }
+  /* 纯中 / 纯英切换开关 */
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-subtle);
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
 
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .lang-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ================= 3. 分类筛选与精简搜索栏 ================= */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 24px;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .tab-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+  }
+
+  .tab-btn.active {
+    background: var(--text-primary);
+    color: #ffffff;
+  }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 7px 14px 7px 34px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-pill);
+    outline: none;
+    transition: var(--transition);
+  }
+
+  .search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-input:focus {
+    border-color: var(--text-primary);
+  }
+
+  /* ================= 4. 主题分类区块与统一规范卡片 ================= */
+  .category-section {
+    margin-bottom: 48px;
+  }
+
+  .category-section.hidden {
+    display: none;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.01em;
+  }
+
+  .section-count {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 22px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+    min-height: 104px;
+  }
+
+  .card.hidden {
+    display: none;
+  }
+
+  .card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.05);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+
+  .card-arrow {
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: var(--transition);
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  .card:hover .card-arrow {
+    color: var(--text-primary);
+    transform: translate(2px, -2px);
+  }
+
+  .card-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* 空状态 */
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 64px 20px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .empty-state.visible {
+    display: block;
+  }
+
+  /* ================= 5. 响应式适配 ================= */
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 36px 16px 64px;
+    }
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .search-wrap {
+      width: 100%;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 </head>
 
 <body>
 <div class="container">
 
-<h1>Learning Resources</h1>
-<p class="subtitle">Knowledge Library · Learning & Growth</p>
+  <!-- 极简页头与单语切换开关 -->
+  <header class="header">
+    <div class="header-text">
+      <h1 id="pageTitle">系统学习资料库</h1>
+      <p id="pageSubtitle">结构化专题知识体系与多层级学习资料索引</p>
+    </div>
 
-<div class="grid">
+    <div class="lang-switch" role="group" aria-label="Language Switch">
+      <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
 
-<a class="card" href="./ai-information-retrieval-fact-check/">
-<h3>AI信息检索与事实核查</h3>
-<p>AI Information Retrieval & Fact Checking</p>
-</a>
+  <!-- 主题分类筛选与搜索 -->
+  <div class="toolbar">
+    <div class="filter-tabs" id="filterTabs"></div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" class="search-input" placeholder="搜索专题名称..." autocomplete="off">
+    </div>
+  </div>
 
-<a class="card" href="./product-operation-growth-strategy-user-research-retention-monetization/">
-<h3>产品运营与增长策略</h3>
-<p>User Research, Retention & Monetization</p>
-</a>
+  <!-- 主内容区（由脚本根据当前语言与分类动态渲染，确保纯中文或纯英文无混杂） -->
+  <main id="contentRoot"></main>
 
-<a class="card" href="./personal-brand-professional-influence/">
-<h3>个人品牌与专业影响力</h3>
-<p>Personal Brand & Professional Influence</p>
-</a>
-
-<a class="card" href="./sales-negotiation-skills/">
-<h3>销售与谈判能力</h3>
-<p>Sales & Negotiation Skills</p>
-</a>
-
-<a class="card" href="./writing-structured-communication/">
-<h3>写作与结构化表达</h3>
-<p>Writing & Structured Communication</p>
-</a>
-
-<a class="card" href="./cross-border-ecommerce-self-study-guide/">
-<h3>跨境电商自学指南</h3>
-<p>Cross-border E-commerce System Guide</p>
-</a>
-
-<a class="card" href="./ai-era-computer-programming-for-everyone/">
-<h3>AI时代编程学习</h3>
-<p>Computer & Programming Knowledge</p>
-</a>
-
-<a class="card" href="./large-enterprise-organization-work-system/">
-<h3>大型企业组织系统</h3>
-<p>Enterprise Organization & Work System</p>
-</a>
-
-<a class="card" href="./data-analysis-business-decision/">
-<h3>数据分析与商业决策</h3>
-<p>Data Analysis for Business Decision</p>
-</a>
-
-<a class="card" href="./solo-entrepreneurship-one-person-business/">
-<h3>个人创业与一人公司</h3>
-<p>Solo Entrepreneurship & One-Person Business</p>
-</a>
-
-<a class="card" href="./global-business-international-market-research/">
-<h3>全球商业与国际市场</h3>
-<p>Global Business & Market Research</p>
-</a>
-
-<a class="card" href="./ai-career-competitiveness-trend-skill-proof/">
-<h3>AI时代职业竞争力</h3>
-<p>Career Competitiveness System</p>
-</a>
-
-<a class="card" href="./business-analysis-market-research/">
-<h3>商业分析与市场研究</h3>
-<p>Business Analysis & Market Research</p>
-</a>
-
-<a class="card" href="./seo-geo-growth-digital-marketing-system/">
-<h3>SEO+GEO增长与数字营销</h3>
-<p>Website Growth & Digital Marketing</p>
-</a>
+  <div class="empty-state" id="emptyState">未找到匹配的学习资料</div>
 
 </div>
-</div>
+
+<script>
+  /**
+   * 全部 23 份学习资料数据配置
+   * 1. 严格保留您原始代码中的所有 href 链接路径
+   * 2. 统一所有专题的名称规范（去除杂乱后缀，保持名称结构高度一致）
+   * 3. 纯中文 / 纯英文独立字段，切换语言时界面完全纯净无混杂
+   */
+  const UI_TEXT = {
+    zh: {
+      htmlLang: "zh-CN",
+      docTitle: "系统学习资料库",
+      pageTitle: "系统学习资料库",
+      pageSubtitle: "结构化专题知识体系与多层级学习资料索引",
+      allTab: "全部",
+      searchPlaceholder: "搜索专题名称...",
+      moduleLabel: "系统学习资料",
+      countUnit: "项资料",
+      emptyText: "未找到匹配的学习资料"
+    },
+    en: {
+      htmlLang: "en",
+      docTitle: "Learning Resources",
+      pageTitle: "Learning Resources",
+      pageSubtitle: "Structured Knowledge Library & Multi-Level Study Directory",
+      allTab: "All",
+      searchPlaceholder: "Search topics...",
+      moduleLabel: "Systematic Study Resource",
+      countUnit: "Modules",
+      emptyText: "No matching resources found"
+    }
+  };
+
+  const CATEGORIES = [
+    { id: "ai", zh: "AI 与技术能力", en: "AI & Technical Capability" },
+    { id: "business", zh: "商业分析与组织", en: "Business & Organization" },
+    { id: "ecommerce", zh: "跨境电商与独立站", en: "E-Commerce & Independent Sites" },
+    { id: "growth", zh: "营销增长与创业", en: "Growth & Entrepreneurship" },
+    { id: "softskills", zh: "表达与个人影响力", en: "Communication & Influence" }
+  ];
+
+  const RESOURCES = [
+    // 1. AI 与技术能力
+    {
+      category: "ai",
+      href: "./AI-Agent-Automation-Learning-Map/",
+      zh: "AI 智能体与自动化",
+      en: "AI Agent & Automation"
+    },
+    {
+      category: "ai",
+      href: "./ai-career-competitiveness-trend-skill-proof/",
+      zh: "AI 时代职业竞争力",
+      en: "AI-Era Career Competitiveness"
+    },
+    {
+      category: "ai",
+      href: "./ai-era-computer-programming-for-everyone/",
+      zh: "AI 时代计算机与编程",
+      en: "AI-Era Computer Programming"
+    },
+    {
+      category: "ai",
+      href: "./ai-information-retrieval-fact-check/",
+      zh: "AI 信息检索与事实核查",
+      en: "AI Information Retrieval & Fact-Checking"
+    },
+
+    // 2. 商业分析与组织
+    {
+      category: "business",
+      href: "./business-analysis-market-research/",
+      zh: "商业分析与市场研究",
+      en: "Business Analysis & Market Research"
+    },
+    {
+      category: "business",
+      href: "./data-analysis-business-decision/",
+      zh: "数据分析与商业决策",
+      en: "Data Analysis & Business Decision"
+    },
+    {
+      category: "business",
+      href: "./global-business-international-market-research/",
+      zh: "全球商业与国际市场",
+      en: "Global Business & International Markets"
+    },
+    {
+      category: "business",
+      href: "./large-enterprise-organization-work-system/",
+      zh: "大型企业组织与工作系统",
+      en: "Enterprise Organization & Work Systems"
+    },
+    {
+      category: "business",
+      href: "./modern-large-enterprise-analysis/",
+      zh: "现代大型企业结构分析",
+      en: "Modern Large Enterprise Analysis"
+    },
+    {
+      category: "business",
+      href: "./finance-literacy-knowledge-base/",
+      zh: "财经与金融通识",
+      en: "Finance & Economic Literacy"
+    },
+
+    // 3. 跨境电商与独立站
+    {
+      category: "ecommerce",
+      href: "./cross-border-ecommerce-self-study-guide/",
+      zh: "跨境电商系统运营",
+      en: "Cross-Border E-Commerce Operations"
+    },
+    {
+      category: "ecommerce",
+      href: "./amazon-product-research-whitepaper/",
+      zh: "亚马逊选品与市场分析",
+      en: "Amazon Product Research & Analysis"
+    },
+    {
+      category: "ecommerce",
+      href: "./independent-site-operation-knowledge-graph/",
+      zh: "独立站全链路运营",
+      en: "Independent Site Operations"
+    },
+    {
+      category: "ecommerce",
+      href: "./Shopify-dtc-learning-manual/",
+      zh: "Shopify DTC 品牌运营",
+      en: "Shopify DTC Brand Operations"
+    },
+    {
+      category: "ecommerce",
+      href: "./Shopify-store-building-sop/",
+      zh: "Shopify 独立站搭建",
+      en: "Shopify Store Building"
+    },
+    {
+      category: "ecommerce",
+      href: "./WordPress-website-building-sop/",
+      zh: "WordPress 独立站搭建",
+      en: "WordPress Website Building"
+    },
+
+    // 4. 营销增长与创业
+    {
+      category: "growth",
+      href: "./Meta-Google-advertising-sop-guide/",
+      zh: "Meta 与 Google 广告投放",
+      en: "Meta & Google Advertising"
+    },
+    {
+      category: "growth",
+      href: "./seo-geo-growth-digital-marketing-system/",
+      zh: "SEO 与 GEO 数字营销增长",
+      en: "SEO & GEO Digital Marketing Growth"
+    },
+    {
+      category: "growth",
+      href: "./product-operation-growth-strategy-user-research-retention-monetization/",
+      zh: "产品运营与用户增长策略",
+      en: "Product Operations & Growth Strategy"
+    },
+    {
+      category: "growth",
+      href: "./solo-entrepreneurship-one-person-business/",
+      zh: "个人创业与一人公司",
+      en: "Solo Entrepreneurship & One-Person Business"
+    },
+
+    // 5. 表达与个人影响力
+    {
+      category: "softskills",
+      href: "./personal-brand-professional-influence/",
+      zh: "个人品牌与专业影响力",
+      en: "Personal Brand & Professional Influence"
+    },
+    {
+      category: "softskills",
+      href: "./sales-negotiation-skills/",
+      zh: "销售与商业谈判",
+      en: "Sales & Business Negotiation"
+    },
+    {
+      category: "softskills",
+      href: "./writing-structured-communication/",
+      zh: "写作与结构化表达",
+      en: "Writing & Structured Communication"
+    }
+  ];
+
+  // 状态管理
+  let currentLang = localStorage.getItem("lr_lang") || "zh";
+  let activeCategory = "all";
+  let searchQuery = "";
+
+  const filterTabsEl = document.getElementById("filterTabs");
+  const contentRootEl = document.getElementById("contentRoot");
+  const searchInputEl = document.getElementById("searchInput");
+  const emptyStateEl = document.getElementById("emptyState");
+  const langBtns = document.querySelectorAll(".lang-btn");
+
+  function renderTabs() {
+    const t = UI_TEXT[currentLang];
+    const tabs = [
+      { id: "all", label: t.allTab },
+      ...CATEGORIES.map(c => ({ id: c.id, label: c[currentLang] }))
+    ];
+
+    filterTabsEl.innerHTML = tabs.map(tab => `
+      <button type="button" class="tab-btn ${activeCategory === tab.id ? "active" : ""}" data-cat="${tab.id}">
+        ${tab.label}
+      </button>
+    `).join("");
+
+    filterTabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
+        renderTabs();
+        renderContent();
+      });
+    });
+  }
+
+  function renderContent() {
+    const t = UI_TEXT[currentLang];
+    const query = searchQuery.trim().toLowerCase();
+    let totalMatched = 0;
+
+    const html = CATEGORIES.map(cat => {
+      if (activeCategory !== "all" && activeCategory !== cat.id) {
+        return "";
+      }
+
+      const items = RESOURCES.filter(item => {
+        if (item.category !== cat.id) return false;
+        if (!query) return true;
+        // 支持同时按中英文关键词检索，但界面只展示当前选定语言
+        return item.zh.toLowerCase().includes(query) || item.en.toLowerCase().includes(query);
+      });
+
+      if (items.length === 0) return "";
+      totalMatched += items.length;
+
+      const cardsHtml = items.map(item => `
+        <a class="card" href="${item.href}">
+          <div class="card-top">
+            <h3 class="card-title">${item[currentLang]}</h3>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="card-meta">${t.moduleLabel}</div>
+        </a>
+      `).join("");
+
+      return `
+        <section class="category-section">
+          <div class="section-header">
+            <h2 class="section-title">${cat[currentLang]}</h2>
+            <span class="section-count">${items.length} ${t.countUnit}</span>
+          </div>
+          <div class="grid">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+    }).join("");
+
+    contentRootEl.innerHTML = html;
+    emptyStateEl.classList.toggle("visible", totalMatched === 0);
+  }
+
+  function updateLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem("lr_lang", lang);
+
+    const t = UI_TEXT[lang];
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.docTitle;
+    document.getElementById("pageTitle").textContent = t.pageTitle;
+    document.getElementById("pageSubtitle").textContent = t.pageSubtitle;
+    searchInputEl.placeholder = t.searchPlaceholder;
+    emptyStateEl.textContent = t.emptyText;
+
+    langBtns.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
+
+    renderTabs();
+    renderContent();
+  }
+
+  // 事件绑定
+  langBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.lang !== currentLang) {
+        updateLanguage(btn.dataset.lang);
+      }
+    });
+  });
+
+  searchInputEl.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderContent();
+  });
+
+  // 初始化渲染
+  updateLanguage(currentLang);
+</script>
 </body>
 </html>
