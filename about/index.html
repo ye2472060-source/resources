@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于本站 · 知识库</title>
+<style>
+  /* ================= 1. 极简瑞士风设计令牌（与主页保持完全一致） ================= */
+  :root {
+    --bg-page: #fafafa;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f3f4f6;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --border-light: #e5e7eb;
+    --border-hover: #111827;
+    --radius-card: 10px;
+    --radius-pill: 9999px;
+    --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    padding: 56px 24px 96px;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  /* ================= 2. 顶部导航栏 ================= */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .brand {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    display: inline-block;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav-link {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 4px 0;
+    position: relative;
+    transition: var(--transition);
+  }
+
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  .nav-link.active {
+    color: var(--text-primary);
+  }
+
+  .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -21px;
+    height: 1.5px;
+    background: var(--text-primary);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-subtle);
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .lang-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ================= 3. 介绍页主体排版 ================= */
+  .about-hero {
+    max-width: 720px;
+    margin-bottom: 56px;
+  }
+
+  .about-kicker {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+
+  .about-hero h1 {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .about-hero p {
+    font-size: 15.5px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+
+  /* 数据概览条 */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 56px;
+  }
+
+  .stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    padding: 22px 24px;
+  }
+
+  .stat-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* 内容分区 */
+  .content-section {
+    margin-bottom: 56px;
+  }
+
+  .section-heading {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .pillar-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    padding: 24px 26px;
+  }
+
+  .pillar-card h3 {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .pillar-card p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  /* 使用原则列表 */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .guide-item {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    padding: 22px 24px;
+  }
+
+  .guide-item h4 {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .guide-item p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* 返回按钮区 */
+  .cta-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    padding: 28px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .cta-box p {
+    font-size: 14.5px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--text-primary);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.86;
+  }
+
+  .site-footer {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .site-footer a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    color: var(--text-primary);
+  }
+
+  /* ================= 4. 响应式适配 ================= */
+  @media (max-width: 820px) {
+    .pillars-grid,
+    .guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 24px 16px 64px;
+    }
+    .navbar {
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .nav-left {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .nav-links {
+      gap: 14px;
+    }
+    .nav-link.active::after {
+      display: none;
+    }
+    .about-hero h1 {
+      font-size: 25px;
+    }
+    .stats-row {
+      grid-template-columns: 1fr;
+    }
+    .cta-box {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .site-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- 极简顶部导航栏 -->
+  <nav class="navbar" aria-label="Main Navigation">
+    <div class="nav-left">
+      <a href="../index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span id="brandText">知识库</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html" class="nav-link" id="navResources">全部资料</a>
+        <a href="./index.html" class="nav-link active" id="navAbout">关于本站</a>
+      </div>
+    </div>
+
+    <div class="lang-switch" role="group" aria-label="Language Switch">
+      <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </nav>
+
+  <!-- 核心宣言 -->
+  <section class="about-hero">
+    <div class="about-kicker" id="aboutKicker">关于本站</div>
+    <h1 id="aboutTitle">把碎片化的信息，沉淀为可复用的系统化自学资料</h1>
+    <p id="aboutLead">
+      这是一个专注于现代商业认知、AI 时代核心能力、独立站与跨境电商实操，以及个人长期软实力的结构化知识库。每一份专题资料都经过系统拆解，以原理为主线、以可验收的操作与方法论为落点，帮助你摆脱碎片阅读，建立完整的知识坐标系。
+    </p>
+  </section>
+
+  <!-- 核心指标 -->
+  <section class="stats-row" id="statsRow"></section>
+
+  <!-- 编写理念 -->
+  <section class="content-section">
+    <h2 class="section-heading" id="principlesHeading">资料编写与组织原则</h2>
+    <div class="pillars-grid" id="pillarsGrid"></div>
+  </section>
+
+  <!-- 如何使用 -->
+  <section class="content-section">
+    <h2 class="section-heading" id="usageHeading">如何使用这套知识库</h2>
+    <div class="guide-grid" id="guideGrid"></div>
+  </section>
+
+  <!-- 底部行动引导 -->
+  <div class="cta-box">
+    <p id="ctaText">准备好开始系统学习了吗？返回资料目录挑选你当前最需要突破的专题。</p>
+    <a href="../index.html" class="btn-primary" id="ctaBtn">浏览全部学习资料 →</a>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <span id="footerCopyright">知识库 · 系统化自学资料归档</span>
+    <a href="../index.html" id="footerHomeLink">返回首页</a>
+  </footer>
+
+</div>
+
+<script>
+  const ABOUT_DATA = {
+    zh: {
+      htmlLang: "zh-CN",
+      docTitle: "关于本站 · 知识库",
+      brandText: "知识库",
+      navResources: "全部资料",
+      navAbout: "关于本站",
+      aboutKicker: "关于本站",
+      aboutTitle: "把碎片化的信息，沉淀为可复用的系统化自学资料",
+      aboutLead: "这是一个专注于现代商业认知、AI 时代核心能力、独立站与跨境电商实操，以及个人长期软实力的结构化知识库。每一份专题资料都经过系统拆解，以原理为主线、以可验收的操作与方法论为落点，帮助你摆脱碎片阅读，建立完整的知识坐标系。",
+      stats: [
+        { value: "24 项", label: "多层级系统学习专题" },
+        { value: "5 大领域", label: "覆盖技术、商业、电商、增长与软实力" },
+        { value: "持续迭代", label: "围绕核心能力大纲长期更新" }
+      ],
+      principlesHeading: "资料编写与组织原则",
+      pillars: [
+        {
+          title: "体系优先于零散技巧",
+          desc: "不堆砌孤立的碎片问答。每个专题均从底层概念、知识边界与运行机制讲起，先建立全局地图，再进入具体工具与实战环节。"
+        },
+        {
+          title: "多层级渐进式结构",
+          desc: "所有子站点均采用统一的导航与模块化目录设计，涵盖基础导读、核心必修模块、进阶方向、术语词典与参考资料库。"
+        },
+        {
+          title: "以实战与验收为落点",
+          desc: "拒绝空泛理论。无论是独立站建站、广告投放还是数据分析与 AI 工作流，均配备可直接对照执行的步骤与核查清单。"
+        },
+        {
+          title: "极简阅读与双语纯净体验",
+          desc: "全站保持克制的版面设计与清晰的层级留白，支持纯中文与纯英文一键切换，让你将注意力完全聚焦在内容本身。"
+        }
+      ],
+      usageHeading: "如何使用这套知识库",
+      guides: [
+        {
+          title: "按专题顺序通读",
+          desc: "如果你正在系统切入一个全新领域，建议从目录中对应的基础专题开始，按章节顺序完成完整认知构建。"
+        },
+        {
+          title: "作为案头工具书检索",
+          desc: "在日常工作或项目推进遇到卡点时，直接通过主页搜索定位相关专题，查阅对应的标准流程与排错思路。"
+        },
+        {
+          title: "结合路线组合迁移",
+          desc: "参考首页「学习路线」中的跨专题组合，将 AI 工具、商业分析与独立站实操打通，形成复合竞争优势。"
+        }
+      ],
+      ctaText: "准备好开始系统学习了吗？返回资料目录挑选你当前最需要突破的专题。",
+      ctaBtn: "浏览全部学习资料 →",
+      footerCopyright: "知识库 · 系统化自学资料归档",
+      footerHomeLink: "返回首页"
+    },
+    en: {
+      htmlLang: "en",
+      docTitle: "About · Knowledge Library",
+      brandText: "Knowledge Library",
+      navResources: "Resources",
+      navAbout: "About",
+      aboutKicker: "ABOUT THE LIBRARY",
+      aboutTitle: "Turning fragmented information into reusable, systematic study resources",
+      aboutLead: "This is a structured knowledge library dedicated to modern business insight, AI-era core capabilities, independent site and cross-border e-commerce execution, and enduring personal soft skills. Every module is designed around first principles and actionable methodologies to help you build a coherent mental framework.",
+      stats: [
+        { value: "24 Modules", label: "Multi-level systematic study resources" },
+        { value: "5 Domains", label: "Covering AI, Business, E-Commerce, Growth & Soft Skills" },
+        { value: "Living Archive", label: "Continuously expanded along a structured curriculum" }
+      ],
+      principlesHeading: "Design & Curation Principles",
+      pillars: [
+        {
+          title: "Systems Over Isolated Hacks",
+          desc: "Instead of scattered tips, each module starts from foundational mechanics, conceptual boundaries, and mental models before moving into tools and execution."
+        },
+        {
+          title: "Multi-Level Progressive Structure",
+          desc: "Every sub-site follows a consistent documentation architecture featuring learning roadmaps, core modules, specialized tracks, glossaries, and reference indexes."
+        },
+        {
+          title: "Grounded in Verifiable Execution",
+          desc: "From storefront deployment and paid acquisition to data decisions and AI workflows, concepts are paired with concrete steps and checklists."
+        },
+        {
+          title: "Distraction-Free Minimalist Reading",
+          desc: "Designed with Swiss-inspired typographic clarity and a clean single-language toggle so your focus stays entirely on deep learning."
+        }
+      ],
+      usageHeading: "How to Use This Library",
+      guides: [
+        {
+          title: "Read Sequentially for Mastery",
+          desc: "When entering a new domain, follow a module from its foundational chapters through advanced workflows to build complete conceptual clarity."
+        },
+        {
+          title: "Query as a Desk Reference",
+          desc: "When tackling real-world bottlenecks, use the homepage search to jump directly to standard operating procedures and troubleshooting frameworks."
+        },
+        {
+          title: "Combine Cross-Domain Paths",
+          desc: "Follow the curated Learning Paths on the home page to connect AI automation, market research, and digital growth into a compound skill stack."
+        }
+      ],
+      ctaText: "Ready to dive in? Head back to the directory and choose a topic to explore.",
+      ctaBtn: "Explore All Resources →",
+      footerCopyright: "Knowledge Library · Systematic Self-Study Archive",
+      footerHomeLink: "Back to Home"
+    }
+  };
+
+  let currentLang = localStorage.getItem("lr_lang") || "zh";
+  const langBtns = document.querySelectorAll(".lang-btn");
+
+  function renderAbout(lang) {
+    currentLang = lang;
+    localStorage.setItem("lr_lang", lang);
+    const d = ABOUT_DATA[lang];
+
+    document.documentElement.lang = d.htmlLang;
+    document.title = d.docTitle;
+    document.getElementById("brandText").textContent = d.brandText;
+    document.getElementById("navResources").textContent = d.navResources;
+    document.getElementById("navAbout").textContent = d.navAbout;
+    document.getElementById("aboutKicker").textContent = d.aboutKicker;
+    document.getElementById("aboutTitle").textContent = d.aboutTitle;
+    document.getElementById("aboutLead").textContent = d.aboutLead;
+    document.getElementById("principlesHeading").textContent = d.principlesHeading;
+    document.getElementById("usageHeading").textContent = d.usageHeading;
+    document.getElementById("ctaText").textContent = d.ctaText;
+    document.getElementById("ctaBtn").textContent = d.ctaBtn;
+    document.getElementById("footerCopyright").textContent = d.footerCopyright;
+    document.getElementById("footerHomeLink").textContent = d.footerHomeLink;
+
+    document.getElementById("statsRow").innerHTML = d.stats.map(s => `
+      <div class="stat-card">
+        <div class="stat-value">${s.value}</div>
+        <div class="stat-label">${s.label}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("pillarsGrid").innerHTML = d.pillars.map(p => `
+      <div class="pillar-card">
+        <h3>${p.title}</h3>
+        <p>${p.desc}</p>
+      </div>
+    `).join("");
+
+    document.getElementById("guideGrid").innerHTML = d.guides.map(g => `
+      <div class="guide-item">
+        <h4>${g.title}</h4>
+        <p>${g.desc}</p>
+      </div>
+    `).join("");
+
+    langBtns.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
+  }
+
+  langBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.lang !== currentLang) {
+        renderAbout(btn.dataset.lang);
+      }
+    });
+  });
+
+  renderAbout(currentLang);
+</script>
+</body>
+</html>
