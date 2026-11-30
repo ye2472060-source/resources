@@ -40,13 +40,87 @@
     margin: 0 auto;
   }
 
+  /* ================= 1.5 极简顶部导航栏 ================= */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .brand {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    display: inline-block;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav-link {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    cursor: pointer;
+    position: relative;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  .nav-link.active {
+    color: var(--text-primary);
+  }
+
+  .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -21px;
+    height: 1.5px;
+    background: var(--text-primary);
+  }
+
   /* ================= 2. 顶部极简页头与语言切换 ================= */
   .header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: flex-end;
     gap: 24px;
-    margin-bottom: 40px;
+    margin-bottom: 32px;
   }
 
   .header-text h1 {
@@ -271,6 +345,123 @@
     display: block;
   }
 
+  /* ================= 4.5 学习路线 & 更新日志内置极简视图 ================= */
+  .subview {
+    display: none;
+  }
+
+  .subview.active {
+    display: block;
+  }
+
+  .info-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+
+  .info-panel h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .info-panel p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 18px;
+  }
+
+  .path-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .path-node {
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-page);
+    border: 1px solid var(--border-light);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition: var(--transition);
+  }
+
+  .path-node:hover {
+    border-color: var(--border-hover);
+  }
+
+  .path-sep {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .changelog-list {
+    border-left: 1px solid var(--border-light);
+    padding-left: 24px;
+    margin-left: 8px;
+  }
+
+  .changelog-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .changelog-item::before {
+    content: "";
+    position: absolute;
+    left: -28px;
+    top: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-primary);
+  }
+
+  .changelog-date {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .changelog-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .changelog-desc {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+
+  .site-footer {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .site-footer a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    color: var(--text-primary);
+  }
+
   /* ================= 5. 响应式适配 ================= */
   @media (max-width: 900px) {
     .grid {
@@ -280,19 +471,40 @@
 
   @media (max-width: 600px) {
     body {
-      padding: 36px 16px 64px;
+      padding: 24px 16px 64px;
+    }
+    .navbar {
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .nav-left {
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-links {
+      gap: 14px;
+    }
+    .nav-link.active::after {
+      display: none;
     }
     .header {
       flex-direction: column;
       align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 28px;
+      gap: 12px;
+      margin-bottom: 24px;
     }
     .search-wrap {
       width: 100%;
     }
     .grid {
       grid-template-columns: 1fr;
+    }
+    .site-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
     }
   }
 </style>
@@ -301,64 +513,131 @@
 <body>
 <div class="container">
 
-  <!-- 极简页头与单语切换开关 -->
-  <header class="header">
-    <div class="header-text">
-      <h1 id="pageTitle">系统学习资料库</h1>
-      <p id="pageSubtitle">结构化专题知识体系与多层级学习资料索引</p>
+  <!-- 极简顶部导航栏 -->
+  <nav class="navbar" aria-label="Main Navigation">
+    <div class="nav-left">
+      <a href="./index.html" class="brand" id="brandName">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span id="brandText">知识库</span>
+      </a>
+      <div class="nav-links">
+        <button type="button" class="nav-link active" data-view="resources" id="navResources">全部资料</button>
+        <button type="button" class="nav-link" data-view="paths" id="navPaths">学习路线</button>
+        <button type="button" class="nav-link" data-view="changelog" id="navChangelog">更新日志</button>
+        <a href="./about/" class="nav-link" id="navAbout">关于本站</a>
+      </div>
     </div>
 
     <div class="lang-switch" role="group" aria-label="Language Switch">
       <button type="button" class="lang-btn active" data-lang="zh">中文</button>
       <button type="button" class="lang-btn" data-lang="en">EN</button>
     </div>
-  </header>
+  </nav>
 
-  <!-- 主题分类筛选与搜索 -->
-  <div class="toolbar">
-    <div class="filter-tabs" id="filterTabs"></div>
-    <div class="search-wrap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="searchInput" class="search-input" placeholder="搜索专题名称..." autocomplete="off">
+  <!-- 视图 1：全部学习资料 -->
+  <div id="view-resources" class="subview active">
+    <header class="header">
+      <div class="header-text">
+        <h1 id="pageTitle">系统学习资料库</h1>
+        <p id="pageSubtitle">结构化专题知识体系与多层级学习资料索引</p>
+      </div>
+    </header>
+
+    <!-- 主题分类筛选与搜索 -->
+    <div class="toolbar">
+      <div class="filter-tabs" id="filterTabs"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="搜索专题名称..." autocomplete="off">
+      </div>
     </div>
+
+    <!-- 主内容区 -->
+    <main id="contentRoot"></main>
+
+    <div class="empty-state" id="emptyState">未找到匹配的学习资料</div>
   </div>
 
-  <!-- 主内容区（由脚本根据当前语言与分类动态渲染，确保纯中文或纯英文无混杂） -->
-  <main id="contentRoot"></main>
+  <!-- 视图 2：推荐学习路线 -->
+  <div id="view-paths" class="subview">
+    <header class="header">
+      <div class="header-text">
+        <h1 id="pathsTitle">专题学习路线</h1>
+        <p id="pathsSubtitle">按能力进阶顺序组织的推荐阅读组合</p>
+      </div>
+    </header>
+    <div id="pathsRoot"></div>
+  </div>
 
-  <div class="empty-state" id="emptyState">未找到匹配的学习资料</div>
+  <!-- 视图 3：知识库更新日志 -->
+  <div id="view-changelog" class="subview">
+    <header class="header">
+      <div class="header-text">
+        <h1 id="logTitle">更新日志</h1>
+        <p id="logSubtitle">知识库专题收录与结构迭代记录</p>
+      </div>
+    </header>
+    <div id="changelogRoot"></div>
+  </div>
+
+  <!-- 极简页脚 -->
+  <footer class="site-footer">
+    <span id="footerCopyright">知识库 · 系统化自学资料归档</span>
+    <a href="./about/" id="footerAboutLink">了解本站构建理念与使用指南 →</a>
+  </footer>
 
 </div>
 
 <script>
   /**
-   * 全部 23 份学习资料数据配置
-   * 1. 严格保留您原始代码中的所有 href 链接路径
-   * 2. 统一所有专题的名称规范（去除杂乱后缀，保持名称结构高度一致）
-   * 3. 纯中文 / 纯英文独立字段，切换语言时界面完全纯净无混杂
+   * 全部 24 份学习资料数据配置
+   * 1. 严格保留所有原始 href 链接路径
+   * 2. 纯中文 / 纯英文独立字段，切换语言时界面完全纯净无混杂
    */
   const UI_TEXT = {
     zh: {
       htmlLang: "zh-CN",
-      docTitle: "系统学习资料库",
+      docTitle: "知识库 · 系统学习资料",
+      brandText: "知识库",
+      navResources: "全部资料",
+      navPaths: "学习路线",
+      navChangelog: "更新日志",
+      navAbout: "关于本站",
       pageTitle: "系统学习资料库",
       pageSubtitle: "结构化专题知识体系与多层级学习资料索引",
       allTab: "全部",
       searchPlaceholder: "搜索专题名称...",
       moduleLabel: "系统学习资料",
       countUnit: "项资料",
-      emptyText: "未找到匹配的学习资料"
+      emptyText: "未找到匹配的学习资料",
+      pathsTitle: "专题学习路线",
+      pathsSubtitle: "按能力进阶顺序组织的推荐阅读组合",
+      logTitle: "更新日志",
+      logSubtitle: "知识库专题收录与结构迭代记录",
+      footerCopyright: "知识库 · 系统化自学资料归档",
+      footerAboutLink: "了解本站构建理念与使用指南 →"
     },
     en: {
       htmlLang: "en",
-      docTitle: "Learning Resources",
+      docTitle: "Knowledge Library · Learning Resources",
+      brandText: "Knowledge Library",
+      navResources: "Resources",
+      navPaths: "Learning Paths",
+      navChangelog: "Changelog",
+      navAbout: "About",
       pageTitle: "Learning Resources",
       pageSubtitle: "Structured Knowledge Library & Multi-Level Study Directory",
       allTab: "All",
       searchPlaceholder: "Search topics...",
       moduleLabel: "Systematic Study Resource",
       countUnit: "Modules",
-      emptyText: "No matching resources found"
+      emptyText: "No matching resources found",
+      pathsTitle: "Learning Paths",
+      pathsSubtitle: "Curated study sequences organized by capability progression",
+      logTitle: "Changelog",
+      logSubtitle: "Archive updates and structural iterations of the library",
+      footerCopyright: "Knowledge Library · Systematic Self-Study Archive",
+      footerAboutLink: "Read about our methodology & guide →"
     }
   };
 
@@ -526,16 +805,85 @@
     }
   ];
 
+  const LEARNING_PATHS = [
+    {
+      zhTitle: "路线一：独立站从零建站到冷启动增长",
+      enTitle: "Path 1: Building & Scaling an Independent Store from Scratch",
+      zhDesc: "从理解互联网与网页底层运行机制开始，完成建站落地，再接入搜索与广告获客体系。",
+      enDesc: "Start from web fundamentals, build your storefront, and launch search & paid acquisition.",
+      steps: [
+        "./website-learning/",
+        "./Shopify-store-building-sop/",
+        "./independent-site-operation-knowledge-graph/",
+        "./seo-geo-growth-digital-marketing-system/",
+        "./Meta-Google-advertising-sop-guide/"
+      ]
+    },
+    {
+      zhTitle: "路线二：AI 时代个人生产力与工作流重构",
+      enTitle: "Path 2: AI-Era Productivity & Workflow Reconstruction",
+      zhDesc: "建立信息检索核查与编程基础，进一步掌握多智能体自动化工作流，构建不可替代的职业壁垒。",
+      enDesc: "Build fact-checking and coding foundations, master agent automation, and strengthen career moats.",
+      steps: [
+        "./ai-information-retrieval-fact-check/",
+        "./ai-era-computer-programming-for-everyone/",
+        "./AI-Agent-Automation-Learning-Map/",
+        "./ai-career-competitiveness-trend-skill-proof/"
+      ]
+    },
+    {
+      zhTitle: "路线三：一人公司与商业闭环构建",
+      enTitle: "Path 3: One-Person Business & Commercial Loop",
+      zhDesc: "结合市场分析、结构化表达与产品增长思维，跑通最小可行商业模式与个人品牌变现。",
+      enDesc: "Combine market research, structured communication, and product growth to build a solo business.",
+      steps: [
+        "./business-analysis-market-research/",
+        "./writing-structured-communication/",
+        "./product-operation-growth-strategy-user-research-retention-monetization/",
+        "./personal-brand-professional-influence/",
+        "./solo-entrepreneurship-one-person-business/"
+      ]
+    }
+  ];
+
+  const CHANGELOG_ITEMS = [
+    {
+      date: "2026-12",
+      zhTitle: "新增「网站开发与技术基础」专题与全站导航体系",
+      enTitle: "Added Web Development & Technical Foundations and Site Navigation",
+      zhDesc: "上线从原理到独立建站的多层级知识库，重构主页极简双语架构并增设网站介绍页与学习路线视图。",
+      enDesc: "Launched the web fundamentals knowledge base, streamlined the bilingual index, and added About & Learning Paths."
+    },
+    {
+      date: "2026-11",
+      zhTitle: "完善跨境电商与数字营销实操资料库",
+      enTitle: "Completed Cross-Border E-Commerce & Digital Marketing Modules",
+      zhDesc: "整合亚马逊选品、Shopify/WordPress 建站、SEO+GEO 增长及 Meta/Google 广告投放体系。",
+      enDesc: "Integrated Amazon research, Shopify/WordPress building, SEO+GEO growth, and paid ads modules."
+    },
+    {
+      date: "2026-10",
+      zhTitle: "确立 AI 核心能力与商业分析基础框架",
+      enTitle: "Established Core AI Capabilities & Business Analysis Framework",
+      zhDesc: "完成 AI Agent 自动化、信息检索核查、商业分析、数据分析及个人软实力首批 17 项核心专题建设。",
+      enDesc: "Published the initial 17 systematic study modules across AI, business analysis, and personal soft skills."
+    }
+  ];
+
   // 状态管理
   let currentLang = localStorage.getItem("lr_lang") || "zh";
   let activeCategory = "all";
+  let activeView = "resources";
   let searchQuery = "";
 
   const filterTabsEl = document.getElementById("filterTabs");
   const contentRootEl = document.getElementById("contentRoot");
+  const pathsRootEl = document.getElementById("pathsRoot");
+  const changelogRootEl = document.getElementById("changelogRoot");
   const searchInputEl = document.getElementById("searchInput");
   const emptyStateEl = document.getElementById("emptyState");
   const langBtns = document.querySelectorAll(".lang-btn");
+  const navViewBtns = document.querySelectorAll(".nav-link[data-view]");
 
   function renderTabs() {
     const t = UI_TEXT[currentLang];
@@ -572,7 +920,6 @@
       const items = RESOURCES.filter(item => {
         if (item.category !== cat.id) return false;
         if (!query) return true;
-        // 支持同时按中英文关键词检索，但界面只展示当前选定语言
         return item.zh.toLowerCase().includes(query) || item.en.toLowerCase().includes(query);
       });
 
@@ -606,6 +953,52 @@
     emptyStateEl.classList.toggle("visible", totalMatched === 0);
   }
 
+  function renderPaths() {
+    const resourceMap = Object.fromEntries(RESOURCES.map(r => [r.href, r]));
+    pathsRootEl.innerHTML = LEARNING_PATHS.map(path => {
+      const stepsHtml = path.steps.map((href, idx) => {
+        const res = resourceMap[href];
+        if (!res) return "";
+        const arrow = idx < path.steps.length - 1 ? `<span class="path-sep">→</span>` : "";
+        return `<a href="${href}" class="path-node">${res[currentLang]}</a>${arrow}`;
+      }).join("");
+
+      return `
+        <div class="info-panel">
+          <h3>${currentLang === "zh" ? path.zhTitle : path.enTitle}</h3>
+          <p>${currentLang === "zh" ? path.zhDesc : path.enDesc}</p>
+          <div class="path-chain">${stepsHtml}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderChangelog() {
+    changelogRootEl.innerHTML = `
+      <div class="info-panel">
+        <div class="changelog-list">
+          ${CHANGELOG_ITEMS.map(item => `
+            <div class="changelog-item">
+              <div class="changelog-date">${item.date}</div>
+              <div class="changelog-title">${currentLang === "zh" ? item.zhTitle : item.enTitle}</div>
+              <div class="changelog-desc">${currentLang === "zh" ? item.zhDesc : item.enDesc}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function switchView(viewName) {
+    activeView = viewName;
+    navViewBtns.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === viewName);
+    });
+    document.querySelectorAll(".subview").forEach(el => {
+      el.classList.toggle("active", el.id === `view-${viewName}`);
+    });
+  }
+
   function updateLanguage(lang) {
     currentLang = lang;
     localStorage.setItem("lr_lang", lang);
@@ -613,8 +1006,19 @@
     const t = UI_TEXT[lang];
     document.documentElement.lang = t.htmlLang;
     document.title = t.docTitle;
+    document.getElementById("brandText").textContent = t.brandText;
+    document.getElementById("navResources").textContent = t.navResources;
+    document.getElementById("navPaths").textContent = t.navPaths;
+    document.getElementById("navChangelog").textContent = t.navChangelog;
+    document.getElementById("navAbout").textContent = t.navAbout;
     document.getElementById("pageTitle").textContent = t.pageTitle;
     document.getElementById("pageSubtitle").textContent = t.pageSubtitle;
+    document.getElementById("pathsTitle").textContent = t.pathsTitle;
+    document.getElementById("pathsSubtitle").textContent = t.pathsSubtitle;
+    document.getElementById("logTitle").textContent = t.logTitle;
+    document.getElementById("logSubtitle").textContent = t.logSubtitle;
+    document.getElementById("footerCopyright").textContent = t.footerCopyright;
+    document.getElementById("footerAboutLink").textContent = t.footerAboutLink;
     searchInputEl.placeholder = t.searchPlaceholder;
     emptyStateEl.textContent = t.emptyText;
 
@@ -624,6 +1028,8 @@
 
     renderTabs();
     renderContent();
+    renderPaths();
+    renderChangelog();
   }
 
   // 事件绑定
@@ -635,8 +1041,17 @@
     });
   });
 
+  navViewBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchView(btn.dataset.view);
+    });
+  });
+
   searchInputEl.addEventListener("input", (e) => {
     searchQuery = e.target.value;
+    if (activeView !== "resources") {
+      switchView("resources");
+    }
     renderContent();
   });
 
