@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 CMS、WordPress 与 Shopify · 网站开发与技术基础</title>
+<meta name="description" content="CMS 的内容与模板分离原理、WordPress 的 PHP/MySQL 架构与主题插件机制、Shopify 的 SaaS 多租户与 Liquid，以及自建/WordPress/Shopify 选型对比。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/cms-platforms.html" data-title="CMS、WordPress 与 Shopify">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 13</p>
+      <h1>CMS、WordPress 与 Shopify</h1>
+      <p class="lede">大多数真实网站不是手写的，而是由内容管理系统或 SaaS 平台生成。它们把「内容编辑」与「页面渲染」分开，把服务器维护交给软件或厂商。理解这套机制，才能在自建、WordPress、Shopify 之间做出不后悔的选择。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>5–6 小时</li>
+        <li><span>前置知识</span>模块 09、10、12</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>解释 CMS 如何把内容、模板与数据分开，以及它解决了什么问题。</li>
+        <li>描述 WordPress 的请求处理链路与核心数据表，说明主题与插件的作用方式。</li>
+        <li>完成 WordPress 的安装、基础配置、页面搭建与备份。</li>
+        <li>解释 Shopify 的多租户架构、Liquid 模板与平台边界。</li>
+        <li>在自建开发、WordPress、Shopify 之间，按成本、控制权、扩展性与维护责任做出选型。</li>
+        <li>排查插件冲突、主题错误与平台限制导致的常见问题。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 09 的后端请求流程、模块 10 的数据库基础、模块 12 的域名与 HTTPS。你需要知道 PHP/MySQL 是运行在服务器上的程序与数据库，而不是「网页文件」。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-内容管理系统CMS">内容管理系统（CMS）</h3>
+      <p>CMS 把内容存进数据库，用模板把内容渲染成页面。编辑在后台写文章、选分类、上传图片；前台请求到达时，程序查询内容、套用主题模板、生成 HTML。内容与表现分离，使非开发者也能发布，换主题不必重写内容。</p>
+      <p>它解决的是「频繁更新」与「多人协作」：静态 HTML 每次改字都要动代码，CMS 把这件事变成表单操作。代价是引入数据库、服务端程序、账号体系与插件生态，维护面变大。</p>
+
+      <h3 id="s-WordPress">WordPress</h3>
+      <p>WordPress 是用 PHP 写的开源 CMS，数据存在 MySQL/MariaDB。它通过「主题」控制外观、「插件」扩展功能，依靠「钩子」（action/filter）让插件在不改核心代码的前提下介入流程。它的优势是生态与可移植性：代码归你、数据归你，可以搬到任何支持 PHP 的主机。</p>
+      <p>截至 2026-11，官方建议 PHP 8.3+、MariaDB 10.11+ 或 MySQL 8.4+；旧版本仍可运行，但已停止安全支持。部署前应再次核对官方要求页，因为推荐基线会随版本变化。</p>
+
+      <h3 id="s-Shopify">Shopify</h3>
+      <p>Shopify 是电商 SaaS：服务器、数据库、SSL、结账、合规由平台负责，商家按订阅付费，通过后台配置商品、订单、支付与主题。它的主题使用 Liquid 模板语言，配合 HTML/CSS/JavaScript；应用通过 API 扩展功能。</p>
+      <p>它是多租户架构：一套平台服务无数商家，数据逻辑隔离。这带来稳定的托管与统一升级，也带来边界：结账流程、后台逻辑、数据导出与某些功能只能按平台提供的方式做。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-WordPress-的请求链路">WordPress 的请求链路</h3>
+      <ol>
+        <li>浏览器请求 <code>https://example.com/blog/hello/</code>，Nginx 接收并交给 PHP-FPM。</li>
+        <li><code>index.php</code> 加载 <code>wp-load.php</code>，读取 <code>wp-config.php</code> 中的数据库配置。</li>
+        <li>WordPress 初始化，连接数据库，加载启用的插件与主题 <code>functions.php</code>。</li>
+        <li>解析 URL，转成查询参数（主查询），从 <code>wp_posts</code> 等表取出内容。</li>
+        <li>主题模板层级决定用哪个文件渲染（如 <code>single.php</code>、<code>page.php</code>、<code>index.php</code>）。</li>
+        <li>模板中调用 <code>the_title()</code>、<code>the_content()</code> 等函数输出，插件通过钩子插入内容。</li>
+        <li>生成 HTML 返回；静态资源由 Nginx 或 CDN 提供。</li>
+      </ol>
+      <p>核心表不多，但关系清楚：<code>wp_posts</code> 存文章、页面、菜单项与附件；<code>wp_postmeta</code> 存自定义字段（页面构建器的布局也常在这里）；<code>wp_users</code>/<code>wp_usermeta</code> 存用户；<code>wp_options</code> 存站点设置；<code>wp_terms</code> 系列存分类与标签；<code>wp_comments</code> 存评论。理解这些表，备份、迁移与排错会容易很多。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 310" role="img" aria-label="WordPress 自托管与 Shopify SaaS 的架构对比">
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <text x="24" y="22" font-size="11" fill="#2563eb" font-weight="700">WordPress：你拥有整条栈</text>
+            <rect x="16" y="34" width="330" height="244" rx="9" fill="#ffffff" stroke="#e2e8f0"></rect>
+
+            <rect x="34" y="52" width="90" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="79" y="79" font-size="10.5" fill="#172033" text-anchor="middle">浏览器</text>
+            <rect x="140" y="52" width="90" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <text x="185" y="71" font-size="10.5" fill="#172033" text-anchor="middle">Nginx</text>
+            <text x="185" y="86" font-size="9" fill="#64748b" text-anchor="middle">TLS / 静态</text>
+            <rect x="246" y="52" width="82" height="44" rx="6" fill="#ecfdf5" stroke="#99f6e4"></rect>
+            <text x="287" y="71" font-size="10.5" fill="#172033" text-anchor="middle">PHP-FPM</text>
+            <text x="287" y="86" font-size="9" fill="#64748b" text-anchor="middle">WordPress</text>
+
+            <rect x="60" y="126" width="110" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <text x="115" y="145" font-size="10.5" fill="#172033" text-anchor="middle">主题</text>
+            <text x="115" y="160" font-size="9" fill="#64748b" text-anchor="middle">模板 / CSS</text>
+            <rect x="186" y="126" width="110" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <text x="241" y="145" font-size="10.5" fill="#172033" text-anchor="middle">插件</text>
+            <text x="241" y="160" font-size="9" fill="#64748b" text-anchor="middle">钩子 / 功能</text>
+
+            <rect x="90" y="196" width="180" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1"></rect>
+            <text x="180" y="215" font-size="10.5" fill="#172033" text-anchor="middle">MySQL / MariaDB</text>
+            <text x="180" y="230" font-size="9" fill="#64748b" text-anchor="middle">wp_posts / wp_options ...</text>
+
+            <g stroke="#94a3b8" stroke-width="1.2">
+              <line x1="124" y1="74" x2="138" y2="74"></line>
+              <line x1="230" y1="74" x2="244" y2="74"></line>
+              <line x1="287" y1="96" x2="287" y2="110" stroke-dasharray="4 3"></line>
+              <line x1="180" y1="170" x2="180" y2="194"></line>
+            </g>
+
+            <text x="382" y="22" font-size="11" fill="#b45309" font-weight="700">Shopify：平台托管，你配置</text>
+            <rect x="374" y="34" width="330" height="244" rx="9" fill="#fffbeb" stroke="#fde68a"></rect>
+
+            <rect x="392" y="52" width="90" height="44" rx="6" fill="#ffffff" stroke="#fcd34d"></rect>
+            <text x="437" y="79" font-size="10.5" fill="#172033" text-anchor="middle">浏览器</text>
+            <rect x="498" y="52" width="180" height="44" rx="6" fill="#ffffff" stroke="#fcd34d"></rect>
+            <text x="588" y="71" font-size="10.5" fill="#172033" text-anchor="middle">Shopify 边缘 / 托管</text>
+            <text x="588" y="86" font-size="9" fill="#64748b" text-anchor="middle">TLS · CDN · 结账 · 合规</text>
+
+            <rect x="406" y="126" width="150" height="44" rx="6" fill="#ffffff" stroke="#fcd34d"></rect>
+            <text x="481" y="145" font-size="10.5" fill="#172033" text-anchor="middle">你的店铺</text>
+            <text x="481" y="160" font-size="9" fill="#64748b" text-anchor="middle">Liquid 主题 + 应用</text>
+            <rect x="572" y="126" width="106" height="44" rx="6" fill="#ffffff" stroke="#fcd34d"></rect>
+            <text x="625" y="145" font-size="10.5" fill="#172033" text-anchor="middle">共享服务</text>
+            <text x="625" y="160" font-size="9" fill="#64748b" text-anchor="middle">订单 / 支付</text>
+
+            <rect x="452" y="196" width="180" height="44" rx="6" fill="#f8fafc" stroke="#fcd34d"></rect>
+            <text x="542" y="215" font-size="10.5" fill="#172033" text-anchor="middle">多租户数据隔离</text>
+            <text x="542" y="230" font-size="9" fill="#64748b" text-anchor="middle">你无法直接访问数据库</text>
+
+            <g stroke="#d97706" stroke-width="1.2">
+              <line x1="482" y1="74" x2="496" y2="74"></line>
+              <line x1="588" y1="96" x2="588" y2="110" stroke-dasharray="4 3"></line>
+              <line x1="542" y1="170" x2="542" y2="194"></line>
+            </g>
+          </g>
+        </svg>
+        <figcaption><b>图 13-1</b> 自托管 CMS 与 SaaS 平台的责任边界。前者你能改数据库与服务器，后者只能通过平台提供的接口与主题层扩展。</figcaption>
+      </figure>
+
+      <h3 id="s-主题与插件扩展点在哪里">主题与插件：扩展点在哪里</h3>
+      <p>WordPress 主题决定页面由哪些模板文件渲染，<code>style.css</code> 头部声明主题信息，<code>functions.php</code> 注册菜单、样式与功能。子主题（child theme）继承父主题，只覆盖需要改的文件，避免更新父主题时丢失修改。</p>
+      <p>插件通过钩子工作：<code>add_action()</code> 在某个时机执行代码，<code>add_filter()</code> 修改数据后返回。页面构建器（如 Elementor）把布局以结构化数据存进 <code>wp_postmeta</code>，前台再生成 HTML 与 CSS。它们让非开发者能拖拽排版，但会增加 DOM 层级、CSS 体积与数据库记录，性能优化时要特别关注。</p>
+
+      <h3 id="s-Shopify-的主题与-Liquid">Shopify 的主题与 Liquid</h3>
+      <p>Liquid 用对象、标签与过滤器把数据渲染成 HTML。<code>{{ product.title }}</code> 输出对象属性，<code>{% for %}</code> 循环，<code>| escape</code> 转义，<code>| money</code> 格式化价格。</p>
+      <pre data-lang="liquid"><code>{% for product in collections.frontpage.products limit: 4 %}
+  &lt;a href="{{ product.url }}"&gt;
+    &lt;img src="{{ product.featured_image | image_url: width: 480 }}"
+         width="480" height="320" loading="lazy"
+         alt="{{ product.featured_image.alt | escape }}"&gt;
+    &lt;h3&gt;{{ product.title | escape }}&lt;/h3&gt;
+    &lt;p&gt;{{ product.price | money }}&lt;/p&gt;
+  &lt;/a&gt;
+{% endfor %}</code></pre>
+      <p>Shopify 的在线商店 2.0 用 JSON 模板把页面组织成 sections 与 blocks，商家可在主题编辑器里调整顺序与内容。结账流程由平台控制，常规计划只能做有限样式与品牌配置；复杂结账逻辑需要 Plus 或特定扩展能力。这是平台边界，不是「主题没写对」。</p>
+
+      <h3 id="s-安装-WordPress-的关键步骤">安装 WordPress 的关键步骤</h3>
+      <ol>
+        <li>准备主机与数据库：创建数据库与用户，记录主机名、库名、用户名、密码。</li>
+        <li>上传 WordPress 程序到站点根目录，配置 <code>wp-config.php</code>（数据库、盐值、调试开关）。</li>
+        <li>访问域名，按安装向导创建管理员账号；不要使用 <code>admin</code> 作为用户名。</li>
+        <li>设置固定链接（建议「文章名」）、时区、站点标题与 HTTPS。</li>
+        <li>安装主题与必要插件，删除默认无用主题与插件，配置缓存与备份。</li>
+        <li>创建页面与菜单，设置首页，检查移动端与表单。</li>
+        <li>配置自动更新策略、登录限制、备份计划与监控。</li>
+      </ol>
+      <p><code>wp-config.php</code> 中的调试开关 <code>WP_DEBUG</code> 只应在开发环境开启；生产环境打开会把路径与数据库错误暴露给访客。文件权限通常目录 755、文件 644，<code>wp-config.php</code> 更严格。</p>
+
+      <h3 id="s-三种方案的选型对比">三种方案的选型对比</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>表 13-1 自建开发 / WordPress / Shopify</caption>
+          <thead><tr><th>维度</th><th>自建开发</th><th>WordPress</th><th>Shopify</th></tr></thead>
+          <tbody>
+            <tr><td>初始成本</td><td>高（设计、开发、测试）</td><td>中（主机 + 主题/插件）</td><td>低–中（订阅 + 主题/应用）</td></tr>
+            <tr><td>持续成本</td><td>服务器 + 维护人力</td><td>主机 + 插件订阅 + 维护</td><td>月费 + 应用 + 交易手续费（视支付方式）</td></tr>
+            <tr><td>控制权</td><td>最高，代码与数据完全掌握</td><td>高，可改代码、迁主机</td><td>低，受平台功能与政策约束</td></tr>
+            <tr><td>扩展性</td><td>取决于架构，理论上无上限</td><td>插件生态丰富，深度定制需开发</td><td>应用生态成熟，深度逻辑受 API 限制</td></tr>
+            <tr><td>技术门槛</td><td>高</td><td>中，日常操作可视化</td><td>低，后台配置为主</td></tr>
+            <tr><td>维护责任</td><td>全部自负：系统、备份、安全</td><td>系统与插件更新、备份、安全</td><td>平台负责基础设施与合规</td></tr>
+            <tr><td>最适合</td><td>独特业务、复杂交互、长期产品</td><td>内容站、企业官网、博客、WooCommerce 小商店</td><td>标准电商、快速上线、跨境收款</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>决策顺序：先问「业务是否标准电商」——是，优先 Shopify；再问「是否以内容为核心、需要长期积累」——是，WordPress 往往更合适；最后问「是否有独特流程或性能要求」——是，才考虑自建。不要因为「程序员想写代码」而选自建，也不要因为「不会写代码」就把所有需求塞进插件。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>CMS 建立在模块 09 的后端与模块 10 的数据库之上；主题最终输出模块 06–08 的 HTML/CSS/JS；域名、HTTPS 与部署遵循模块 12 的流程。模块 14 的安全加固对 WordPress 尤其重要，因为插件是主要攻击面；模块 15 的性能优化则要处理页面构建器带来的额外资源。</p>
+      <p>Shopify 把模块 12 的大部分工作收走，但你仍要理解 DNS、TLS 与 Liquid，才能排查域名绑定、证书与主题渲染问题。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1装了一个插件后整站白屏">案例 1：装了一个插件后整站白屏</h3>
+      <p>后台还能登录，前台全白，错误日志显示 PHP 致命错误。典型原因是插件与当前 PHP/WordPress 版本不兼容，或两个插件声明了同名函数。此时不能靠后台禁用插件（页面已挂），要用 SFTP/文件管理器把 <code>wp-content/plugins/插件目录</code> 重命名，WordPress 会自动停用它。</p>
+      <p>恢复后逐个启用，定位冲突插件；在测试环境先验证版本兼容性，再上生产。若无法进入后台，也可通过数据库把 <code>active_plugins</code> 选项清空，但操作前必须备份。</p>
+
+      <h3 id="s-案例-2Shopify-主题改版后商品页错乱">案例 2：Shopify 主题改版后商品页错乱</h3>
+      <p>运营在主题编辑器里删除了一个 section，商品详情页的价格与加购按钮消失。Shopify 会保留主题版本历史，正确做法是先在「复制主题」上修改，预览确认后再发布；出错时用历史版本回滚，而不是在生产主题上直接改代码。</p>
+      <p>Liquid 报错通常指向具体文件与行号，例如对象为空却访问属性。用 <code>{{ product | json }}</code> 临时输出对象结构（仅开发环境）可以确认字段是否存在。发布前在预览链接中测试移动端与结账入口。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 13-1 · 两条平台路线各走一遍</header>
+        <div>
+          <h4>目标</h4>
+          <p>亲手完成 WordPress 的安装配置与 Shopify 的开发店主题修改，理解「自托管」与「SaaS」的差别。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>WordPress：本地环境（LocalWP、Docker）或一台支持 PHP 8.3+ 与 MySQL 8.4+/MariaDB 10.11+ 的主机。</li>
+            <li>Shopify：免费开发店（Development Store），无需真实收款。</li>
+          </ul>
+          <h4>步骤（WordPress）</h4>
+          <ol>
+            <li>创建数据库与用户，上传程序，完成五步安装。</li>
+            <li>设置固定链接为「文章名」，安装一个轻量主题与缓存插件。</li>
+            <li>创建「首页」「关于」「联系」三个页面与主导航，设置静态首页。</li>
+            <li>用页面构建器或区块编辑器排版首页，记录它生成了多少额外 CSS/JS。</li>
+            <li>用备份插件导出数据库与文件，删除一篇测试文章后恢复，确认内容回来。</li>
+            <li>在 <code>wp-config.php</code> 关闭 <code>WP_DEBUG</code>，检查前台是否仍有错误输出。</li>
+          </ol>
+          <h4>步骤（Shopify）</h4>
+          <ol>
+            <li>创建开发店，选择默认主题，复制一份主题后再修改。</li>
+            <li>添加 3 个测试商品，创建集合，把集合放到首页 section。</li>
+            <li>在 Liquid 中修改商品卡片，输出标题、价格与图片，加 <code>escape</code> 与宽高。</li>
+            <li>预览移动端，检查加购与结账入口（测试模式）。</li>
+            <li>绑定一个测试域名或使用平台子域，确认 HTTPS 自动生效。</li>
+            <li>记录三项平台限制：结账定制、后台逻辑、数据导出方式。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>WordPress 站点可发布页面并恢复备份；Shopify 主题可预览、发布与回滚；你能说清两者在责任边界上的差异。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>WordPress 后台地址不是默认 <code>/wp-admin</code> 之外的弱口令入口，管理员用户名非 admin。</li>
+            <li>备份文件在另一目录保存，且实际恢复成功。</li>
+            <li>Shopify 修改在副本主题完成，未直接改生产主题。</li>
+            <li>能指出一项「WordPress 能做但 Shopify 不能」和一项反之的功能。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>WordPress 安装报数据库连接错误：</strong>核对主机名（共享主机常为 <code>localhost</code>）、库名与用户权限。</li>
+            <li><strong>固定链接 404：</strong>Nginx 缺少 <code>try_files</code> 重写规则，按官方文档配置。</li>
+            <li><strong>Shopify Liquid 报错：</strong>对象可能为空，先用 <code>if</code> 判断再访问属性。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>WordPress 白屏</td><td>插件/主题致命错误、内存不足</td><td>看 PHP 错误日志，开启调试</td><td>重命名插件目录，切换默认主题，提升内存限制</td></tr>
+            <tr><td>后台无法登录，提示 Cookie 错误</td><td>HTTPS/域名不一致、缓存</td><td>看 <code>siteurl</code> 与 <code>home</code> 配置</td><td>统一域名与协议，清除缓存</td></tr>
+            <tr><td>页面更新后仍是旧内容</td><td>缓存插件/CDN/浏览器缓存</td><td>看响应头与缓存插件日志</td><td>清缓存，调整缓存策略</td></tr>
+            <tr><td>网站被注入垃圾链接</td><td>插件漏洞、弱口令、主题破解版</td><td>查文件修改时间与搜索结果</td><td>离线清理、改密、更新、重装核心文件</td></tr>
+            <tr><td>Shopify 结账改不了</td><td>平台限制，非主题问题</td><td>查官方文档的计划差异</td><td>用可用扩展点，或评估 Plus/headless</td></tr>
+            <tr><td>迁移后图片 404</td><td>域名替换不完整、文件未同步</td><td>查数据库中的旧域名</td><td>用迁移工具替换 URL，补传 uploads</td></tr>
+            <tr><td>「WordPress 很慢」</td><td>插件过多、无缓存、PHP 版本旧</td><td>Lighthouse + 查询监控</td><td>精简插件、对象缓存、升级 PHP、CDN</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">CMS 的核心思想是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>内容与表现分离：内容存数据库，模板负责渲染。编辑通过后台管理内容，换主题不影响内容，非开发者也能发布。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">WordPress 的主题与插件分别负责什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>主题负责模板、布局与样式；插件通过钩子扩展功能（表单、SEO、缓存、电商）。主题决定「长什么样」，插件决定「能做什么」。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">Shopify 的 Liquid 是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>Shopify 的模板语言，用对象、标签与过滤器把商品、集合、订单等数据渲染成 HTML。它不是通用编程语言，逻辑能力有限，复杂功能要靠应用或平台扩展。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">一个标准跨境电商小店，团队没有开发人员，应该优先选 WordPress 还是 Shopify？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>优先 Shopify。它托管基础设施、SSL、结账与合规，上线快、维护少，适合标准电商流程。若商品内容深度依赖博客/内容营销、或需要高度定制的结账，再评估 WordPress + WooCommerce 或自建。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">WordPress 站点迁移后，文章能打开但图片全部 404。最可能的原因是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>数据库里仍保存旧域名/旧路径的图片 URL，或 <code>wp-content/uploads</code> 未完整迁移。检查数据库中的旧域名并替换，确认 uploads 目录与权限；不要只改 <code>siteurl</code>。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">老板要求「像 Shopify 一样简单，又要能改结账流程和后台逻辑」，预算有限。你会如何回应与选型？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>先澄清「改结账」的具体需求：若只是品牌样式与字段，Shopify 的常规扩展可能足够；若涉及支付路由、审批、B2B 定价等深度逻辑，标准 SaaS 计划无法满足，需要 Plus/headless 或自建，成本会显著上升。预算有限时，优先调整流程适配平台，而不是承诺「全都能改」。给出三档方案与成本/周期对比，让决策者选择。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>CMS、内容与模板分离、WordPress 主题/插件/钩子、SaaS 多租户、Liquid。</li>
+        <li><strong>必须记住：</strong>WordPress 需要 PHP + MySQL；Shopify 托管一切但限制深度定制。</li>
+        <li><strong>必须理解：</strong>平台选择是责任与控制权的权衡，不是技术先进性比较。</li>
+        <li><strong>必须能做：</strong>安装配置 WordPress 并备份恢复；在 Shopify 副本主题上修改并回滚。</li>
+        <li><strong>下一章：</strong>站点上线后如何不被攻破、丢了能恢复。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://wordpress.org/about/requirements/" target="_blank" rel="noopener">WordPress Requirements</a>——PHP、数据库与 HTTPS 的官方建议基线（检索 2026-11-30）。</li>
+        <li><a href="https://developer.wordpress.org/themes/" target="_blank" rel="noopener">WordPress Theme Handbook</a>——模板层级、主题结构与子主题。</li>
+        <li><a href="https://developer.wordpress.org/plugins/hooks/" target="_blank" rel="noopener">WordPress Hooks</a>——action 与 filter 的工作方式。</li>
+        <li><a href="https://shopify.dev/docs/themes" target="_blank" rel="noopener">Shopify Themes</a>——主题结构、sections 与模板。</li>
+        <li><a href="https://shopify.dev/docs/api/liquid" target="_blank" rel="noopener">Shopify Liquid Reference</a>——对象、标签与过滤器。</li>
+        <li><a href="https://wordpress.org/documentation/" target="_blank" rel="noopener">WordPress Documentation</a>——安装、备份、安全与故障排查。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

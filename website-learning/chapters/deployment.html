@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 域名、主机、服务器与部署 · 网站开发与技术基础</title>
+<meta name="description" content="共享主机、VPS、PaaS 与静态托管的选择，DNS 指向、Nginx 配置、systemd、Let's Encrypt 证书签发与自动续期，以及可回滚的发布流程。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/deployment.html" data-title="域名、主机、服务器与部署">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 12</p>
+      <h1>域名、主机、服务器与部署</h1>
+      <p class="lede">上线不是「把文件传上去」。它是一串可验证的状态：域名解析正确、端口可达、进程常驻、证书有效、静态资源命中、失败能回滚。本章按这条顺序，把网站真正放到公网上。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>6–8 小时</li>
+        <li><span>前置知识</span>模块 03、04、09、11</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>在共享主机、VPS、PaaS、静态托管之间做出有依据的选择。</li>
+        <li>正确配置 A/AAAA/CNAME，处理裸域与 <code>www</code> 的跳转。</li>
+        <li>用 Nginx 提供静态站点、反向代理应用，并解释每条指令的作用。</li>
+        <li>用 systemd 让应用常驻、开机自启、崩溃重启。</li>
+        <li>用 ACME 申请证书、配置自动续期，并验证链完整。</li>
+        <li>执行「构建 → 发布 → 验证 → 回滚」的部署流程。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 03 的 DNS 记录与 TTL、模块 04 的 TLS 与证书、模块 09 的反向代理、模块 11 的 SSH 与命令行。没有这些基础，部署会变成照抄命令。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-托管形态">托管形态</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>表 12-1 五种常见托管形态</caption>
+          <thead><tr><th>形态</th><th>你负责</th><th>平台负责</th><th>适合</th></tr></thead>
+          <tbody>
+            <tr><td>共享主机</td><td>网站文件、数据库内容</td><td>系统、Web 服务、备份、部分安全</td><td>WordPress 小站、预算有限</td></tr>
+            <tr><td>VPS</td><td>系统、服务、安全、备份</td><td>硬件与网络</td><td>需要 root、定制环境、学习运维</td></tr>
+            <tr><td>PaaS</td><td>代码与配置</td><td>运行环境、构建、扩缩容</td><td>应用部署、不想管系统</td></tr>
+            <tr><td>静态托管</td><td>构建产物与 DNS</td><td>CDN、TLS、全球分发</td><td>文档站、官网、前端应用</td></tr>
+            <tr><td>Serverless</td><td>函数与事件</td><td>服务器、伸缩、按量计费</td><td>低频接口、表单处理、图片处理</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>选择的核心不是「哪个更先进」，而是「谁承担维护责任」。VPS 给你完全控制权，也把系统更新、防火墙、证书、备份全部交给你；PaaS 与静态托管把这些问题收走，代价是运行时限制与费用结构。</p>
+
+      <h3 id="s-部署Deployment">部署（Deployment）</h3>
+      <p>部署是把代码、配置与资源变成「可被访问的运行状态」的过程。一个可复现的部署应包含：确定版本、构建产物、上传或拉取、切换流量、重载服务、验证关键路径、记录结果。缺少任何一步，都会出现「上次能上、这次不行」。</p>
+
+      <h3 id="s-环境变量与密钥">环境变量与密钥</h3>
+      <p>数据库密码、API Key、签名密钥不应写进代码或提交到仓库。生产环境通过 systemd 的 <code>EnvironmentFile</code>、容器 secret 或平台环境变量注入。前端构建时要区分「公开配置」与「服务端密钥」：打包进浏览器的变量任何人都能读到。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-第一步把域名指向服务器">第一步：把域名指向服务器</h3>
+      <p>IPv4 用 A 记录，IPv6 用 AAAA 记录，CDN 或托管平台通常给一个域名让你用 CNAME。裸域（<code>example.com</code>）与 <code>www.example.com</code> 是两条独立记录，必须都配置，或让其中一个 301 到另一个。</p>
+      <pre data-lang="dns"><code>@      A      203.0.113.10
+www    CNAME  example.com.
+api    A      203.0.113.10</code></pre>
+      <p>配置后用 <code>dig +short</code> 与在线 DNS 检测工具确认；TTL 建议先设为 300 秒，稳定后再调大。若使用 CDN，源站 IP 不应直接暴露，防火墙只允许 CDN 回源地址。</p>
+
+      <h3 id="s-第二步让服务器上的服务活着">第二步：让服务器上的服务活着</h3>
+      <p>以 Ubuntu VPS 为例，最小步骤是：创建非 root 用户、配置 SSH 密钥登录、关闭密码登录、启用防火墙只放行 22/80/443、安装 Nginx。</p>
+      <pre data-lang="bash"><code># 以 root 首次登录后
+adduser deploy
+usermod -aG sudo deploy
+rsync --archive --chown=deploy:deploy ~/.ssh /home/deploy
+
+# 防火墙（Ubuntu）
+ufw allow OpenSSH
+ufw allow 'Nginx Full'
+ufw enable
+
+# 安装 Nginx
+apt update &amp;&amp; apt install -y nginx
+systemctl enable --now nginx</code></pre>
+      <p>不要长期用 root 跑应用，也不要把数据库 3306/5432 暴露到公网。应用监听 <code>127.0.0.1</code>，由 Nginx 转发；数据库只允许本机或内网访问。</p>
+
+      <h3 id="s-第三步Nginx-静态站点与反向代理">第三步：Nginx 静态站点与反向代理</h3>
+      <pre data-lang="nginx"><code># /etc/nginx/sites-available/example.com
+server {
+    listen 80;
+    server_name example.com www.example.com;
+    return 301 https://example.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name example.com www.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+
+    root  /var/www/example/current;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location /assets/ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+}</code></pre>
+      <p>逐条解释：80 的 server 只做 301，把 HTTP 统一到 HTTPS；<code>root</code> 指向当前发布目录；<code>try_files</code> 依次尝试文件、目录，最后返回 404；静态资源加长缓存，因为文件名带哈希时可安全长期缓存。启用站点：<code>ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/</code>，然后 <code>nginx -t</code> 检查语法，<code>systemctl reload nginx</code> 平滑重载。</p>
+      <p><small>版本提示：<code>http2 on;</code> 需要 nginx 1.25.1 及以上；更早的版本应写成 <code>listen 443 ssl http2;</code>。配置前先 <code>nginx -v</code> 确认版本。</small></p>
+
+      <p>如果是 Node/Python 应用，把 <code>location /</code> 改为反向代理：</p>
+      <pre data-lang="nginx"><code>location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}</code></pre>
+      <p>这些 <code>X-Forwarded-*</code> 首部让应用知道真实客户端 IP 与原始协议；缺少它们，应用可能生成 <code>http://</code> 的回调地址，导致登录跳转或支付回调失败。</p>
+
+      <h3 id="s-第四步用-systemd-守护进程">第四步：用 systemd 守护进程</h3>
+      <pre data-lang="ini"><code># /etc/systemd/system/myapp.service
+[Unit]
+Description=My Website
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/myapp
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/myapp.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+      <p><code>systemctl daemon-reload</code>、<code>systemctl enable --now myapp</code>、<code>systemctl status myapp</code>、<code>journalctl -u myapp -n 100</code> 是日常四件套。不要用 <code>nohup node server.js &amp;</code> 长期跑生产：进程崩溃不会自动重启，日志分散，开机不会自启。</p>
+
+      <h3 id="s-第五步证书与自动续期">第五步：证书与自动续期</h3>
+      <p>Let's Encrypt 通过 ACME 协议签发免费证书，验证方式主要有两种：HTTP-01 需要 <code>http://域名/.well-known/acme-challenge/...</code> 可被公网访问；DNS-01 通过添加 TXT 记录验证，适合通配符证书与无法开放 80 端口的场景。</p>
+      <pre data-lang="bash"><code>sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d example.com -d www.example.com
+sudo certbot renew --dry-run
+systemctl list-timers | grep certbot</code></pre>
+      <p>Certbot 会安装定时器自动续期。证书有效期约 90 天，续期在到期前 30 天开始尝试；<code>--dry-run</code> 用测试环境验证流程，不消耗正式配额。若续期失败，最常见原因是 80 端口被防火墙关闭、DNS 改到了别处，或 Nginx 配置阻止了 <code>/.well-known/</code> 路径。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 300" role="img" aria-label="部署拓扑：用户经 DNS 与 CDN 访问服务器，Nginx 终止 TLS 并转发到应用，应用访问数据库，证书由 ACME 自动续期">
+          <defs>
+            <marker id="p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path></marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <rect x="16" y="100" width="104" height="60" rx="7" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="68" y="126" font-size="11.5" fill="#172033" font-weight="600" text-anchor="middle">用户</text>
+            <text x="68" y="144" font-size="9.5" fill="#64748b" text-anchor="middle">浏览器</text>
+
+            <rect x="148" y="100" width="96" height="60" rx="7" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <text x="196" y="126" font-size="11.5" fill="#172033" font-weight="600" text-anchor="middle">DNS</text>
+            <text x="196" y="144" font-size="9.5" fill="#64748b" text-anchor="middle">A / CNAME</text>
+
+            <rect x="272" y="34" width="300" height="226" rx="9" fill="#f8fafc" stroke="#cbd5e1"></rect>
+            <text x="422" y="54" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="middle">服务器 203.0.113.10</text>
+
+            <rect x="290" y="70" width="120" height="62" rx="6" fill="#ffffff" stroke="#e2e8f0"></rect>
+            <text x="350" y="94" font-size="11" fill="#172033" font-weight="600" text-anchor="middle">Nginx</text>
+            <text x="350" y="110" font-size="9.5" fill="#64748b" text-anchor="middle">80 / 443</text>
+            <text x="350" y="124" font-size="9.5" fill="#64748b" text-anchor="middle">TLS · 静态</text>
+
+            <rect x="434" y="70" width="120" height="62" rx="6" fill="#ffffff" stroke="#e2e8f0"></rect>
+            <text x="494" y="94" font-size="11" fill="#172033" font-weight="600" text-anchor="middle">应用进程</text>
+            <text x="494" y="110" font-size="9.5" fill="#64748b" text-anchor="middle">127.0.0.1:3000</text>
+            <text x="494" y="124" font-size="9.5" fill="#64748b" text-anchor="middle">systemd 守护</text>
+
+            <rect x="290" y="162" width="120" height="52" rx="6" fill="#ecfdf5" stroke="#99f6e4"></rect>
+            <text x="350" y="184" font-size="11" fill="#172033" font-weight="600" text-anchor="middle">数据库</text>
+            <text x="350" y="200" font-size="9.5" fill="#64748b" text-anchor="middle">仅本机/内网</text>
+
+            <rect x="434" y="162" width="120" height="52" rx="6" fill="#fffbeb" stroke="#fde68a"></rect>
+            <text x="494" y="184" font-size="11" fill="#172033" font-weight="600" text-anchor="middle">Let's Encrypt</text>
+            <text x="494" y="200" font-size="9.5" fill="#64748b" text-anchor="middle">ACME 自动续期</text>
+
+            <g stroke="#94a3b8" stroke-width="1.3" marker-end="url(#p1)">
+              <line x1="120" y1="130" x2="144" y2="130"></line>
+              <line x1="244" y1="130" x2="270" y2="130"></line>
+              <line x1="410" y1="101" x2="430" y2="101"></line>
+              <line x1="350" y1="132" x2="350" y2="158"></line>
+              <line x1="494" y1="132" x2="494" y2="158"></line>
+            </g>
+            <text x="18" y="220" font-size="10.5" fill="#64748b">公网只暴露 80/443；SSH 限 IP；数据库与缓存不对外开放。</text>
+            <text x="18" y="242" font-size="10.5" fill="#94a3b8">证书续期依赖 80 端口或 DNS API；续期失败通常不是 Certbot 的问题，而是网络或解析变了。</text>
+            <text x="18" y="270" font-size="10.5" fill="#94a3b8">发布目录建议用 releases/ + current 软链，回滚只需切换链接，秒级完成。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 12-1</b> 一个最小生产拓扑。CDN 可选：静态资源多、用户分布广时收益明显。</figcaption>
+      </figure>
+
+      <h3 id="s-第六步可回滚的发布流程">第六步：可回滚的发布流程</h3>
+      <p>推荐目录结构：<code>/var/www/example/releases/20261130-1200/</code> 存放每次构建产物，<code>/var/www/example/current</code> 是指向某个 release 的软链接。发布脚本做四件事：上传新 release、切换软链、<code>nginx -t &amp;&amp; systemctl reload nginx</code>、访问健康检查。</p>
+      <pre data-lang="bash"><code>RELEASE=/var/www/example/releases/$(date +%Y%m%d-%H%M)
+rsync -az --delete ./dist/ "$RELEASE"/
+ln -sfn "$RELEASE" /var/www/example/current
+nginx -t &amp;&amp; systemctl reload nginx
+curl -fsS https://example.com/health || echo "健康检查失败，准备回滚"</code></pre>
+      <p>回滚就是把 <code>current</code> 指回上一个 release，再 reload。数据库迁移要单独考虑：如果新版本改了表结构且不可逆，回滚代码可能不兼容，需采用「扩展—迁移—收缩」的兼容策略。</p>
+
+      <h3 id="s-上线检查清单">上线检查清单</h3>
+      <ul class="checklist">
+        <li><b>DNS</b>：A/AAAA/CNAME 正确，<code>www</code> 与裸域只有一个规范地址，另一端 301。</li>
+        <li><b>端口</b>：80/443 可从公网访问，22 限制来源，数据库端口未暴露。</li>
+        <li><b>HTTPS</b>：证书链完整、域名匹配、自动续期已测试，HTTP 全部跳转。</li>
+        <li><b>进程</b>：systemd 已 enable，崩溃自动重启，日志可查。</li>
+        <li><b>资源</b>：CSS/JS/图片无 404，缓存头正确，压缩生效。</li>
+        <li><b>功能</b>：表单可提交，错误提示可读，邮件/支付回调地址为 HTTPS。</li>
+        <li><b>备份</b>：上线前已备份数据库与站点文件，并验证可恢复。</li>
+        <li><b>监控</b>：至少有一个外部可用性检查与错误告警。</li>
+      </ul>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>部署把模块 03 的 DNS、模块 04 的 TLS、模块 09 的应用、模块 10 的数据库串成一个可运行系统；模块 13 的 WordPress 与 Shopify 也遵循同一套域名与证书逻辑，只是托管责任不同；模块 14 的安全加固与模块 15 的性能优化，都以本章的拓扑为对象。</p>
+      <p>一个判断原则：出问题时先确认「哪一层还活着」。静态文件能打开，说明 DNS、端口、Nginx 都正常，问题在应用或数据库；全站打不开，先查 DNS 与 443。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1发布后-502重启-Nginx-无效">案例 1：发布后 502，重启 Nginx 无效</h3>
+      <p>发布脚本上传了新版本并 reload 了 Nginx，首页返回 502。Nginx 错误日志显示 <code>connect() failed (111: Connection refused) while connecting to upstream</code>。这说明 Nginx 正常，但 <code>127.0.0.1:3000</code> 没有进程监听。</p>
+      <p>检查 <code>systemctl status myapp</code>，发现服务启动失败：新版本缺少一个环境变量，启动即退出。修复环境变量后 <code>systemctl restart myapp</code>，再用 <code>curl http://127.0.0.1:3000/health</code> 直连验证，最后刷新首页。教训：发布脚本应在切换前先启动新版本并做健康检查，失败则不切换。</p>
+
+      <h3 id="s-案例-2证书到期自动续期一直失败">案例 2：证书到期，自动续期一直失败</h3>
+      <p>站点突然提示证书过期。检查 <code>certbot renew --dry-run</code>，报「Timeout during connect」。原因是一个月前为了「安全」关闭了 80 端口，而 ACME 的 HTTP-01 验证需要从公网访问 <code>/.well-known/acme-challenge/</code>。</p>
+      <p>两种修复：重新放行 80 并只允许 ACME 路径（其余仍 301 到 HTTPS），或改用 DNS-01 验证（适合无法开放 80 的场景，也支持通配符）。修复后手动 <code>certbot renew</code> 一次，再确认定时器状态。证书问题必须在到期前监控，而不是等用户报错。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 12-1 · 上线一个静态站点并配置 HTTPS</header>
+        <div>
+          <h4>目标</h4>
+          <p>完成域名解析、Nginx 托管、证书签发、自动续期与回滚的完整闭环。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>一台 VPS（Ubuntu 22.04/24.04）与一个可修改 DNS 的域名。</li>
+            <li>本地已完成的静态站点（至少 index.html 与一个 CSS 文件）。</li>
+            <li>能 SSH 登录的非 root 用户。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>在 DNS 服务商添加 <code>@</code> 的 A 记录与 <code>www</code> 的 CNAME，TTL 设 300。</li>
+            <li>用 <code>dig +short 你的域名</code> 确认解析到 VPS IP。</li>
+            <li>安装 Nginx，创建 <code>/var/www/example/releases/001</code>，用 <code>rsync</code> 上传站点文件，建立 <code>current</code> 软链。</li>
+            <li>写 80 端口的 server 块，先只做静态托管；<code>nginx -t</code> 后 reload，用浏览器访问 IP 与域名。</li>
+            <li>运行 <code>certbot --nginx -d 域名 -d www.域名</code>，确认 HTTP 自动跳转 HTTPS。</li>
+            <li>执行 <code>certbot renew --dry-run</code>，确认自动续期可用。</li>
+            <li>修改首页标题，创建 <code>releases/002</code> 并切换软链，验证更新；再把软链切回 001，验证回滚。</li>
+            <li>用 <code>curl -I</code> 检查 HSTS、缓存头与 301。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>域名可访问，HTTPS 无警告，HTTP 自动跳转，<code>www</code> 与裸域行为一致；切换软链后内容立即变化；回滚同样立即生效。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>证书链完整（用 <code>openssl s_client</code> 或在线检测确认）。</li>
+            <li><code>certbot renew --dry-run</code> 成功。</li>
+            <li>回滚过程不需要重新上传文件。</li>
+            <li>服务器上数据库端口未对公网开放。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>域名解析到旧 IP：</strong>等待 TTL，或用公共 DNS 查询确认。</li>
+            <li><strong>certbot 验证失败：</strong>检查 80 端口、防火墙、CDN 是否代理了验证路径。</li>
+            <li><strong>403 Forbidden：</strong>检查目录权限与 Nginx 用户是否有读权限。</li>
+            <li><strong>改完 Nginx 不生效：</strong>忘记 reload，或改的文件不在 <code>sites-enabled</code>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>域名打不开，IP 能打开</td><td>DNS 未生效或记录错误</td><td><code>dig +short</code></td><td>修正 A/CNAME，等待 TTL</td></tr>
+            <tr><td>502 Bad Gateway</td><td>上游未启动、端口错、应用崩溃</td><td><code>systemctl status</code>、<code>ss -lntp</code></td><td>启动应用，修正 proxy_pass</td></tr>
+            <tr><td>403 Forbidden</td><td>权限或 index 缺失</td><td>看 Nginx error.log</td><td>修正属主/权限，补 index 文件</td></tr>
+            <tr><td>证书续期失败</td><td>80 端口关闭、DNS 变更、路径被拦</td><td><code>certbot renew --dry-run</code></td><td>放行验证路径或改用 DNS-01</td></tr>
+            <tr><td>混合内容警告</td><td>页面仍引用 HTTP 资源</td><td>Console</td><td>改为 HTTPS 或移除</td></tr>
+            <tr><td>改了文件没变化</td><td>浏览器/CDN 缓存，或软链没切</td><td>看响应头与 <code>readlink current</code></td><td>刷新缓存，确认软链指向</td></tr>
+            <tr><td>服务器重启后站点消失</td><td>服务未 enable，或用 nohup 启动</td><td><code>systemctl is-enabled</code></td><td>写 systemd unit 并 enable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">共享主机、VPS、PaaS 的主要区别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>共享主机多人共用系统与资源，控制权最低；VPS 给你独立系统与 root，维护责任最大；PaaS 只管代码与配置，平台负责运行环境与伸缩。选择取决于维护能力与控制需求。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">为什么应用只监听 <code>127.0.0.1</code>，而不是 <code>0.0.0.0</code>？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>只监听回环地址意味着只有本机可以访问，公网必须经过 Nginx，从而统一 TLS、限流、日志与安全首部。监听 0.0.0.0 会让应用端口直接暴露，容易被绕过代理攻击。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">HTTP-01 与 DNS-01 验证有什么区别？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>HTTP-01 要求在域名 80 端口的特定路径提供令牌，简单但需要公网可达；DNS-01 要求添加 TXT 记录，适合无法开放 80 端口或需要通配符证书的场景，但需要 DNS API 权限。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">发布后页面 404，但服务器上文件确实存在。可能是什么问题？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>Nginx 的 <code>root</code> 指向了旧目录或软链未切换；<code>try_files</code> 配置错误；请求命中了大小写不一致的路径；或 CDN 缓存了旧的 404。用 <code>readlink -f current</code>、<code>nginx -T | grep root</code> 与直连源站验证。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">为什么不能把数据库端口开放到公网，只靠「强密码」保护？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>公网暴露会遭遇持续扫描、暴力破解、协议漏洞与零日攻击；强密码无法防止中间人、凭据泄漏与配置错误。应只允许本机/内网访问，配合防火墙、最小权限账号与 TLS。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">凌晨发布后，首页正常但登录接口 500。请给出排查顺序与回滚判断。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>① 看 Nginx access/error 日志确认请求是否到达应用；② <code>journalctl -u myapp</code> 看异常堆栈；③ 检查新版本是否缺环境变量、数据库迁移是否执行、依赖是否安装；④ 直连应用复现；⑤ 若 5–10 分钟内无法定位，先回滚软链到上一 release 并 reload，恢复服务后再在测试环境复现。回滚前确认数据库变更向后兼容。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>托管形态、DNS 指向、反向代理、systemd、ACME、发布与回滚。</li>
+        <li><strong>必须记住：</strong>80/443、<code>nginx -t</code>、<code>systemctl enable</code>、<code>certbot renew --dry-run</code>。</li>
+        <li><strong>必须理解：</strong>部署是可验证的状态，不是一次上传；回滚要提前设计。</li>
+        <li><strong>必须能做：</strong>用自有域名上线静态站，HTTPS 无警告，能切换与回滚版本。</li>
+        <li><strong>下一章：</strong>不写代码的建站方式——CMS、WordPress 与 Shopify。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://nginx.org/en/docs/" target="_blank" rel="noopener">nginx documentation</a>——指令、反向代理、TLS 与缓存配置。</li>
+        <li><a href="https://letsencrypt.org/docs/" target="_blank" rel="noopener">Let's Encrypt Documentation</a>——签发、续期、速率限制与故障排查。</li>
+        <li><a href="https://letsencrypt.org/docs/challenge-types/" target="_blank" rel="noopener">Challenge Types</a>——HTTP-01、DNS-01、TLS-ALPN-01 的适用场景。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc8555.html" target="_blank" rel="noopener">RFC 8555: ACME</a>（IETF，2019-03）——自动证书管理的协议规范。</li>
+        <li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html" target="_blank" rel="noopener">systemd.service</a>——服务单元配置的官方手册。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

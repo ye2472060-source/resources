@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 前端进阶：框架、构建与 TypeScript · 网站开发与技术基础</title>
+<meta name="description" content="组件化与响应式、Vite 构建、TypeScript、CSR/SSR/SSG、状态管理、测试与前端工程化学习路径。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="electives/frontend-advanced.html" data-title="前端进阶：框架、构建与 TypeScript">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">选修 · E1 · 前端方向</p>
+      <h1>前端进阶：框架、构建与 TypeScript</h1>
+      <p class="lede">当你需要管理几十个交互状态、多人协作、持续发布时，原生 DOM 会变得难以维护。这一方向讲清楚框架解决了什么、构建工具做了什么、类型系统挡住了哪些错误，以及何时不该引入它们。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>40–60 小时</li>
+        <li><span>前置</span>模块 06–08、11</li>
+        <li><span>产出</span>一个带测试的中型前端应用</li>
+      </ul>
+    </header>
+
+    <section id="who">
+      <h2 id="s-适合谁不适合谁">适合谁，不适合谁</h2>
+      <p>适合：已经能独立写 HTML/CSS/JS，要做复杂交互、单页应用、组件库，或准备进入前端岗位的人。不适合：只做企业官网、内容站的人——这些场景用静态 HTML 或 CMS 更省成本，引入框架只会增加构建与维护负担。</p>
+      <p>判断标准不是「框架流不流行」，而是「状态是否复杂到需要抽象」。如果页面只有几个开关与表单，原生 JS 足够；如果有列表筛选、分页、乐观更新、跨组件共享状态，框架的收益才会显现。</p>
+    </section>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>解释组件化、声明式渲染与响应式状态解决了什么问题，代价是什么。</li>
+        <li>用 Vite 搭建项目，理解开发服务器、打包、代码分割与产物哈希。</li>
+        <li>用 TypeScript 为 API 数据与组件 props 建模，开启严格模式。</li>
+        <li>区分 CSR、SSR、SSG、ISR，按内容与交互需求选择渲染模式。</li>
+        <li>区分客户端状态与服务端状态，选择合适的缓存与失效策略。</li>
+        <li>为一个组件写单元测试与端到端测试，并保证键盘可访问。</li>
+      </ul>
+    </section>
+
+    <section id="why">
+      <h2 id="s-框架到底解决了什么">框架到底解决了什么</h2>
+      <p>原生 DOM 的问题是「状态与界面不同步」：数据变了要手动找节点、改文本、加类、删元素，逻辑散落在事件回调里。页面一复杂，漏更新与重复更新就不可避免。框架用「状态 → 视图」的声明式映射，让你只描述「在这个状态下界面应该是什么样」，由运行时负责最小化更新。</p>
+      <p>代价是抽象层与运行时开销：包体积变大、调试需要理解框架生命周期、服务端渲染涉及 hydration、版本升级可能破坏兼容。框架不是「更高级的 JavaScript」，而是用约束换可维护性。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>能力</th><th>原生 JS</th><th>框架</th></tr></thead>
+          <tbody>
+            <tr><td>小页面交互</td><td>简单直接</td><td>引入成本偏高</td></tr>
+            <tr><td>复杂状态同步</td><td>容易漏更新</td><td>声明式，较可控</td></tr>
+            <tr><td>组件复用</td><td>需自建约定</td><td>内建组件模型</td></tr>
+            <tr><td>服务端渲染</td><td>需自建</td><td>框架提供方案</td></tr>
+            <tr><td>调试与排错</td><td>贴近浏览器</td><td>需理解框架工具链</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="components">
+      <h2 id="s-组件状态与数据流">组件、状态与数据流</h2>
+      <p>组件是「结构 + 样式 + 行为」的封装单元，接收输入（props）、维护内部状态、输出视图。好的组件边界按职责划分，而不是按像素划分：<code>SearchBox</code> 负责输入与提交，<code>ResultList</code> 负责展示与空状态，<code>Pagination</code> 负责页码。这样每块都能独立测试与复用。</p>
+      <p>数据流默认自上而下：父组件传 props，子组件通过事件通知父组件。跨层级共享用 context 或状态库，但不要把所有状态都塞进全局——全局状态越多，变更影响越难追踪。经验法则：只有「多个远房组件同时需要」且「生命周期较长」的状态才值得全局化。</p>
+      <p>服务端状态是另一类问题：它需要请求、缓存、失效、重试、竞态处理。用专门的查询库（如 TanStack Query、SWR）比手写 <code>useEffect + fetch</code> 更可靠；把「服务器数据」与「界面状态」分开管理，能避免大量同步 bug。</p>
+    </section>
+
+    <section id="build">
+      <h2 id="s-构建工具从源码到浏览器能跑的产物">构建工具：从源码到浏览器能跑的产物</h2>
+      <p>浏览器不认识 JSX、TypeScript、SCSS，也不擅长处理数百个模块的依赖顺序。构建工具做四件事：转换（transpile）、打包/拆分（bundle/split）、压缩（minify）、指纹（hash）。开发时还要提供热更新（HMR），让修改立即反映。</p>
+      <p>Vite 在开发时用原生 ES 模块按需加载，启动快；生产构建用 Rollup 打包。产物的文件名带内容哈希，便于长期缓存；通过动态 <code>import()</code> 做代码分割，把首屏不需要的代码延后加载。</p>
+      <pre data-lang="javascript"><code>// 路由级代码分割：只有访问该页面才下载对应 chunk
+const routes = {
+  home: () =&gt; import("./pages/home.js"),
+  dashboard: () =&gt; import("./pages/dashboard.js")
+};</code></pre>
+      <p>不要盲目追求「零配置」。理解入口、输出目录、公共路径（base）、环境变量前缀与代理配置，能解决大部分「本地能跑、上线白屏」的问题。白屏常见原因：资源路径以 <code>/</code> 开头但部署在子目录、<code>base</code> 配置错误、MIME 类型不对、缓存了旧 HTML。</p>
+    </section>
+
+    <section id="ts">
+      <h2 id="s-TypeScript把契约写进代码">TypeScript：把契约写进代码</h2>
+      <p>TypeScript 是 JavaScript 的超集，在编译期检查类型，运行时不存在。它的价值不在「少写注释」，而在「让错误提前暴露」：API 字段改名、可空值未处理、组件 props 传错，都能在编辑器里发现。</p>
+      <pre data-lang="typescript"><code>type Post = {
+  id: number;
+  title: string;
+  author: { name: string } | null;
+  publishedAt: string | null;
+};
+
+async function loadPost(id: number): Promise&lt;Post&gt; {
+  const res = await fetch(`/api/posts/${id}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json() as Promise&lt;Post&gt;;
+}</code></pre>
+      <p>建议开启 <code>strict</code>，尤其是 <code>strictNullChecks</code>：它强迫你处理 <code>null</code>/<code>undefined</code>，这类错误在生产环境非常常见。避免滥用 <code>any</code>，用 <code>unknown</code> 接收外部数据，再用运行时校验（如 zod）收窄类型——类型断言不会验证数据。</p>
+    </section>
+
+    <section id="rendering">
+      <h2 id="s-渲染模式CSRSSRSSG-与混合">渲染模式：CSR、SSR、SSG 与混合</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模式</th><th>HTML 何时生成</th><th>优点</th><th>代价</th></tr></thead>
+          <tbody>
+            <tr><td>CSR</td><td>浏览器执行 JS 后</td><td>交互顺滑、部署简单</td><td>首屏慢、SEO 依赖渲染</td></tr>
+            <tr><td>SSR</td><td>每次请求时服务器生成</td><td>首屏快、利于索引、可个性化</td><td>需要服务器、hydration 成本</td></tr>
+            <tr><td>SSG</td><td>构建时生成</td><td>最快、可 CDN、成本低</td><td>内容更新需重新构建</td></tr>
+            <tr><td>ISR / 增量</td><td>构建后按需再生成</td><td>兼顾静态与更新</td><td>平台相关、缓存规则复杂</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>选择依据：内容型页面（博客、文档、商品详情）优先 SSG/SSR；登录后的仪表盘可以 CSR；营销页要首屏与 SEO，通常 SSR/SSG。hydration 是容易被忽略的成本：服务器渲染了 HTML，浏览器还要下载 JS 并「接管」，这期间交互可能不响应。减少首屏 JS、按需 hydration 是优化重点。</p>
+    </section>
+
+    <section id="testing">
+      <h2 id="s-测试与可访问性">测试与可访问性</h2>
+      <p>测试金字塔：大量单元测试（纯函数、工具）、适量组件测试（渲染与交互）、少量端到端测试（关键路径）。前端测试的重点不是覆盖率数字，而是「用户能否完成核心任务」。</p>
+      <ul>
+        <li><strong>单元：</strong>Vitest / Jest，测数据转换、校验、状态逻辑。</li>
+        <li><strong>组件：</strong>Testing Library，按角色与文本查询，模拟真实用户。</li>
+        <li><strong>端到端：</strong>Playwright / Cypress，覆盖登录、下单、表单提交。</li>
+      </ul>
+      <p>可访问性要进入组件设计：按钮用 <code>button</code>、表单有 label、模态框管理焦点、颜色对比达标。组件库再漂亮，如果键盘不可用，就是缺陷。用 axe 做自动检查，用键盘与屏幕阅读器做人工验证。</p>
+    </section>
+
+    <section id="path">
+      <h2 id="s-学习路径">学习路径</h2>
+      <ol class="stage-list">
+        <li class="stage" data-n="1"><h3 id="s-补齐语言基础">补齐语言基础</h3><p class="stage-meta">1–2 周</p><p>模块作用域、解构、展开、数组方法、Promise、模块语法；能不用框架写出一个筛选列表。</p></li>
+        <li class="stage" data-n="2"><h3 id="s-一个框架学透">一个框架学透</h3><p class="stage-meta">2–4 周</p><p>选 React 或 Vue 其一：组件、props、状态、副作用、列表渲染、表单、路由。不要同时学三个。</p></li>
+        <li class="stage" data-n="3"><h3 id="s-工程化">工程化</h3><p class="stage-meta">1–2 周</p><p>Vite、环境变量、代码分割、代理、构建产物分析；把项目部署到静态托管。</p></li>
+        <li class="stage" data-n="4"><h3 id="s-TypeScript-与数据层">TypeScript 与数据层</h3><p class="stage-meta">2 周</p><p>strict 模式、API 类型、运行时校验、查询库的缓存与失效。</p></li>
+        <li class="stage" data-n="5"><h3 id="s-测试与性能">测试与性能</h3><p class="stage-meta">1–2 周</p><p>组件测试、E2E、Lighthouse、bundle 分析；把首屏 JS 降下来。</p></li>
+      </ol>
+    </section>
+
+    <section id="project">
+      <h2 id="s-练习项目可筛选的资料库">练习项目：可筛选的资料库</h2>
+      <div class="exercise">
+        <header>项目 E1 · 列表、筛选、详情与测试</header>
+        <div>
+          <h4>需求</h4>
+          <p>从公开 API 拉取列表（如文章、商品），支持关键词搜索、分类筛选、分页、详情页；有加载、空、错误三种状态；URL 可分享筛选条件。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>刷新页面后筛选条件从 URL 恢复，前进/后退可用。</li>
+            <li>请求竞态被处理（快速输入不会显示旧结果）。</li>
+            <li>列表项有稳定 key，图片有尺寸与 alt，键盘可操作。</li>
+            <li>至少 5 个单元/组件测试与 1 条端到端测试。</li>
+            <li>生产构建后首屏 JS 小于 200KB（gzip），Lighthouse 性能 ≥ 85。</li>
+          </ul>
+          <h4>排查提示</h4>
+          <p>白屏先看控制台与 Network 的资源路径；状态不更新先检查是否直接修改了对象/数组；详情页 404 检查路由与部署回退（SPA fallback）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-常见误区">常见误区</h2>
+      <ul>
+        <li><strong>为小站点引入框架：</strong>增加构建、依赖与升级成本，收益有限。</li>
+        <li><strong>把所有状态全局化：</strong>变更来源难追踪，测试困难。</li>
+        <li><strong>用 <code>useEffect</code> 取数却不处理竞态：</strong>后发请求先返回会覆盖新结果。</li>
+        <li><strong>只做客户端渲染却期待 SEO：</strong>抓取与首屏都受影响。</li>
+        <li><strong>TypeScript 到处 <code>as</code>：</strong>断言绕过了检查，错误留到运行时。</li>
+        <li><strong>组件库直接堆页面：</strong>可访问性与设计一致性仍需自己把关。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://react.dev/learn" target="_blank" rel="noopener">React: Learn</a>——组件、状态与副作用的官方教程。</li>
+        <li><a href="https://vuejs.org/guide/" target="_blank" rel="noopener">Vue: Guide</a>——响应式、组件与组合式 API。</li>
+        <li><a href="https://vite.dev/guide/" target="_blank" rel="noopener">Vite Guide</a>——开发服务器、构建与部署。</li>
+        <li><a href="https://www.typescriptlang.org/docs/handbook/" target="_blank" rel="noopener">TypeScript Handbook</a>——类型系统与严格模式。</li>
+        <li><a href="https://web.dev/learn/performance" target="_blank" rel="noopener">web.dev: Learn Performance</a>——前端性能与加载优化。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

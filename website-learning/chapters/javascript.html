@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 JavaScript 与浏览器交互 · 网站开发与技术基础</title>
+<meta name="description" content="JavaScript 类型与作用域、闭包、DOM 操作、事件与委托、fetch 与 Promise、async/await、事件循环与常见错误。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/javascript.html" data-title="JavaScript 与浏览器交互">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 08</p>
+      <h1>JavaScript 与浏览器交互</h1>
+      <p class="lede">HTML 给出结构，CSS 给出外观，JavaScript 负责「发生什么」：校验输入、发起请求、更新界面、处理错误。它的门槛不在语法，而在异步、作用域与 DOM 更新时机。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>8–10 小时</li>
+        <li><span>前置知识</span>模块 06、07</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>区分 JavaScript 语言与浏览器提供的 Web API，知道代码在哪里执行。</li>
+        <li>解释 <code>let</code>/<code>const</code>、作用域链与闭包，能写出不泄漏的状态封装。</li>
+        <li>用 DOM API 查询、创建、修改元素，避免 XSS 风险。</li>
+        <li>用事件监听与事件委托处理交互，说明冒泡与默认行为。</li>
+        <li>用 <code>fetch</code> 与 <code>async/await</code> 请求数据，正确处理 HTTP 错误与网络错误。</li>
+        <li>描述事件循环，解释为什么 Promise 回调先于 <code>setTimeout</code> 执行。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 06 的 HTML 结构与表单、模块 07 的类名与状态切换。你需要能看懂基本的标签与选择器，否则 DOM 操作会变成盲写。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-语言与运行环境">语言与运行环境</h3>
+      <p>JavaScript 由 ECMAScript 标准定义语法与核心对象（<code>Array</code>、<code>Object</code>、<code>Promise</code> 等）。浏览器额外提供 Web API：DOM、<code>fetch</code>、<code>localStorage</code>、<code>setTimeout</code>、<code>console</code>。Node.js 提供另一套 API（文件、网络、进程）。同一门语言，不同宿主环境。</p>
+      <p>这解释了一个常见困惑：「为什么 <code>document</code> 在 Node 里报错？」因为 <code>document</code> 不是语言的一部分，是浏览器给的。</p>
+
+      <h3 id="s-值与类型">值与类型</h3>
+      <p>原始类型有 <code>string</code>、<code>number</code>、<code>boolean</code>、<code>undefined</code>、<code>null</code>、<code>symbol</code>、<code>bigint</code>；其余都是对象（数组、函数、日期、正则）。<code>typeof null</code> 返回 <code>"object"</code> 是历史遗留 bug，判断 null 要直接用 <code>=== null</code>。</p>
+      <p><code>NaN</code> 不等于自身，用 <code>Number.isNaN()</code> 判断。<code>==</code> 会做类型转换，<code>===</code> 不转换；业务代码默认用 <code>===</code>，除非明确需要 <code>null/undefined</code> 同时匹配。</p>
+
+      <h3 id="s-作用域与闭包">作用域与闭包</h3>
+      <p><code>var</code> 是函数作用域并会提升；<code>let</code>/<code>const</code> 是块级作用域，在声明前访问会进入暂时性死区（TDZ）并抛错。闭包是函数与其定义时词法环境的组合：内部函数在外部执行时，仍能访问当时的变量。</p>
+      <pre data-lang="javascript"><code>function createCounter() {
+  let count = 0;              // 被闭包捕获，外部无法直接修改
+  return {
+    inc() { count += 1; return count; },
+    value() { return count; }
+  };
+}
+
+const counter = createCounter();
+counter.inc();                // 1
+counter.inc();                // 2
+// counter.count 是 undefined：状态被封装在闭包里</code></pre>
+      <p>闭包常用于封装私有状态、防抖节流、事件回调保存上下文。它也会导致内存无法释放：长生命周期的回调持有大对象时，要记得解除引用。</p>
+
+      <h3 id="s-对象数组与原型">对象、数组与原型</h3>
+      <p>对象是键值集合，数组是特殊的对象。访问不存在的属性得到 <code>undefined</code>，不会报错；调用不存在的方法才会抛 <code>TypeError</code>。原型链让对象共享方法：<code>arr.map</code> 来自 <code>Array.prototype</code>。日常开发不必手写原型，但要知道「方法不在实例上，而在原型上」。</p>
+
+      <h3 id="s-DOM-与事件">DOM 与事件</h3>
+      <p>DOM 是浏览器把 HTML 解析成的对象树。常用操作：<code>querySelector</code> 查找、<code>textContent</code> 读写文本、<code>classList</code> 切换类、<code>createElement</code>/<code>append</code> 创建插入、<code>addEventListener</code> 监听事件。</p>
+      <p>事件会从目标元素向上冒泡到祖先，除非调用 <code>stopPropagation()</code>。利用冒泡，可以把监听器挂在父级，统一处理子元素事件，这叫事件委托，适合列表、表格等动态内容。<code>preventDefault()</code> 阻止浏览器默认行为（如提交表单、跳转链接），与阻止冒泡是两件事。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-执行上下文与提升">执行上下文与提升</h3>
+      <p>代码进入执行上下文时，引擎先登记声明：<code>var</code> 与函数声明被提升，<code>let</code>/<code>const</code> 也被登记但处于未初始化状态（TDZ）。所以 <code>console.log(x); var x = 1;</code> 输出 <code>undefined</code>，而 <code>let</code> 版本直接抛 <code>ReferenceError</code>。理解这一点，能解释很多「变量怎么是 undefined」的问题。</p>
+
+      <h3 id="s-DOM-更新不是即时绘制">DOM 更新不是即时绘制</h3>
+      <p>修改 DOM 只是改变内存中的树，浏览器会在合适的时机批量计算样式、布局与绘制。连续修改多个属性不会触发多次绘制；但如果你在循环里「写样式 → 读 <code>offsetHeight</code> → 再写」，每次读都会强制同步布局，性能急剧下降。正确做法是批量读、批量写，或先改类名再统一读取。</p>
+
+      <h3 id="s-异步从回调到-Promise">异步：从回调到 Promise</h3>
+      <p>网络请求、定时器、文件读取都是异步的：发起后不阻塞主线程，完成后通过回调通知。回调嵌套过多会产生「回调地狱」；Promise 用链式 <code>then</code> 表达顺序，<code>async/await</code> 让异步代码看起来像同步。</p>
+      <pre data-lang="javascript"><code>async function loadPost(id) {
+  const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);
+  if (!res.ok) {                      // fetch 只在网络失败时 reject
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+try {
+  const post = await loadPost(1);
+  document.querySelector("#title").textContent = post.title;
+} catch (err) {
+  console.error("加载失败：", err.message);
+}</code></pre>
+      <p>关键细节：<code>fetch</code> 对 404/500 不会 reject，必须检查 <code>response.ok</code>；<code>res.json()</code> 也是异步的，解析失败会抛错；<code>await</code> 只能在 <code>async</code> 函数或模块顶层使用。</p>
+
+      <h3 id="s-事件循环为什么-Promise-先执行">事件循环：为什么 Promise 先执行</h3>
+      <p>JavaScript 主线程只有一个调用栈。同步代码执行完后，引擎先清空微任务队列（Promise 回调、<code>queueMicrotask</code>），再取一个宏任务（<code>setTimeout</code>、事件回调、网络回调）执行，然后再次清空微任务；渲染发生在两次任务之间（浏览器决定时机）。</p>
+      <figure class="figure">
+        <svg viewBox="0 0 720 300" role="img" aria-label="JavaScript 事件循环：调用栈执行同步代码，微任务队列优先清空，然后处理宏任务与渲染">
+          <defs>
+            <marker id="j1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path></marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <rect x="24" y="34" width="170" height="96" rx="8" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="109" y="58" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">调用栈 Call Stack</text>
+            <text x="109" y="80" font-size="10.5" fill="#64748b" text-anchor="middle">同步代码逐个执行</text>
+            <text x="109" y="98" font-size="10.5" fill="#64748b" text-anchor="middle">函数调用压栈/出栈</text>
+
+            <rect x="274" y="34" width="170" height="96" rx="8" fill="#ecfdf5" stroke="#99f6e4"></rect>
+            <text x="359" y="58" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">微任务队列</text>
+            <text x="359" y="80" font-size="10.5" fill="#64748b" text-anchor="middle">Promise.then / await</text>
+            <text x="359" y="98" font-size="10.5" fill="#64748b" text-anchor="middle">每轮优先清空</text>
+
+            <rect x="524" y="34" width="170" height="96" rx="8" fill="#fffbeb" stroke="#fde68a"></rect>
+            <text x="609" y="58" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">宏任务队列</text>
+            <text x="609" y="80" font-size="10.5" fill="#64748b" text-anchor="middle">setTimeout / 事件</text>
+            <text x="609" y="98" font-size="10.5" fill="#64748b" text-anchor="middle">每次取一个</text>
+
+            <path d="M194 82 L270 82" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#j1)"></path>
+            <path d="M444 82 L520 82" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#j1)"></path>
+            <path d="M609 130 C609 190 359 190 359 134" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#j1)"></path>
+            <text x="470" y="184" font-size="10.5" fill="#0f766e">清空后取下一个宏任务</text>
+
+            <rect x="24" y="212" width="670" height="52" rx="7" fill="#ffffff" stroke="#e2e8f0"></rect>
+            <text x="38" y="232" font-size="10.5" fill="#334155" font-weight="600">渲染时机</text>
+            <text x="38" y="250" font-size="10.5" fill="#64748b">浏览器通常在两次任务之间计算样式、布局与绘制；长任务会推迟渲染，让交互「没反应」。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 8-1</b> 事件循环。注意：<code>await</code> 之后的代码相当于放进微任务，因此会先于 <code>setTimeout</code> 执行。</figcaption>
+      </figure>
+
+      <h3 id="s-事件委托与性能">事件委托与性能</h3>
+      <p>列表有 500 行，每行加三个监听器，就是 1500 个函数与闭包。改为在 <code>ul</code> 上监听一次，通过 <code>event.target.closest("button")</code> 判断来源，既省内存，也支持后续动态插入的行。代价是要处理「点击了子元素」的冒泡路径。</p>
+      <p>滚动与触摸监听建议加 <code>{ passive: true }</code>，告诉浏览器不会调用 <code>preventDefault()</code>，从而允许立即滚动，避免卡顿。</p>
+
+      <h3 id="s-模块严格模式与错误处理">模块、严格模式与错误处理</h3>
+      <p><code>&lt;script type="module"&gt;</code> 默认严格模式、拥有独立作用域、自动延迟执行，支持 <code>import</code>/<code>export</code>。模块让依赖关系显式，但也带来路径、CORS 与构建工具的问题（详见选修 E1）。</p>
+      <p>同步错误用 <code>try/catch</code>；Promise 用 <code>.catch</code> 或 <code>await</code> 外层 try；未处理的 rejection 会出现在控制台，但不会阻止其他代码。生产环境应上报错误（含堆栈、URL、用户操作），而不是只 <code>console.log</code>。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>JavaScript 通过 DOM 操作模块 06 的结构、通过类名触发模块 07 的样式，通过 <code>fetch</code> 调用模块 09 的 API；API 再访问模块 10 的数据库。模块 05 的渲染流水线决定「改 DOM 之后什么时候能看到」，模块 15 的 INP 衡量「响应有多快」。</p>
+      <p>安全上，模块 14 会展开：把用户输入直接塞进 <code>innerHTML</code> 是 XSS 的常见入口；把令牌存进 localStorage 会被脚本读取。脚本能力越强，越需要边界。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1表单提交后页面刷新提示一闪而过">案例 1：表单提交后页面刷新，提示一闪而过</h3>
+      <p>表单监听的是 <code>click</code> 而不是 <code>submit</code>，或者监听了 <code>submit</code> 但忘记 <code>event.preventDefault()</code>。浏览器执行默认提交，页面跳转，JS 设置的「提交成功」提示立即消失。</p>
+      <p>正确写法：监听表单的 <code>submit</code>，先 <code>preventDefault()</code>，再校验、禁用按钮、<code>await fetch</code>，根据 <code>response.ok</code> 显示成功或错误，最后恢复按钮。禁用按钮还能防止重复提交。</p>
+
+      <h3 id="s-案例-2搜索框每输入一个字母就发一次请求">案例 2：搜索框每输入一个字母就发一次请求</h3>
+      <p>输入「website」触发 7 次请求，后发的响应可能先返回，导致结果与输入不一致（竞态）。修复分两步：用防抖把请求延后到停止输入 300ms；用 <code>AbortController</code> 取消上一次未完成的请求。</p>
+      <pre data-lang="javascript"><code>let timer;
+let controller;
+
+input.addEventListener("input", () =&gt; {
+  clearTimeout(timer);
+  if (controller) controller.abort();
+  timer = setTimeout(async () =&gt; {
+    controller = new AbortController();
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(input.value)}`, {
+        signal: controller.signal
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      render(await res.json());
+    } catch (err) {
+      if (err.name !== "AbortError") showError(err);
+    }
+  }, 300);
+});</code></pre>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 8-1 · 表单校验与异步提交</header>
+        <div>
+          <h4>目标</h4>
+          <p>不依赖框架，完成「校验 → 提交 → 成功/失败反馈」的完整交互，并处理网络错误。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>一个 HTML 表单（姓名、邮箱、留言）与一个 JS 文件。</li>
+            <li>可用 <code>https://jsonplaceholder.typicode.com/posts</code> 作为测试接口（接受 POST，返回 201）。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>监听 <code>submit</code>，调用 <code>preventDefault()</code>。</li>
+            <li>读取字段值，校验邮箱格式与留言长度；把错误信息写到对应字段下方的 <code>&lt;p role="alert"&gt;</code>。</li>
+            <li>校验通过后禁用提交按钮，显示「发送中…」。</li>
+            <li><code>fetch</code> POST JSON，设置 <code>Content-Type: application/json</code>，请求体用 <code>JSON.stringify</code>。</li>
+            <li>检查 <code>response.ok</code>：成功显示「已收到」，失败按状态码提示；网络错误单独提示。</li>
+            <li>无论成功失败，在 <code>finally</code> 中恢复按钮状态。</li>
+            <li>在 DevTools Network 中查看请求体与响应，断网后再试一次。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>空表单不会发请求；错误提示出现在对应字段旁；成功后按钮恢复；断网时显示可理解的错误而不是白屏。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>提交过程中按钮不可重复点击。</li>
+            <li>404/500 与断网两种情况有不同提示。</li>
+            <li>错误信息使用 <code>textContent</code> 写入，不拼接 HTML。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>后端收不到 JSON：</strong>忘记设置 <code>Content-Type</code>，或发送了 <code>FormData</code> 却按 JSON 解析。</li>
+            <li><strong><code>res.json()</code> 报错：</strong>响应不是 JSON（例如错误页 HTML），先看 <code>res.headers.get("content-type")</code>。</li>
+            <li><strong>按钮一直禁用：</strong>异常路径没有 <code>finally</code> 恢复。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td><code>Cannot read properties of null</code></td><td>选择器没匹配到元素，或脚本早于 DOM</td><td>Console 看报错行；Elements 搜索选择器</td><td>脚本加 <code>defer</code> 或放在 body 末尾；核对 id/class</td></tr>
+            <tr><td><code>fetch</code> 返回 404 但没进 catch</td><td><code>fetch</code> 只在网络失败时 reject</td><td>打印 <code>res.status</code></td><td>显式检查 <code>res.ok</code></td></tr>
+            <tr><td>循环里的 <code>var</code> 回调都打印最后一个值</td><td><code>var</code> 是函数作用域，共享同一变量</td><td>—</td><td>改用 <code>let</code>，或用闭包/参数固定</td></tr>
+            <tr><td>点击动态元素无反应</td><td>监听器绑在旧节点上，节点被替换</td><td>检查 DOM 是否重建</td><td>用事件委托绑父级</td></tr>
+            <tr><td>页面出现陌生弹窗</td><td><code>innerHTML</code> 拼接了用户输入，导致 XSS</td><td>检查数据来源与插入方式</td><td>用 <code>textContent</code> 或转义，配置 CSP</td></tr>
+            <tr><td><code>this</code> 是 undefined</td><td>方法被解构后调用，或箭头函数无自身 this</td><td>打印调用栈</td><td>用 <code>bind</code>、箭头函数或对象方法调用</td></tr>
+            <tr><td>修改对象后原对象也变了</td><td>赋值的是引用，不是副本</td><td><code>===</code> 比较</td><td>用展开、<code>structuredClone</code> 做浅/深拷贝</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text"><code>let</code>、<code>const</code>、<code>var</code> 的区别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>var 是函数作用域、会提升、可重复声明；let/const 是块级作用域、存在暂时性死区；const 只禁止重新赋值，不禁止修改对象内容。现代代码默认用 const，需要重新赋值时用 let。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">什么是闭包？举一个实际用途。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>函数与其定义时词法环境的组合，使函数在外部执行时仍能访问当时的变量。用途：封装私有状态（计数器）、防抖节流保存定时器、事件回调保存上下文。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text"><code>preventDefault()</code> 与 <code>stopPropagation()</code> 有什么区别？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>preventDefault 阻止浏览器默认行为（提交、跳转、右键菜单）；stopPropagation 阻止事件继续冒泡到祖先。二者互不替代，按需求分别使用。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">为什么 <code>fetch</code> 收到 500 时 <code>catch</code> 没有触发？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>fetch 的 Promise 只在网络层失败（断网、DNS 失败、CORS 阻止）时 reject；HTTP 错误状态码仍算「成功收到响应」。必须检查 <code>response.ok</code> 或 <code>response.status</code>，必要时主动 throw。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">输出顺序是什么？<code>console.log(1); setTimeout(()=&gt;console.log(2)); Promise.resolve().then(()=&gt;console.log(3)); console.log(4);</code></p>
+        <details><summary>查看答案</summary><div class="answer"><p>1、4、3、2。同步代码先执行（1、4），随后清空微任务（3），最后执行宏任务（2）。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">一个列表页点击「删除」后，界面删除了但刷新又出现，且控制台无报错。请列出排查方向。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>① 只改了 DOM，没有发删除请求；② 发了请求但方法/路径错误，服务器未真正删除（看 Network 状态码）；③ 请求成功但删除的是错误 ID；④ 前端删除后未等待响应就刷新，或缓存了旧列表；⑤ 后端删除成功但事务回滚/软删除未生效。先看 Network，再看服务器日志与数据库记录。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>类型、作用域、闭包、DOM、事件、Promise、事件循环。</li>
+        <li><strong>必须记住：</strong><code>===</code>、<code>fetch</code> 不因 4xx/5xx reject、微任务先于宏任务、<code>textContent</code> 优于 <code>innerHTML</code>。</li>
+        <li><strong>必须理解：</strong>DOM 修改与渲染不是同步的；异步错误需要显式处理。</li>
+        <li><strong>必须能做：</strong>写一个带校验、异步提交、错误反馈与防重复提交的表单。</li>
+        <li><strong>下一章：</strong>这些请求最终由谁处理——后端程序、路由与 API。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://tc39.es/ecma262/" target="_blank" rel="noopener">ECMA-262: ECMAScript Language Specification</a>（TC39）——语言语义的最终依据。</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener">MDN: JavaScript</a>——语法、内置对象与示例。</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noopener">MDN: Using Fetch</a>——请求、响应与错误处理。</li>
+        <li><a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops" target="_blank" rel="noopener">WHATWG HTML: Event loops</a>——事件循环的规范描述。</li>
+        <li><a href="https://javascript.info/" target="_blank" rel="noopener">javascript.info</a>——高质量的系统教程；属社区资料，关键结论应与 MDN/规范交叉验证。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

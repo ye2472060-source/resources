@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>术语词典 · 网站开发与技术基础</title>
+<meta name="description" content="网站开发核心术语中英对照词典：架构、网络、DNS、HTTP、浏览器、前端、后端、数据库、部署、CMS、安全、性能与无障碍 SEO。">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-root="" data-page="glossary.html" data-title="术语词典">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">工具 · 术语速查</p>
+      <h1>术语词典</h1>
+      <p class="lede">按领域分组的中英对照词典。每条给出「是什么 + 解决什么问题」，并对最容易混淆的概念补一句辨析。查词时优先看辨析，定义本身往往背得会、用不对。</p>
+      <ul class="meta-list">
+        <li><span>条目</span><b id="term-count">0</b></li>
+        <li><span>更新</span>2026-11-30</li>
+        <li><span>用法</span>输入中文或英文过滤</li>
+      </ul>
+    </header>
+
+    <section id="lookup">
+      <h2 id="s-查找术语">查找术语</h2>
+      <div class="filter-bar">
+        <input type="search" id="term-search" placeholder="输入关键词，例如：DNS、CNAME、缓存、WCAG" aria-label="搜索术语">
+        <span class="count-note" id="term-note">显示全部</span>
+      </div>
+      <div class="badge-row" id="term-chips" role="group" aria-label="按领域筛选">
+        <button class="chip" type="button" data-cat="all" aria-pressed="true">全部</button>
+        <button class="chip" type="button" data-cat="arch" aria-pressed="false">架构</button>
+        <button class="chip" type="button" data-cat="net" aria-pressed="false">网络</button>
+        <button class="chip" type="button" data-cat="dns" aria-pressed="false">DNS</button>
+        <button class="chip" type="button" data-cat="http" aria-pressed="false">HTTP / TLS</button>
+        <button class="chip" type="button" data-cat="browser" aria-pressed="false">浏览器</button>
+        <button class="chip" type="button" data-cat="front" aria-pressed="false">HTML / CSS / JS</button>
+        <button class="chip" type="button" data-cat="backend" aria-pressed="false">后端 / API</button>
+        <button class="chip" type="button" data-cat="db" aria-pressed="false">数据库</button>
+        <button class="chip" type="button" data-cat="ops" aria-pressed="false">工具 / 部署</button>
+        <button class="chip" type="button" data-cat="cms" aria-pressed="false">CMS</button>
+        <button class="chip" type="button" data-cat="security" aria-pressed="false">安全</button>
+        <button class="chip" type="button" data-cat="perf" aria-pressed="false">性能</button>
+        <button class="chip" type="button" data-cat="a11y" aria-pressed="false">无障碍 / SEO</button>
+      </div>
+
+      <div class="term-list" id="term-list">
+        <!-- 架构 -->
+        <dl class="term" data-cat="arch"><dt>网站 <span>Website</span></dt><dd>同一域名下、通过链接组织起来的一组网页与资源。判断单位是「域名 + 内容集合」，不是单个 HTML 文件。<span class="rel">辨析：网页是一个文档；网站是一个集合；Web 应用是其中带状态与程序逻辑的一类。</span></dd></dl>
+        <dl class="term" data-cat="arch"><dt>网页 <span>Web Page</span></dt><dd>浏览器可渲染的单个文档，通常由 HTML 描述结构，CSS 与 JavaScript 作为资源加载。</dd></dl>
+        <dl class="term" data-cat="arch"><dt>Web 应用 <span>Web Application</span></dt><dd>由服务器程序按用户与数据动态生成界面、支持登录与事务的网站，如电商、后台系统、在线工具。</dd></dl>
+        <dl class="term" data-cat="arch"><dt>客户端—服务器模型 <span>Client–Server Model</span></dt><dd>客户端发起请求，服务器监听并返回响应。浏览器是客户端，Nginx、Node、PHP-FPM 等是服务器侧程序。</dd></dl>
+        <dl class="term" data-cat="arch"><dt>前端 <span>Front End</span></dt><dd>运行在浏览器中的部分：结构、样式、交互、请求发起与界面状态。<span class="rel">辨析：前端不等于「设计」；它处理的是浏览器侧的实现。</span></dd></dl>
+        <dl class="term" data-cat="arch"><dt>后端 <span>Back End</span></dt><dd>运行在服务器上的部分：路由、业务规则、权限、数据读写、第三方集成。</dd></dl>
+        <dl class="term" data-cat="arch"><dt>静态网站 <span>Static Site</span></dt><dd>服务器直接返回已存在的文件，内容不随用户变化。可用 CDN 高效分发，攻击面小。<span class="rel">辨析：静态不等于「不能交互」，浏览器端 JavaScript 仍可交互。</span></dd></dl>
+        <dl class="term" data-cat="arch"><dt>动态网站 <span>Dynamic Site</span></dt><dd>请求到达后由程序查询数据、渲染模板或返回 JSON，内容依赖用户、时间与数据库状态。</dd></dl>
+
+        <!-- 网络 -->
+        <dl class="term" data-cat="net"><dt>协议 <span>Protocol</span></dt><dd>通信双方约定的报文格式、字段含义与交互顺序。分层的目的，是让每层只依赖下一层提供的接口。</dd></dl>
+        <dl class="term" data-cat="net"><dt>IP 地址 <span>IP Address</span></dt><dd>主机在网络中的逻辑地址。IPv4 为 32 位（如 203.0.113.10），IPv6 为 128 位（如 2001:db8::1）。<span class="rel">辨析：IP 是「门牌号」，域名是「给人看的名字」，DNS 负责把名字翻译成门牌号。</span></dd></dl>
+        <dl class="term" data-cat="net"><dt>端口 <span>Port</span></dt><dd>同一 IP 上区分不同服务的 16 位编号。HTTP 80、HTTPS 443、DNS 53、SSH 22、MySQL 3306。<span class="rel">辨析：IP 定位主机，端口定位主机上的服务。</span></dd></dl>
+        <dl class="term" data-cat="net"><dt>TCP <span>Transmission Control Protocol</span></dt><dd>面向连接、可靠、有序的传输层协议：三次握手建连、确认与重传、流量与拥塞控制。</dd></dl>
+        <dl class="term" data-cat="net"><dt>UDP <span>User Datagram Protocol</span></dt><dd>无连接、不保证顺序与送达，开销小、延迟低。用于 DNS 查询、实时音视频，以及基于 UDP 的 QUIC。</dd></dl>
+        <dl class="term" data-cat="net"><dt>路由 <span>Routing</span></dt><dd>路由器根据目标 IP 与路由表选择下一跳，把数据包逐跳转发到目的网络。</dd></dl>
+        <dl class="term" data-cat="net"><dt>NAT <span>Network Address Translation</span></dt><dd>把私有地址映射为公网地址，让多台设备共享一个出口 IP。家庭路由器与云网络都常用。</dd></dl>
+        <dl class="term" data-cat="net"><dt>延迟 <span>Latency</span></dt><dd>数据往返所需时间，受物理距离、路由跳数、排队、握手与服务器处理影响。<span class="rel">辨析：带宽决定「一次能搬多少」，延迟决定「第一份多久到」；网页打开慢通常先看延迟与请求数。</span></dd></dl>
+        <dl class="term" data-cat="net"><dt>带宽 / 吞吐量 <span>Bandwidth / Throughput</span></dt><dd>带宽是链路理论最大速率，吞吐量是实际达到的速率，受丢包、拥塞与协议开销影响。</dd></dl>
+
+        <!-- DNS -->
+        <dl class="term" data-cat="dns"><dt>域名 <span>Domain Name</span></dt><dd>分层、便于记忆的命名系统，从右到左层级降低：<code>www.example.com.</code> 的根为最右侧的点，<code>com</code> 是顶级域，<code>example</code> 是二级域。<span class="rel">辨析：域名不是「网址」；网址（URL）还包含协议、路径与查询参数。</span></dd></dl>
+        <dl class="term" data-cat="dns"><dt>FQDN <span>Fully Qualified Domain Name</span></dt><dd>完整限定域名，末尾带根点，如 <code>www.example.com.</code>。配置 DNS 记录时通常省略末尾的点。</dd></dl>
+        <dl class="term" data-cat="dns"><dt>域名注册商 <span>Registrar</span></dt><dd>向注册局代办域名登记、收取年费、管理到期与转移的机构。<span class="rel">辨析：注册商负责「拥有这个名字」，DNS 服务商负责「这个名字指向哪里」，二者可以是不同公司。</span></dd></dl>
+        <dl class="term" data-cat="dns"><dt>注册局 <span>Registry</span></dt><dd>管理某个顶级域（如 <code>.com</code>、<code>.cn</code>）的数据库与政策的机构，注册商只是它的代理。</dd></dl>
+        <dl class="term" data-cat="dns"><dt>权威 DNS <span>Authoritative DNS</span></dt><dd>保存某域名实际记录、对查询给出最终答案的服务器。修改解析，本质是修改权威服务器上的记录。</dd></dl>
+        <dl class="term" data-cat="dns"><dt>递归解析器 <span>Recursive Resolver</span></dt><dd>替客户端逐级查询并缓存结果的服务器，通常由 ISP、公司或公共 DNS（如 1.1.1.1）提供。</dd></dl>
+        <dl class="term" data-cat="dns"><dt>A / AAAA 记录 <span>A / AAAA Record</span></dt><dd>把域名映射到 IPv4 / IPv6 地址，是最基础的解析记录。</dd></dl>
+        <dl class="term" data-cat="dns"><dt>CNAME 记录 <span>Canonical Name</span></dt><dd>把一个域名指向另一个域名，由后者继续解析。常用于接入 CDN、托管平台或统一 <code>www</code>。<span class="rel">限制：CNAME 不能与同名的其他记录共存，通常不能用于裸域（apex）。</span></dd></dl>
+        <dl class="term" data-cat="dns"><dt>MX / TXT 记录 <span>Mail Exchanger / Text</span></dt><dd>MX 指定收信服务器；TXT 存放任意文本，常用于 SPF、DKIM、DMARC 与域名所有权验证。</dd></dl>
+        <dl class="term" data-cat="dns"><dt>TTL <span>Time To Live</span></dt><dd>记录被缓存的最大秒数。TTL 越长，解析越快、越省查询，但修改后生效越慢。<span class="rel">实践：迁移前先调小 TTL，切换完成后再调回。</span></dd></dl>
+
+        <!-- HTTP -->
+        <dl class="term" data-cat="http"><dt>HTTP <span>Hypertext Transfer Protocol</span></dt><dd>应用层请求—响应协议，定义方法、目标、首部、消息体与状态码的语义。当前语义标准为 RFC 9110。</dd></dl>
+        <dl class="term" data-cat="http"><dt>HTTPS <span>HTTP over TLS</span></dt><dd>在 TLS 连接上传输 HTTP，提供加密、完整性校验与服务器身份验证。默认端口 443。</dd></dl>
+        <dl class="term" data-cat="http"><dt>TLS <span>Transport Layer Security</span></dt><dd>加密与认证协议。TLS 1.3（RFC 8446）把完整握手缩短为 1 个往返，并移除不安全的老算法。</dd></dl>
+        <dl class="term" data-cat="http"><dt>数字证书 <span>Certificate</span></dt><dd>由证书颁发机构签发的数据文件，绑定域名与公钥，并附签名与有效期。<span class="rel">辨析：SSL 是 TLS 的旧称；现在说「SSL 证书」实际指 TLS 证书。</span></dd></dl>
+        <dl class="term" data-cat="http"><dt>证书颁发机构 <span>CA, Certificate Authority</span></dt><dd>受浏览器与操作系统信任、负责验证域名归属并签发证书的机构。信任通过预置根证书建立。</dd></dl>
+        <dl class="term" data-cat="http"><dt>SNI <span>Server Name Indication</span></dt><dd>TLS 握手时客户端明文告知要访问的域名，使同一 IP 可托管多个 HTTPS 站点。</dd></dl>
+        <dl class="term" data-cat="http"><dt>HSTS <span>HTTP Strict Transport Security</span></dt><dd>响应头要求浏览器在指定时间内只用 HTTPS 访问该站点，防止降级与证书剥离攻击。</dd></dl>
+        <dl class="term" data-cat="http"><dt>状态码 <span>Status Code</span></dt><dd>三位数字表示结果：2xx 成功、3xx 重定向、4xx 客户端错误、5xx 服务端错误。<span class="rel">辨析：301 永久、302/307 临时；404 不存在、410 已删除；502 网关收到无效响应，504 网关超时。</span></dd></dl>
+        <dl class="term" data-cat="http"><dt>缓存控制 <span>Cache-Control</span></dt><dd>声明资源可被谁缓存、缓存多久、是否必须回源验证。常见值：<code>max-age</code>、<code>no-cache</code>、<code>no-store</code>、<code>immutable</code>。</dd></dl>
+        <dl class="term" data-cat="http"><dt>Cookie</dt><dd>服务器通过 <code>Set-Cookie</code> 让浏览器保存、并在后续同站请求中自动回传的小段数据，是会话状态的基础。<span class="rel">安全属性：<code>HttpOnly</code> 防脚本读取，<code>Secure</code> 仅 HTTPS 发送，<code>SameSite</code> 限制跨站携带。</span></dd></dl>
+
+        <!-- 浏览器 -->
+        <dl class="term" data-cat="browser"><dt>DOM <span>Document Object Model</span></dt><dd>HTML 解析后在内存中形成的树形文档模型。JavaScript 通过 DOM API 读取与修改页面。</dd></dl>
+        <dl class="term" data-cat="browser"><dt>CSSOM <span>CSS Object Model</span></dt><dd>所有样式规则解析后形成的树，与 DOM 结合计算出每个节点的最终样式。</dd></dl>
+        <dl class="term" data-cat="browser"><dt>渲染流水线 <span>Rendering Pipeline</span></dt><dd>解析 HTML/CSS → 构建 DOM/CSSOM → 样式计算 → 布局 → 绘制 → 合成。任一环节耗时过长都会推迟首屏。</dd></dl>
+        <dl class="term" data-cat="browser"><dt>重排 / 重绘 <span>Reflow / Repaint</span></dt><dd>几何属性变化触发重新布局（重排），仅颜色等视觉变化触发重绘。重排代价更高，频繁读写布局属性会造成布局抖动。</dd></dl>
+        <dl class="term" data-cat="browser"><dt>事件循环 <span>Event Loop</span></dt><dd>JavaScript 单线程调度模型：执行调用栈，清空微任务队列，再取下一个宏任务；渲染发生在合适的间隙。</dd></dl>
+        <dl class="term" data-cat="browser"><dt>localStorage</dt><dd>按源保存的键值存储，容量约 5MB，同步 API，永不过期，需手动清除。<span class="rel">辨析：不适合存令牌等敏感数据；Cookie 会随请求发送，localStorage 不会。</span></dd></dl>
+
+        <!-- 前端 -->
+        <dl class="term" data-cat="front"><dt>语义化 HTML <span>Semantic HTML</span></dt><dd>用 <code>header</code>、<code>nav</code>、<code>main</code>、<code>article</code> 等元素表达内容角色，而非用 <code>div</code> 加类名模拟。</dd></dl>
+        <dl class="term" data-cat="front"><dt>盒模型 <span>Box Model</span></dt><dd>元素由内容、内边距、边框、外边距组成。<code>box-sizing: border-box</code> 让宽高包含内边距与边框，布局更可预测。</dd></dl>
+        <dl class="term" data-cat="front"><dt>层叠与特异性 <span>Cascade &amp; Specificity</span></dt><dd>样式冲突时按来源与重要性、特异性、出现顺序决定胜负。ID 高于类，类高于元素；<code>!important</code> 会打乱这套秩序。</dd></dl>
+        <dl class="term" data-cat="front"><dt>Flexbox</dt><dd>一维布局模型，沿主轴分配空间、沿交叉轴对齐，适合导航、卡片行、垂直居中。</dd></dl>
+        <dl class="term" data-cat="front"><dt>Grid</dt><dd>二维布局模型，同时定义行与列，适合整页骨架与复杂对齐。</dd></dl>
+        <dl class="term" data-cat="front"><dt>媒体查询 <span>Media Query</span></dt><dd>根据视口宽度、方向、偏好等条件应用样式，是响应式设计的基础工具。</dd></dl>
+        <dl class="term" data-cat="front"><dt>闭包 <span>Closure</span></dt><dd>函数与其定义时词法环境的组合，使函数在外部执行时仍能访问当时的变量。</dd></dl>
+        <dl class="term" data-cat="front"><dt>事件委托 <span>Event Delegation</span></dt><dd>把监听器挂在父元素，利用冒泡处理子元素事件，减少监听器数量并支持动态节点。</dd></dl>
+        <dl class="term" data-cat="front"><dt>Promise</dt><dd>表示异步操作最终结果的对象，有 pending / fulfilled / rejected 三种状态，可链式处理。</dd></dl>
+
+        <!-- 后端 -->
+        <dl class="term" data-cat="backend"><dt>API <span>Application Programming Interface</span></dt><dd>系统之间约定好的调用接口。Web API 通常指通过 HTTP 提供、以 JSON 交换数据的接口。<span class="rel">辨析：API 是「怎么调用」，数据库是「数据存哪里」，两者不是一回事。</span></dd></dl>
+        <dl class="term" data-cat="backend"><dt>REST <span>Representational State Transfer</span></dt><dd>以资源为中心的接口风格：用 URI 标识资源，用 HTTP 方法表达动作，无状态，响应可缓存。</dd></dl>
+        <dl class="term" data-cat="backend"><dt>JSON <span>JavaScript Object Notation</span></dt><dd>轻量文本数据格式，键值对与数组结构，几乎所有语言都能解析，是 Web API 的通用载体。</dd></dl>
+        <dl class="term" data-cat="backend"><dt>路由 <span>Routing</span></dt><dd>把请求的方法与路径映射到处理函数。前端路由用 History API 切换视图，后端路由由框架匹配控制器。</dd></dl>
+        <dl class="term" data-cat="backend"><dt>中间件 <span>Middleware</span></dt><dd>在请求进入业务处理前后执行的通用逻辑，如日志、鉴权、限流、错误处理。</dd></dl>
+        <dl class="term" data-cat="backend"><dt>反向代理 <span>Reverse Proxy</span></dt><dd>位于服务器前，接收客户端请求再转发给后端，可终止 TLS、缓存、压缩、限流与负载均衡。Nginx 是常见实现。</dd></dl>
+        <dl class="term" data-cat="backend"><dt>Web 服务器 / 应用服务器</dt><dd>Web 服务器擅长处理静态文件与连接（Nginx、Apache）；应用服务器执行业务代码（Node、PHP-FPM、Gunicorn）。生产中常组合使用。</dd></dl>
+        <dl class="term" data-cat="backend"><dt>会话 <span>Session</span></dt><dd>服务器保存的登录状态，浏览器只持有会话 ID（通常在 Cookie 中）。可随时在服务端失效。</dd></dl>
+        <dl class="term" data-cat="backend"><dt>JWT <span>JSON Web Token</span></dt><dd>把声明与签名打包成自包含令牌，服务端可无状态校验。<span class="rel">代价：难以主动撤销，泄露后风险高；不要存放敏感明文。</span></dd></dl>
+        <dl class="term" data-cat="backend"><dt>同源策略 / CORS</dt><dd>同源指协议、主机、端口完全一致。浏览器默认阻止跨源读取响应；CORS 是服务器用响应头显式授权的机制。<span class="rel">辨析：CORS 报错是浏览器拦截，不是服务器没收到请求。</span></dd></dl>
+
+        <!-- 数据库 -->
+        <dl class="term" data-cat="db"><dt>关系型数据库 <span>Relational Database</span></dt><dd>以表、行、列组织数据，用 SQL 查询，通过主外键维护关系。MySQL、PostgreSQL 是典型代表。</dd></dl>
+        <dl class="term" data-cat="db"><dt>主键 / 外键</dt><dd>主键唯一标识一行；外键引用另一表的主键，用于保证引用完整性。</dd></dl>
+        <dl class="term" data-cat="db"><dt>索引 <span>Index</span></dt><dd>为加速检索建立的数据结构（常见为 B+ 树），代价是占用空间与降低写入速度。<span class="rel">原则：为高频查询条件建索引，而不是给每一列都建。</span></dd></dl>
+        <dl class="term" data-cat="db"><dt>事务 <span>Transaction</span></dt><dd>一组要么全部提交、要么全部回滚的操作，满足原子性、一致性、隔离性、持久性（ACID）。</dd></dl>
+        <dl class="term" data-cat="db"><dt>隔离级别 <span>Isolation Level</span></dt><dd>控制并发事务之间的可见性。级别越高，一致性越强、并发越低。常见：读未提交、读已提交、可重复读、串行化。</dd></dl>
+        <dl class="term" data-cat="db"><dt>NoSQL</dt><dd>非关系型数据库的统称：文档、键值、列族、图。适合弹性结构或特定访问模式，不代表「不用 SQL」或「更快」。</dd></dl>
+
+        <!-- 工具 / 部署 -->
+        <dl class="term" data-cat="ops"><dt>Shell / 终端</dt><dd>用命令与操作系统交互的界面。常见 Shell 有 Bash、Zsh；Windows 可用 PowerShell 或 WSL。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>环境变量 <span>Environment Variable</span></dt><dd>进程启动时读取的键值配置，用于区分开发/生产环境、存放密钥路径等。不应把密钥提交进仓库。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>Git</dt><dd>分布式版本控制系统，按提交快照记录文件历史，支持分支与合并。<span class="rel">辨析：Git 是本地工具，GitHub 是托管与协作平台。</span></dd></dl>
+        <dl class="term" data-cat="ops"><dt>分支 / 合并 <span>Branch / Merge</span></dt><dd>分支是指向某次提交的可移动指针；合并把两条历史线汇合，冲突时需要人工决定保留哪部分。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>虚拟主机 <span>Shared Hosting</span></dt><dd>多个站点共享一台服务器的资源与配置，便宜、易用，但控制权与性能受限。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>VPS <span>Virtual Private Server</span></dt><dd>通过虚拟化切分出的独立服务器实例，有 root 权限，需要自己维护系统、服务与安全。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>PaaS <span>Platform as a Service</span></dt><dd>平台负责运行环境、部署与扩缩容，用户只提供代码与配置，控制权介于虚拟主机与 VPS 之间。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>部署 <span>Deployment</span></dt><dd>把代码、配置与资源发布到可访问环境的过程：构建、上传、切换、验证、必要时回滚。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>CDN <span>Content Delivery Network</span></dt><dd>把静态资源缓存到离用户更近的边缘节点，降低延迟、分担源站流量。动态请求可回源或走边缘计算。</dd></dl>
+        <dl class="term" data-cat="ops"><dt>ACME / Let's Encrypt</dt><dd>ACME 是自动签发与续期证书的协议；Let's Encrypt 是提供免费证书的 CA，通过域名验证确认控制权。</dd></dl>
+
+        <!-- CMS -->
+        <dl class="term" data-cat="cms"><dt>CMS <span>Content Management System</span></dt><dd>把内容存入数据库、用模板渲染页面的系统，使非开发者也能发布与组织内容。</dd></dl>
+        <dl class="term" data-cat="cms"><dt>WordPress</dt><dd>基于 PHP 与 MySQL/MariaDB 的开源 CMS，通过主题控制外观、插件扩展功能，全球使用量极高。</dd></dl>
+        <dl class="term" data-cat="cms"><dt>主题 / 插件 <span>Theme / Plugin</span></dt><dd>主题负责模板与样式；插件通过钩子（action/filter）注入功能。二者都可能带来性能与安全风险。</dd></dl>
+        <dl class="term" data-cat="cms"><dt>SaaS 建站平台</dt><dd>厂商托管服务器、数据库、SSL 与升级，用户按订阅付费配置内容与主题。<span class="rel">代价：数据与扩展受平台约束，迁移成本高。</span></dd></dl>
+        <dl class="term" data-cat="cms"><dt>Shopify / Liquid</dt><dd>Shopify 是电商 SaaS 平台；Liquid 是其模板语言，用标签、对象与过滤器把数据渲染成页面。</dd></dl>
+        <dl class="term" data-cat="cms"><dt>多租户 <span>Multi-tenancy</span></dt><dd>一套应用实例服务多个客户，数据逻辑隔离。SaaS 平台的核心架构，决定了可定制边界。</dd></dl>
+
+        <!-- 安全 -->
+        <dl class="term" data-cat="security"><dt>XSS <span>Cross-Site Scripting</span></dt><dd>攻击者把脚本注入页面，在其他用户浏览器中执行，可窃取会话、篡改内容。防御核心是输出编码与 CSP。</dd></dl>
+        <dl class="term" data-cat="security"><dt>CSRF <span>Cross-Site Request Forgery</span></dt><dd>诱导已登录用户在不知情下向目标站发送请求。防御：SameSite Cookie、CSRF Token、校验 Origin。</dd></dl>
+        <dl class="term" data-cat="security"><dt>SQL 注入 <span>SQL Injection</span></dt><dd>把用户输入拼接进 SQL 导致语义被改写。防御：参数化查询，而不是过滤关键字。</dd></dl>
+        <dl class="term" data-cat="security"><dt>CSP <span>Content Security Policy</span></dt><dd>用响应头限制可加载的脚本、样式、图片等来源，显著降低 XSS 成功率。</dd></dl>
+        <dl class="term" data-cat="security"><dt>WAF <span>Web Application Firewall</span></dt><dd>在应用前检测并拦截恶意请求，能挡住常见扫描与注入，但不能替代代码层修复。</dd></dl>
+        <dl class="term" data-cat="security"><dt>3-2-1 备份</dt><dd>至少 3 份数据、2 种介质、1 份异地；并且必须定期做恢复演练，否则「有备份」只是心理安慰。</dd></dl>
+
+        <!-- 性能 -->
+        <dl class="term" data-cat="perf"><dt>Core Web Vitals</dt><dd>Google 以真实用户数据衡量的三项体验指标：LCP、INP、CLS，取第 75 百分位判定。</dd></dl>
+        <dl class="term" data-cat="perf"><dt>LCP <span>Largest Contentful Paint</span></dt><dd>视口内最大内容元素完成绘制的时间。良好 ≤ 2.5s，差 &gt; 4s。</dd></dl>
+        <dl class="term" data-cat="perf"><dt>INP <span>Interaction to Next Paint</span></dt><dd>用户交互到下一次视觉更新的延迟，取整个访问过程中的较差值。良好 ≤ 200ms，差 &gt; 500ms。</dd></dl>
+        <dl class="term" data-cat="perf"><dt>CLS <span>Cumulative Layout Shift</span></dt><dd>可见元素意外位移的累积分数。良好 ≤ 0.1，差 &gt; 0.25。</dd></dl>
+        <dl class="term" data-cat="perf"><dt>TTFB <span>Time To First Byte</span></dt><dd>从请求发出到收到响应第一个字节的时间，反映 DNS、连接、服务器处理与网络的总和。</dd></dl>
+        <dl class="term" data-cat="perf"><dt>缓存命中 <span>Cache Hit</span></dt><dd>请求由缓存直接返回而未回源。命中率决定 CDN 与反向代理的实际收益。</dd></dl>
+
+        <!-- 无障碍 / SEO -->
+        <dl class="term" data-cat="a11y"><dt>WCAG</dt><dd>W3C 的《Web 内容无障碍指南》。2.2 版于 2023-10-05 成为正式推荐标准，现行 86 项成功准则（4.1.1 已移除），分 A / AA / AAA 三级。</dd></dl>
+        <dl class="term" data-cat="a11y"><dt>POUR 原则</dt><dd>可感知（Perceivable）、可操作（Operable）、可理解（Understandable）、健壮（Robust），是 WCAG 的四根支柱。</dd></dl>
+        <dl class="term" data-cat="a11y"><dt>ARIA</dt><dd>为辅助技术补充语义的属性集。原则：优先用原生元素；ARIA 只改语义，不提供行为。</dd></dl>
+        <dl class="term" data-cat="a11y"><dt>渐进增强 <span>Progressive Enhancement</span></dt><dd>先保证基础 HTML 可用，再用 CSS 与 JavaScript 增强体验，使旧浏览器与失败场景仍能完成任务。</dd></dl>
+        <dl class="term" data-cat="a11y"><dt>robots.txt</dt><dd>放在站点根目录、告诉爬虫哪些路径不应抓取的文本文件。它不能阻止访问，也不是安全措施。</dd></dl>
+        <dl class="term" data-cat="a11y"><dt>sitemap</dt><dd>列出站点重要 URL 的 XML 文件，帮助搜索引擎发现页面，但不保证收录。</dd></dl>
+        <dl class="term" data-cat="a11y"><dt>canonical</dt><dd>声明页面的规范 URL，用于合并重复内容信号，避免同一内容多个地址互相竞争。</dd></dl>
+        <dl class="term" data-cat="a11y"><dt>结构化数据 <span>Structured Data</span></dt><dd>用 schema.org 词汇与 JSON-LD 标注内容类型，帮助搜索引擎理解页面并生成富结果。</dd></dl>
+      </div>
+      <p id="no-result" hidden><strong>没有匹配的术语。</strong>试试更短的关键词，或点「全部」重置筛选。</p>
+    </section>
+
+    <section id="confusions">
+      <h2 id="s-六组高频混淆">六组高频混淆</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>容易混淆</th><th>关键差别</th></tr></thead>
+          <tbody>
+            <tr><td>域名注册商 vs DNS 服务商</td><td>前者决定「谁拥有这个名字」，后者决定「这个名字指向哪台服务器」。可以在 A 注册、用 B 解析。</td></tr>
+            <tr><td>DNS 解析 vs URL 跳转</td><td>解析发生在访问之前，把域名换成 IP；跳转发生在 HTTP 层，服务器返回 3xx 让浏览器去另一个地址。</td></tr>
+            <tr><td>HTTP vs HTTPS</td><td>前者是明文语义协议，后者是 HTTP 跑在 TLS 上；差别不只是加密，还有身份验证与完整性。</td></tr>
+            <tr><td>服务器 vs 主机空间</td><td>服务器是机器或实例；主机空间是租给站点使用的一部分资源与权限。VPS 是介于两者之间的产品形态。</td></tr>
+            <tr><td>CMS vs SaaS 建站</td><td>CMS 是软件，你可以自己托管；SaaS 是服务，平台托管一切。前者控制权高，后者维护成本低。</td></tr>
+            <tr><td>前端缓存 vs CDN 缓存</td><td>前者在用户浏览器，受 Cache-Control 控制；后者在边缘节点，按缓存键与回源策略工作，清缓存要分别处理。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="assets/js/nav-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var list = document.getElementById("term-list");
+  if (!list) return;
+  var terms = Array.prototype.slice.call(list.querySelectorAll(".term"));
+  var input = document.getElementById("term-search");
+  var note = document.getElementById("term-note");
+  var countEl = document.getElementById("term-count");
+  var noResult = document.getElementById("no-result");
+  var chips = Array.prototype.slice.call(document.querySelectorAll("#term-chips .chip"));
+  var activeCat = "all";
+
+  if (countEl) countEl.textContent = String(terms.length);
+
+  function apply() {
+    var q = (input.value || "").trim().toLowerCase();
+    var shown = 0;
+    terms.forEach(function (term) {
+      var okCat = activeCat === "all" || term.getAttribute("data-cat") === activeCat;
+      var okText = !q || term.textContent.toLowerCase().indexOf(q) > -1;
+      var show = okCat && okText;
+      term.hidden = !show;
+      if (show) shown++;
+    });
+    if (note) note.textContent = shown === terms.length ? "共 " + terms.length + " 条" : "匹配 " + shown + " / " + terms.length + " 条";
+    if (noResult) noResult.hidden = shown !== 0;
+  }
+
+  input.addEventListener("input", apply);
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      activeCat = chip.getAttribute("data-cat");
+      chips.forEach(function (c) {
+        c.setAttribute("aria-pressed", String(c === chip));
+      });
+      apply();
+    });
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 HTTP、HTTPS 与 TLS · 网站开发与技术基础</title>
+<meta name="description" content="HTTP 请求与响应结构、方法与状态码、缓存机制、HTTP/1.1 到 HTTP/3 的演进，以及 TLS 1.3 握手、证书链、HSTS 与 HTTPS 排错。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/http-https.html" data-title="HTTP、HTTPS 与 TLS">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 04</p>
+      <h1>HTTP、HTTPS 与 TLS</h1>
+      <p class="lede">浏览器与服务器之间的每一次交流，最终都落成一条 HTTP 报文。状态码决定「成功还是失败」，缓存首部决定「要不要再问一次」，TLS 决定「这段对话能不能被第三方看见和篡改」。读懂这一层，大部分线上问题都能被准确描述。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>5–6 小时</li>
+        <li><span>前置知识</span>模块 02、03</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>拆解一条 HTTP 请求与响应，指出方法、路径、状态码、首部与消息体。</li>
+        <li>根据场景选择正确的方法与状态码，解释幂等性与安全性。</li>
+        <li>配置并验证缓存：<code>max-age</code>、<code>ETag</code>、304、<code>private</code> 与 <code>s-maxage</code>。</li>
+        <li>说明 HTTP/1.1、HTTP/2、HTTP/3 各自解决了什么问题。</li>
+        <li>描述 TLS 1.3 握手与证书链验证，判断证书过期、域名不匹配、链不完整三类故障。</li>
+        <li>解释 HSTS、SNI 与混合内容，知道 HTTPS 不等于「内容安全」。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 02 的 TCP/TLS 位置关系与模块 03 的 DNS 解析。你需要知道「IP + 端口」如何定位服务，以及域名如何解析成 IP。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-HTTPHypertext-Transfer-Protocol">HTTP（Hypertext Transfer Protocol）</h3>
+      <p>HTTP 是应用层的请求—响应协议，定义客户端如何表达「我要什么」、服务器如何表达「结果如何」。它本身无状态：每个请求独立，服务器不会自动记得上一次请求；状态要靠 Cookie、会话或令牌维持。</p>
+      <p>现行语义标准是 RFC 9110（方法、状态码、首部语义），缓存是 RFC 9111，HTTP/1.1、HTTP/2、HTTP/3 的报文与传输分别是 RFC 9112、9113、9114。旧教程常引用 RFC 7230 系列，内容相近，但新项目应以 9110 系列为准。</p>
+
+      <h3 id="s-请求与响应的结构">请求与响应的结构</h3>
+      <pre data-lang="http"><code>GET /articles/http-basics?lang=zh HTTP/1.1
+Host: example.com
+Accept: text/html
+Cookie: session=abc123
+If-None-Match: "v42"
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=600
+ETag: "v42"
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;...&lt;/html&gt;</code></pre>
+      <p>请求由「方法 + 目标 + 版本」开始，随后是首部，空行之后是可选的消息体。响应由「版本 + 状态码 + 原因短语」开始，同样有首部与消息体。首部是元数据：内容类型、长度、缓存策略、Cookie、压缩方式、跨域许可。</p>
+
+      <h3 id="s-方法Method">方法（Method）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>语义</th><th>安全</th><th>幂等</th><th>常见误用</th></tr></thead>
+          <tbody>
+            <tr><td>GET</td><td>获取资源，不应改变服务端状态</td><td>是</td><td>是</td><td>用 GET 执行删除或支付</td></tr>
+            <tr><td>HEAD</td><td>只要首部，不要正文</td><td>是</td><td>是</td><td>用它替代 GET 做健康检查却不看状态码</td></tr>
+            <tr><td>POST</td><td>提交数据，创建资源或触发处理</td><td>否</td><td>否</td><td>刷新页面导致重复下单</td></tr>
+            <tr><td>PUT</td><td>整体替换资源</td><td>否</td><td>是</td><td>只传部分字段导致其余被清空</td></tr>
+            <tr><td>PATCH</td><td>局部修改资源</td><td>否</td><td>通常否</td><td>与 PUT 混用，语义不清</td></tr>
+            <tr><td>DELETE</td><td>删除资源</td><td>否</td><td>是</td><td>重复删除返回 500 而不是 404/204</td></tr>
+            <tr><td>OPTIONS</td><td>询问可用方法或做 CORS 预检</td><td>是</td><td>是</td><td>误以为它用于「获取配置」</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>「安全」指不改变服务端状态；「幂等」指执行一次与多次结果相同。这两个性质不是学术分类：浏览器、缓存、爬虫与重试机制都会依赖它们。把「删除」写成 GET，可能被预取或爬虫触发；把「下单」写成可重试的 PUT，可能造成重复订单。</p>
+
+      <h3 id="s-状态码Status-Code">状态码（Status Code）</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>表 4-1 常用状态码</caption>
+          <thead><tr><th>码</th><th>含义</th><th>典型场景</th></tr></thead>
+          <tbody>
+            <tr><td>200</td><td>成功</td><td>页面或 JSON 正常返回</td></tr>
+            <tr><td>201</td><td>已创建</td><td>POST 新建资源，响应含 Location</td></tr>
+            <tr><td>204</td><td>成功但无正文</td><td>DELETE 成功、保存设置</td></tr>
+            <tr><td>301 / 308</td><td>永久重定向</td><td>域名统一、HTTP 跳 HTTPS；308 保留方法</td></tr>
+            <tr><td>302 / 307</td><td>临时重定向</td><td>登录后跳转；307 保留方法</td></tr>
+            <tr><td>304</td><td>未修改</td><td>协商缓存命中，浏览器用本地副本</td></tr>
+            <tr><td>400</td><td>请求格式错误</td><td>JSON 解析失败、缺少必填参数</td></tr>
+            <tr><td>401 / 403</td><td>未认证 / 无权限</td><td>未登录 / 已登录但角色不足</td></tr>
+            <tr><td>404 / 410</td><td>不存在 / 已删除</td><td>URL 错误 / 内容永久移除</td></tr>
+            <tr><td>429</td><td>请求过多</td><td>触发限流，响应常带 Retry-After</td></tr>
+            <tr><td>500</td><td>服务器内部错误</td><td>未捕获异常</td></tr>
+            <tr><td>502 / 504</td><td>网关错误 / 网关超时</td><td>反向代理连不上或等不到上游</td></tr>
+            <tr><td>503</td><td>服务不可用</td><td>维护、过载、主动摘除</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>排错时先看状态码，比看页面文案可靠。502 与 504 的责任通常在代理与上游之间，不是「浏览器问题」；401 与 403 的区别是「你是谁」与「你能不能」，修复方式完全不同。</p>
+
+      <h3 id="s-HTTPSTLS-与证书">HTTPS、TLS 与证书</h3>
+      <p>HTTPS 是 HTTP over TLS：先把 TCP 连接升级为加密通道，再在其中发送 HTTP 报文。TLS 提供三件事：机密性（第三方看不到内容）、完整性（内容被改动会被发现）、身份验证（证书证明你连的确实是这个域名）。</p>
+      <p>证书由 CA 签发，采用链式信任：服务器返回「叶子证书 + 中间证书」，浏览器用内置的根证书验证签名链，再检查域名（SAN）、有效期与用途。缺中间证书时，桌面浏览器可能靠缓存补全，但手机或命令行会报错——这是「我这儿能打开，别人打不开」的常见原因。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-连接复用与协议演进">连接复用与协议演进</h3>
+      <p>HTTP/1.0 默认每个请求新建 TCP 连接，代价是握手与慢启动。HTTP/1.1 引入持久连接与管道化，但管道化有队头阻塞，浏览器实际用「每个域名 6 条左右并发连接」绕过。HTTP/2 在一条 TCP 连接上做多路复用，用二进制分帧与 HPACK 压缩首部，解决了 HTTP 层的队头阻塞，但 TCP 层丢包仍会阻塞所有流。HTTP/3 把传输换成 QUIC（基于 UDP），每个流独立，丢包只影响该流，并支持 0-RTT 恢复。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>版本</th><th>传输</th><th>关键改进</th><th>遗留问题</th></tr></thead>
+          <tbody>
+            <tr><td>HTTP/1.1</td><td>TCP</td><td>持久连接、缓存、Range</td><td>每连接一个请求，队头阻塞</td></tr>
+            <tr><td>HTTP/2</td><td>TCP</td><td>多路复用、首部压缩、优先级</td><td>TCP 丢包阻塞全部流；服务端推送已被主流弃用</td></tr>
+            <tr><td>HTTP/3</td><td>QUIC / UDP</td><td>流级独立、0-RTT、连接迁移</td><td>UDP 可能被部分网络限制；实现与调试更复杂</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-缓存浏览器为什么有时不听话">缓存：浏览器为什么有时「不听话」</h3>
+      <p>缓存分两类。强缓存由 <code>Cache-Control: max-age=3600</code> 控制，在有效期内浏览器直接用本地副本，不发请求。协商缓存由 <code>ETag</code> 或 <code>Last-Modified</code> 控制，过期后浏览器带 <code>If-None-Match</code> 询问，服务器返回 304 表示「没变，继续用」，只省掉响应体。</p>
+      <p>关键指令：<code>no-store</code> 完全不缓存；<code>no-cache</code> 允许存但每次必须验证；<code>private</code> 只允许浏览器缓存，CDN 不可存；<code>s-maxage</code> 专用于共享缓存；<code>immutable</code> 表示内容永不变化，适合带哈希文件名的静态资源。</p>
+      <p>「改了文件但用户看到旧版」通常不是服务器没更新，而是 <code>max-age</code> 太长或 CDN 未刷新。解决办法不是让用户清缓存，而是给静态资源加内容哈希，HTML 用短缓存或 <code>no-cache</code>，这样新 HTML 会引用新文件名，旧缓存自然失效。</p>
+
+      <h3 id="s-TLS-13-握手">TLS 1.3 握手</h3>
+      <p>TLS 1.3 把完整握手压缩到 1 个往返：客户端发送 ClientHello，附带密钥交换参数（key_share）与 SNI；服务器回复 ServerHello、自己的 key_share、证书、证书验证与 Finished；客户端验证证书链与签名，发送 Finished，随后即可发送 HTTP 请求。双方用临时密钥派生会话密钥，具备前向保密。</p>
+      <figure class="figure">
+        <svg viewBox="0 0 720 300" role="img" aria-label="TLS 1.3 握手时序：客户端与服务器在一个往返内完成密钥协商与证书验证">
+          <defs>
+            <marker id="t1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"></path></marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <text x="150" y="26" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">客户端（浏览器）</text>
+            <text x="540" y="26" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">服务器</text>
+            <line x1="150" y1="38" x2="150" y2="268" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></line>
+            <line x1="540" y1="38" x2="540" y2="268" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></line>
+
+            <line x1="150" y1="72" x2="536" y2="72" stroke="#64748b" stroke-width="1.5" marker-end="url(#t1)"></line>
+            <text x="160" y="64" font-size="10.5" fill="#334155">ClientHello：SNI + 支持的版本/套件 + key_share</text>
+
+            <line x1="540" y1="124" x2="154" y2="124" stroke="#64748b" stroke-width="1.5" marker-end="url(#t1)"></line>
+            <text x="176" y="116" font-size="10.5" fill="#334155">ServerHello + key_share + 证书 + CertificateVerify + Finished</text>
+
+            <line x1="150" y1="186" x2="536" y2="186" stroke="#2563eb" stroke-width="1.5" marker-end="url(#t1)"></line>
+            <text x="160" y="178" font-size="10.5" fill="#2563eb">Finished + HTTP 请求（应用数据，已加密）</text>
+
+            <line x1="540" y1="238" x2="154" y2="238" stroke="#2563eb" stroke-width="1.5" marker-end="url(#t1)"></line>
+            <text x="176" y="230" font-size="10.5" fill="#2563eb">HTTP 响应（已加密）</text>
+
+            <path d="M600 60 L600 200" stroke="#0f766e" stroke-width="1.2"></path>
+            <text x="608" y="124" font-size="10" fill="#0f766e" transform="rotate(90 608 124)">1-RTT</text>
+            <text x="18" y="286" font-size="10.5" fill="#94a3b8">TLS 1.3 取消了 RSA 密钥交换与重握手，证书本身也是加密传输的；0-RTT 恢复可进一步省去往返，但存在重放风险。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 4-1</b> TLS 1.3 完整握手。TLS 1.2 通常需要 2 个往返，这是 HTTPS 站点迁移到 1.3 后的主要收益之一。</figcaption>
+      </figure>
+
+      <h3 id="s-证书验证到底检查了什么">证书验证到底检查了什么</h3>
+      <ul>
+        <li><strong>签名链：</strong>叶子证书由中间证书签发，中间由根签发，根在浏览器/系统信任库中。</li>
+        <li><strong>域名：</strong>证书的 SAN 列表必须包含你访问的主机名，<code>www</code> 与裸域通常需要分别包含。</li>
+        <li><strong>有效期：</strong>过期即失败；系统时间错误也会导致误判。</li>
+        <li><strong>用途与约束：</strong>是否允许服务器认证，是否受 CAA 限制。</li>
+        <li><strong>吊销状态：</strong>通过 OCSP / CRL 检查（现代浏览器多采用替代机制，细节因实现而异）。</li>
+      </ul>
+
+      <h3 id="s-SNIHSTS-与混合内容">SNI、HSTS 与混合内容</h3>
+      <p>SNI 让客户端在握手时说明要访问的域名，使一个 IP 能托管多个 HTTPS 站点。它在 TLS 1.3 中默认仍可见（除非部署 ECH），因此「加密」不等于「隐藏访问的域名」。</p>
+      <p>HSTS 通过 <code>Strict-Transport-Security</code> 响应头告诉浏览器：未来一段时间内只用 HTTPS 访问本站。它能防降级攻击，但一旦配置错误（例如包含不该包含的子域），回退会很麻烦。上线前先用短 <code>max-age</code> 验证，再加入 preload 列表。</p>
+      <p>混合内容指 HTTPS 页面加载 HTTP 资源。主动内容（脚本、iframe）通常被直接阻止，被动内容（图片）可能被自动升级或阻止。控制台会明确报错，修复方式是统一使用 HTTPS 或协议相对 URL 之外的绝对 HTTPS 地址。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>HTTP 依赖 DNS 得到 IP、依赖 TCP 提供可靠传输、依赖 TLS 提供安全通道；浏览器（模块 05）负责把 HTTP 响应解析成页面；后端（模块 09）决定返回什么状态码与首部；CDN 与反向代理（模块 12、15）则大量使用缓存首部与 <code>Vary</code> 决定是否命中。</p>
+      <p>一个实用的分工：<strong>状态码</strong>说明结果，<strong>首部</strong>说明元信息，<strong>正文</strong>说明内容。排错时按这个顺序读，比盯着页面报错更有效。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1301-用错回滚变成灾难">案例 1：301 用错，回滚变成灾难</h3>
+      <p>团队把 <code>/promo</code> 临时活动页 301 到首页，活动结束后想恢复，却发现大量用户仍被跳到首页。原因：301 是永久重定向，浏览器会长期缓存（甚至写入磁盘），服务器改回 200 也无法让已缓存的客户端立刻恢复。</p>
+      <p>正确做法：临时跳转用 302/307；确需 301 时，确保目标长期有效；测试阶段用 302，上线稳定后再改 301。若已经误发，只能通过不同 URL、<code>Cache-Control: no-store</code>（对已缓存的 301 无效）或等待缓存过期来解决，成本很高。</p>
+
+      <h3 id="s-案例-2电脑能打开手机提示证书无效">案例 2：电脑能打开，手机提示证书无效</h3>
+      <p>站点在桌面 Chrome 正常，iOS Safari 却提示「此服务器的证书无效」。用 <code>openssl s_client -connect example.com:443 -servername example.com -showcerts</code> 检查，发现服务器只返回了叶子证书，没有中间证书。桌面浏览器曾访问过同一 CA 的其他站点，缓存了中间证书，所以「看起来正常」；新设备没有缓存，链验证失败。</p>
+      <p>修复：在 Nginx 的 <code>ssl_certificate</code> 中按「叶子 + 中间」顺序拼接完整链（根证书通常不需要），重载后再次用 <code>openssl</code> 与在线 SSL 检测验证。这个案例说明：证书问题的表象与设备有关，必须用链验证而不是只看浏览器锁标。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 4-1 · 读一条真实响应并验证缓存</header>
+        <div>
+          <h4>目标</h4>
+          <p>掌握状态码、缓存首部与 304 的工作方式，能判断资源是否被缓存、缓存多久。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>终端与 <code>curl</code>，或浏览器 DevTools 的 Network 面板。</li>
+            <li>一个包含静态资源的站点（自己的站点最佳）。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>执行 <code>curl -I https://example.com</code>，记录状态码、<code>content-type</code>、<code>cache-control</code>、<code>etag</code>。</li>
+            <li>执行 <code>curl -I -H 'If-None-Match: "上一步的ETag"' https://example.com</code>，观察是否返回 304。</li>
+            <li>在 DevTools 中刷新页面，查看某个 CSS/JS 请求的 «Size» 列是否显示 <code>(disk cache)</code> 或 <code>304</code>。</li>
+            <li>用 <code>curl -vI https://example.com</code> 观察 TLS 版本与证书主题（或使用 <code>openssl s_client</code>）。</li>
+            <li>用 <code>curl -I http://example.com</code> 检查是否 301 到 HTTPS，以及是否带 HSTS 头。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>带正确 ETag 的请求返回 304 且无正文；静态资源常见 <code>max-age</code> 较长，HTML 常见 <code>no-cache</code> 或较短 <code>max-age</code>；HTTP 通常 301 到 HTTPS。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>能解释 200 与 304 在传输内容上的差别。</li>
+            <li>能指出哪个响应头决定「缓存多久」，哪个决定「是否必须回源验证」。</li>
+            <li>能看懂 <code>openssl</code> 输出中的证书链与有效期。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>没有 ETag：</strong>部分服务器或 CDN 不生成，改用 <code>Last-Modified</code> 验证。</li>
+            <li><strong>curl 拿到 403：</strong>站点有 WAF 或 UA 限制，加 <code>-A</code> 或改用浏览器验证。</li>
+            <li><strong>304 仍下载了内容：</strong>命令写错（用了 <code>-X GET</code> 覆盖 HEAD），或代理改写了响应。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>改了代码用户仍看到旧页面</td><td>HTML 被强缓存或 CDN 未刷新</td><td>看响应头 <code>age</code>、<code>cache-control</code></td><td>HTML 用 <code>no-cache</code>，静态资源加哈希；刷新 CDN</td></tr>
+            <tr><td>浏览器报 <code>ERR_CERT_DATE_INVALID</code></td><td>证书过期或本机时间错误</td><td><code>openssl s_client</code> 看 notAfter</td><td>续期证书，校准系统时间</td></tr>
+            <tr><td>只有部分设备证书报错</td><td>证书链不完整</td><td><code>openssl -showcerts</code> 是否含中间证书</td><td>拼接完整链并重载</td></tr>
+            <tr><td>页面样式丢失，控制台报混合内容</td><td>HTTPS 页面引用了 HTTP 资源</td><td>DevTools Console / Security 面板</td><td>全部改为 HTTPS，或移除该资源</td></tr>
+            <tr><td>502 Bad Gateway</td><td>反向代理连不上上游应用</td><td>Nginx error.log、应用是否监听</td><td>启动应用、修正 upstream 地址与端口</td></tr>
+            <tr><td>登录后刷新就退出</td><td>Cookie 的 <code>SameSite</code>/<code>Secure</code>/域设置不当</td><td>DevTools Application → Cookies</td><td>按站点范围与协议设置属性，跨站场景用 <code>SameSite=None; Secure</code></td></tr>
+            <tr><td>以为 HTTPS 就绝对安全</td><td>HTTPS 只保护传输，不保证内容无恶意</td><td>钓鱼站同样可以有锁标</td><td>看域名、证书主体与来源，不把锁标当信任凭证</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">GET 与 POST 的核心区别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>GET 用于获取资源，应是安全且幂等的，参数通常在 URL；POST 用于提交数据，可能改变状态，不保证幂等，参数在请求体。区别不只是「参数位置」，而是语义与缓存、重试行为。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">301、302、307、308 有什么区别？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>301 永久、302 临时，历史实现可能把 POST 改成 GET；307 临时且保留方法，308 永久且保留方法。永久重定向会被浏览器长期缓存，临时场景不要用 301/308。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">TLS 提供了哪三项安全保证？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>机密性（加密内容）、完整性（篡改可被发现）、身份验证（证书证明服务器身份）。它不保证服务器内容本身善意，也不隐藏你访问的 IP 与（默认情况下的）SNI 域名。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">为什么静态资源适合 <code>max-age=31536000, immutable</code>，而 HTML 不适合？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>静态资源文件名带内容哈希，内容变化会产生新 URL，因此可以长期缓存；HTML 的 URL 稳定但内容经常更新，长期缓存会导致用户看不到新版本。HTML 通常用 <code>no-cache</code> 或很短 <code>max-age</code>，让浏览器每次验证。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">用户反馈「网站被劫持，跳到了广告页」，但服务器日志显示 200。可能发生在哪一层？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>可能在 DNS（解析被篡改）、网络中间人（HTTP 明文被注入）、浏览器扩展或本地恶意软件、CDN/源站被入侵。若站点已全站 HTTPS 且 HSTS 生效，DNS 劫持会触发证书错误而不是静默跳转；若仍是 HTTP，中间人可直接返回 302。排查顺序：查 DNS 解析结果、证书、响应头与页面源码、服务器文件完整性。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">站点从 HTTP 迁到 HTTPS 后，页面能打开但地图不显示，控制台报「blocked mixed content」。请给出原因与三种修复方案。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>地图脚本或 iframe 仍通过 <code>http://</code> 加载，被浏览器的混合内容策略阻止。修复：① 改用地图服务商提供的 HTTPS 地址；② 若服务商不支持 HTTPS，移除该组件或换供应商；③ 用反向代理把第三方资源转成同源 HTTPS（需遵守对方条款）。不要用「关闭浏览器安全策略」作为方案。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>请求/响应结构、方法语义、状态码、缓存首部、TLS 握手、证书链。</li>
+        <li><strong>必须记住：</strong>200/301/304/401/403/404/500/502/504 的含义；<code>no-store</code> 与 <code>no-cache</code> 的区别。</li>
+        <li><strong>必须理解：</strong>HTTP 无状态、缓存分层、HTTPS 只保护传输。</li>
+        <li><strong>必须能做：</strong>用 <code>curl -I</code> 与 <code>openssl</code> 判断状态码、缓存与证书问题。</li>
+        <li><strong>下一章：</strong>浏览器拿到 HTML 之后，如何把它变成可交互的页面。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener">RFC 9110: HTTP Semantics</a>（IETF，2022-06）——方法、状态码、首部语义。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9111.html" target="_blank" rel="noopener">RFC 9111: HTTP Caching</a>（IETF，2022-06）——缓存指令与验证规则。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc8446.html" target="_blank" rel="noopener">RFC 8446: TLS 1.3</a>（IETF，2018-08）——握手与密钥派生。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc6797.html" target="_blank" rel="noopener">RFC 6797: HSTS</a>（IETF，2012-11）。</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching" target="_blank" rel="noopener">MDN: HTTP caching</a>——缓存指令与实战示例，适合查表。</li>
+        <li><a href="https://web.dev/articles/http-cache" target="_blank" rel="noopener">web.dev: HTTP caching</a>——用决策图解释何时用强缓存、协商缓存。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

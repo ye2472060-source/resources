@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网站开发与技术基础 · 从原理到独立建站的知识库</title>
+<meta name="description" content="一套面向零基础学习者的网站开发自学知识库：互联网与 DNS、HTTP/HTTPS、浏览器渲染、HTML/CSS/JavaScript、后端与数据库、部署、CMS 与 WordPress/Shopify、安全、性能与 SEO。">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-root="" data-page="index.html" data-title="首页">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <section class="hero">
+      <p class="eyebrow">自学知识库 · v1.0.0</p>
+      <h1>看懂网站如何运行，然后亲手把它建起来</h1>
+      <p class="lede">从「在地址栏按下回车」开始，逐层拆开浏览器、DNS、HTTP、服务器与数据库；再回到 HTML、CSS、JavaScript，完成一个能上线、能维护、能被搜索到的网站。以原理为主线，以操作为落点。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="chapters/web-architecture.html">从第一章开始 →</a>
+        <a class="btn" href="roadmap.html">查看学习路线</a>
+        <a class="btn" href="projects/website-project.html">直接看综合项目</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b>16</b><span>必修模块</span><small>原理 + 操作 + 排查</small></div>
+        <div class="stat"><b>5</b><span>选修方向</span><small>按职业目标深入</small></div>
+        <div class="stat"><b>12</b><span>项目步骤</span><small>从域名到上线</small></div>
+        <div class="stat"><b>104</b><span>术语词条</span><small>中英对照 + 辨析</small></div>
+      </div>
+    </section>
+
+    <section id="overview">
+      <h2 id="s-这套知识库解决什么问题">这套知识库解决什么问题</h2>
+      <p>多数网站开发教程从「安装编辑器、复制一段代码」开始，学习者能做出页面，却说不清页面是怎么到达浏览器的，也解释不了上线后出现的 404、502、证书警告和「改了 DNS 却不生效」。本知识库反过来组织内容：先建立完整的运行模型，再学习每一层的具体技术，最后用真实建站流程把知识串起来。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 168" role="img" aria-label="一次网页访问依次经过浏览器、DNS 解析、建立连接、HTTP 请求、服务器与数据库、渲染页面六个环节">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path>
+            </marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif" font-size="12.5" text-anchor="middle">
+            <g>
+              <rect x="8" y="42" width="104" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="60" y="66" fill="#172033" font-weight="600">浏览器</text>
+              <text x="60" y="84" fill="#64748b" font-size="10.5">输入网址</text>
+            </g>
+            <line x1="116" y1="70" x2="134" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"></line>
+            <g>
+              <rect x="138" y="42" width="104" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="190" y="66" fill="#172033" font-weight="600">DNS 解析</text>
+              <text x="190" y="84" fill="#64748b" font-size="10.5">域名 → IP</text>
+            </g>
+            <line x1="246" y1="70" x2="264" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"></line>
+            <g>
+              <rect x="268" y="42" width="104" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="320" y="66" fill="#172033" font-weight="600">TCP / TLS</text>
+              <text x="320" y="84" fill="#64748b" font-size="10.5">建立安全连接</text>
+            </g>
+            <line x1="376" y1="70" x2="394" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"></line>
+            <g>
+              <rect x="398" y="42" width="104" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="450" y="66" fill="#172033" font-weight="600">HTTP 请求</text>
+              <text x="450" y="84" fill="#64748b" font-size="10.5">方法与首部</text>
+            </g>
+            <line x1="506" y1="70" x2="524" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"></line>
+            <g>
+              <rect x="528" y="42" width="104" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="580" y="66" fill="#172033" font-weight="600">服务器</text>
+              <text x="580" y="84" fill="#64748b" font-size="10.5">程序 + 数据库</text>
+            </g>
+            <path d="M580 102 C580 136 190 140 190 106" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"></path>
+            <text x="385" y="150" fill="#2563eb" font-size="11">响应：HTML / CSS / JS / 图片 → 解析、布局、绘制</text>
+            <text x="60" y="24" fill="#94a3b8" font-size="10.5" text-anchor="start">① 请求路径</text>
+            <text x="580" y="24" fill="#94a3b8" font-size="10.5" text-anchor="middle">② 返回并渲染</text>
+          </g>
+        </svg>
+        <figcaption><b>图 0-1</b> 一次网页访问的完整链路。后续每个必修模块，都是这条链路上的一个环节；理解链路，才能定位问题出在哪一层。</figcaption>
+      </figure>
+
+      <h3 id="s-学完之后你应该能够">学完之后，你应该能够</h3>
+      <ul>
+        <li>解释从输入网址到页面可交互之间发生的每一步，并判断故障发生在哪一层。</li>
+        <li>独立完成域名解析、主机选择、HTTPS 配置、网站上线与备份恢复。</li>
+        <li>读懂并修改 HTML、CSS、JavaScript，能借助官方文档解决具体问题。</li>
+        <li>理解后端、API、数据库与前端如何协作，能和开发人员有效沟通。</li>
+        <li>在自建开发、WordPress、Shopify 之间做出有依据的选型，而不是只会一种工具。</li>
+        <li>用指标而不是感觉评估网站的速度、安全与可访问性。</li>
+      </ul>
+    </section>
+
+    <section id="how-to-use">
+      <h2 id="s-怎么使用这套知识库">怎么使用这套知识库</h2>
+      <div class="card-grid">
+        <div class="card">
+          <span class="tag blue">零基础</span>
+          <h3 id="s-顺序读必修">顺序读必修</h3>
+          <p>按 01 → 16 阅读，不要跳章。每章先看「学习目标」和「前置知识」，读完做练习与测验，再点右侧「标记本章已完成」。</p>
+        </div>
+        <div class="card">
+          <span class="tag teal">有基础</span>
+          <h3 id="s-按问题查">按问题查</h3>
+          <p>用 <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索「CNAME」「502」「INP」等关键词，直接进入对应小节；术语词典用于快速对齐概念。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">要建站</span>
+          <h3 id="s-边做边学">边做边学</h3>
+          <p>先读 01、03、04、12，再跟着综合项目的 12 个步骤操作；遇到报错回到「易错点与故障排查」查表。</p>
+        </div>
+      </div>
+
+      <div class="progress-card" data-progress-summary>
+        <h2 id="s-我的必修进度">我的必修进度</h2>
+        <div class="progress-track"><i></i></div>
+        <div class="progress-meta">
+          <span>已完成 <b data-done>0</b> / <b data-total>16</b> 个必修模块</span>
+          <span>仅保存在当前浏览器</span>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <p><strong>关于进度同步：</strong>本站是纯静态 HTML，没有账号系统。完成状态与阅读进度写入浏览器的 localStorage，不会上传到服务器，也不会在不同设备或不同浏览器之间同步。清除站点数据会重置进度。</p>
+      </div>
+    </section>
+
+    <section id="modules">
+      <h2 id="s-必修模块">必修模块</h2>
+      <p>16 个模块分成四组：原理（01–05）、构建（06–08）、系统（09–11）、上线与运营（12–16）。每一章都可以独立阅读，但依赖关系是累进的。</p>
+      <div class="module-list">
+        <a class="module-row" href="chapters/web-architecture.html"><span class="num">01</span><span><strong>网站、Web 与互联网服务</strong><p>网站与应用的区别、客户端—服务器模型、一次访问的完整链路</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/networking.html"><span class="num">02</span><span><strong>网络分层与数据传输</strong><p>TCP/IP、IP 地址与端口、TCP 与 UDP、延迟从哪里来</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/dns-domain.html"><span class="num">03</span><span><strong>域名、IP 与 DNS</strong><p>域名结构、注册商与 DNS 服务商、解析流程、记录类型与 TTL</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/http-https.html"><span class="num">04</span><span><strong>HTTP、HTTPS 与 TLS</strong><p>请求与响应、状态码、缓存、证书链与 TLS 握手</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/browser.html"><span class="num">05</span><span><strong>浏览器如何加载与渲染网页</strong><p>导航流程、DOM/CSSOM、渲染流水线、主线程与性能指标</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/html.html"><span class="num">06</span><span><strong>HTML 与文档结构</strong><p>语义化、文档树、表单、资源路径与可访问性基础</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/css.html"><span class="num">07</span><span><strong>CSS 与页面布局</strong><p>层叠与优先级、盒模型、正常流、Flexbox、Grid 与响应式</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/javascript.html"><span class="num">08</span><span><strong>JavaScript 与浏览器交互</strong><p>作用域与闭包、DOM 事件、fetch、异步与事件循环</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/backend-api.html"><span class="num">09</span><span><strong>后端、服务器程序与 API</strong><p>Web 服务器与应用服务器、REST、认证、CORS 与同源策略</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/database.html"><span class="num">10</span><span><strong>数据库与数据建模</strong><p>关系模型、SQL、索引、事务与备份</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/development-tools.html"><span class="num">11</span><span><strong>终端、编辑器与 Git</strong><p>Shell、路径与环境变量、Git 快照模型与协作流程</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/deployment.html"><span class="num">12</span><span><strong>域名、主机、服务器与部署</strong><p>托管选型、DNS 指向、Nginx、HTTPS 证书与发布流程</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/cms-platforms.html"><span class="num">13</span><span><strong>CMS、WordPress 与 Shopify</strong><p>内容管理系统原理、主题插件机制、SaaS 平台边界与选型</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/security.html"><span class="num">14</span><span><strong>网站安全、备份与维护</strong><p>威胁模型、XSS/CSRF/SQL 注入、加固清单与恢复演练</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/performance.html"><span class="num">15</span><span><strong>性能、速度与可靠性</strong><p>Core Web Vitals、缓存分层、CDN、监控与容量</p></span><span class="arrow">→</span></a>
+        <a class="module-row" href="chapters/accessibility-seo.html"><span class="num">16</span><span><strong>无障碍、兼容性与技术 SEO</strong><p>WCAG 2.2、渐进增强、抓取与索引、结构化数据与测量</p></span><span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <section id="principles">
+      <h2 id="s-编写原则">编写原则</h2>
+      <p>这套内容不是术语表，也不是工具说明书。每一章都按同一套标准写：能解释机制、能落到操作、能验证结果。</p>
+      <div class="card-grid">
+        <div class="card"><span class="tag">01</span><h3 id="s-机制优先">机制优先</h3><p>先回答「为什么需要它、它解决什么问题」，再讲配置怎么写。配置会过时，机制不会。</p></div>
+        <div class="card"><span class="tag">02</span><h3 id="s-来源可追溯">来源可追溯</h3><p>技术结论尽量指向 RFC、W3C/WHATWG 规范、官方文档；平台行为标注为平台特定，不冒充通用标准。</p></div>
+        <div class="card"><span class="tag">03</span><h3 id="s-操作可验收">操作可验收</h3><p>练习给出准备条件、命令、预期输出与验收标准，而不是「请自行尝试」。</p></div>
+        <div class="card"><span class="tag">04</span><h3 id="s-故障可排查">故障可排查</h3><p>按「现象 → 可能原因 → 验证方式 → 解决办法」组织易错点，贴近真实运维场景。</p></div>
+      </div>
+    </section>
+
+    <section id="start">
+      <h2 id="s-建议的下一步">建议的下一步</h2>
+      <p>如果你完全零基础：先读<a href="curriculum.html">知识体系与边界</a>，了解全局地图与必修/选修划分；再用<a href="roadmap.html">学习路线</a>确认顺序；然后进入<a href="chapters/web-architecture.html">第 01 章</a>。如果你已有建站需求，直接打开<a href="projects/website-project.html">综合项目</a>，按步骤推进，遇到不懂的概念再回查对应章节。</p>
+      <div class="version-box">
+        <strong>版本与维护：</strong>知识库版本 v1.0.0，内容截至 2026-11-30。技术类内容按「稳定原理 / 易变实现」分层标注；平台要求、浏览器指标与工具版本建议每 6 个月复核一次。完整更新记录见 <a href="sources.html#changelog">参考资料库 · 更新记录</a>。
+      </div>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="assets/js/nav-data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

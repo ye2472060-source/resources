@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 网络分层与数据传输 · 网站开发与技术基础</title>
+<meta name="description" content="TCP/IP 分层、IP 地址与端口、TCP 三次握手与可靠传输、UDP 与 QUIC、延迟构成，以及 ping、traceroute、curl 的排错方法。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/networking.html" data-title="网络分层与数据传输">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 02</p>
+      <h1>网络分层与数据传输</h1>
+      <p class="lede">域名解析出 IP 之后，数据并不会「瞬移」到服务器。它要被切成包、加上首部、逐跳转发、确认重传。理解这一层，你才能解释为什么 ping 通了网站却打不开，为什么跨境访问慢，以及 CDN 到底省掉了什么。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>3–4 小时</li>
+        <li><span>前置知识</span>模块 01</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>说出 TCP/IP 四层模型各层的职责，并解释「封装」与「解封装」。</li>
+        <li>区分 IP 地址与端口，判断一个地址属于私有网段还是公网。</li>
+        <li>描述 TCP 三次握手与四次挥手，解释它为什么可靠、代价是什么。</li>
+        <li>在给定场景中选择 TCP 或 UDP，并说明理由。</li>
+        <li>用 <code>ping</code>、<code>traceroute</code>、<code>curl -w</code> 测出一次请求的时间构成。</li>
+        <li>解释「ping 通但网站打不开」的常见原因。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 01 的客户端—服务器模型与请求链路。你不需要任何网络工程背景，但需要知道「浏览器」「服务器」「IP 地址」这些词大致指什么。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-协议与分层Protocol--Layering">协议与分层（Protocol / Layering）</h3>
+      <p>协议是通信双方对「报文长什么样、字段什么含义、谁先发、出错怎么办」的约定。分层是把「端到端通信」这个大问题拆成若干小问题：物理介质负责传比特，网络层负责寻址与路由，传输层负责端到端的可靠性，应用层负责业务语义。</p>
+      <p>分层解决的问题是异构互联：光纤、Wi-Fi、4G 的物理实现完全不同，但上层只需要面对统一的 IP 接口。代价是每层都要加首部，带来额外开销；同时层与层之间的抽象会隐藏细节，排错时必须知道去哪一层看。</p>
+
+      <h3 id="s-IP-地址IP-Address">IP 地址（IP Address）</h3>
+      <p>IP 地址是主机在网络中的逻辑地址。IPv4 是 32 位，写成四段十进制，如 <code>203.0.113.10</code>；IPv6 是 128 位，写成八组十六进制，如 <code>2001:db8::1</code>。IP 负责「把包送到哪台主机」，不保证顺序、不保证送达。</p>
+      <p>几个必须记住的特殊地址：<code>127.0.0.1</code> 是本机回环；<code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>、<code>192.168.0.0/16</code> 是私有地址，只在局域网内使用；<code>169.254.0.0/16</code> 是链路本地地址，通常意味着 DHCP 没拿到地址。</p>
+
+      <h3 id="s-端口Port">端口（Port）</h3>
+      <p>端口是 0–65535 的 16 位编号，用来在同一台主机上区分不同服务。0–1023 是知名端口（HTTP 80、HTTPS 443、DNS 53、SSH 22），1024–49151 是注册端口（MySQL 3306、PostgreSQL 5432），其余是动态端口，客户端发起连接时临时使用。</p>
+      <p>「IP 定位主机，端口定位服务」这句话要能脱口而出。服务器防火墙放行的是端口，不是「网站」；所以「网站打不开」经常等价于「443 端口没有可达的服务」。</p>
+
+      <h3 id="s-TCP-与-UDP">TCP 与 UDP</h3>
+      <p>TCP（Transmission Control Protocol）是面向连接、可靠、有序的字节流协议。它用序列号与确认号保证不丢不重，用窗口做流量控制，用拥塞控制适配网络状况。代价是握手、确认、重传带来的延迟与开销。</p>
+      <p>UDP（User Datagram Protocol）无连接、不保证顺序与送达，只有端口与校验和。它适合「宁可丢一帧也不要等」的场景：实时音视频、游戏、DNS 查询。QUIC 在 UDP 之上实现了可靠性、加密与多路复用，成为 HTTP/3 的传输基础。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>表 2-1 TCP 与 UDP 的取舍</caption>
+          <thead><tr><th>维度</th><th>TCP</th><th>UDP</th></tr></thead>
+          <tbody>
+            <tr><td>连接</td><td>需三次握手</td><td>无连接，直接发</td></tr>
+            <tr><td>可靠性</td><td>确认、重传、有序</td><td>不保证</td></tr>
+            <tr><td>首部开销</td><td>最小 20 字节</td><td>8 字节</td></tr>
+            <tr><td>阻塞行为</td><td>丢包会阻塞后续数据（队头阻塞）</td><td>丢包只影响该数据报</td></tr>
+            <tr><td>典型用途</td><td>HTTP/1.1、HTTP/2、SSH、数据库连接</td><td>DNS、实时媒体、QUIC/HTTP3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-RTT-与延迟Round-Trip-Time--Latency">RTT 与延迟（Round-Trip Time / Latency）</h3>
+      <p>RTT 是一次往返所需时间。打开一个 HTTPS 页面，在真正发送 HTTP 请求之前，通常已经付出了：DNS 查询（可能 1 个 RTT）、TCP 握手（1 个 RTT）、TLS 1.3 握手（1 个 RTT）。这就是为什么「服务器响应只要 20ms，用户却觉得慢」——前面还有几百毫秒的建连成本。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-分层与封装数据如何被层层打包">分层与封装：数据如何被层层打包</h3>
+      <p>发送方从应用层开始，每经过一层就加一个首部：HTTP 报文交给 TCP，加上 TCP 首部成为「段」；TCP 段交给 IP，加上 IP 首部成为「包」；IP 包交给链路层，加上帧头帧尾成为「帧」，最后变成物理信号。接收方反过来逐层剥掉首部，把载荷交给上一层。</p>
+      <p>这个过程叫封装（encapsulation）。它的意义是：每一层只关心自己的首部，不需要理解上层内容。也正因为如此，抓包时你能看到「TCP 重传」，但看不到「用户点没点按钮」——那是应用层的事。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 300" role="img" aria-label="TCP/IP 四层封装示意：HTTP 报文被 TCP、IP、以太网逐层加上首部">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path>
+            </marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <text x="18" y="20" font-size="10.5" fill="#64748b" font-weight="600">发送方：逐层加首部</text>
+            <g font-size="11.5">
+              <rect x="150" y="32" width="420" height="34" rx="5" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="360" y="54" fill="#1e40af" text-anchor="middle">HTTP 报文（请求行 / 首部 / 体）</text>
+
+              <rect x="110" y="82" width="60" height="34" rx="5" fill="#e2e8f0" stroke="#cbd5e1"></rect>
+              <text x="140" y="104" fill="#334155" text-anchor="middle">TCP 头</text>
+              <rect x="170" y="82" width="440" height="34" rx="5" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="390" y="104" fill="#1e40af" text-anchor="middle">HTTP 报文 → TCP 段</text>
+
+              <rect x="70" y="132" width="60" height="34" rx="5" fill="#e2e8f0" stroke="#cbd5e1"></rect>
+              <text x="100" y="154" fill="#334155" text-anchor="middle">IP 头</text>
+              <rect x="130" y="132" width="480" height="34" rx="5" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="370" y="154" fill="#1e40af" text-anchor="middle">TCP 段 → IP 包</text>
+
+              <rect x="30" y="182" width="60" height="34" rx="5" fill="#e2e8f0" stroke="#cbd5e1"></rect>
+              <text x="60" y="204" fill="#334155" text-anchor="middle">帧头</text>
+              <rect x="90" y="182" width="520" height="34" rx="5" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="350" y="204" fill="#1e40af" text-anchor="middle">IP 包 → 以太网帧</text>
+              <rect x="610" y="182" width="48" height="34" rx="5" fill="#e2e8f0" stroke="#cbd5e1"></rect>
+              <text x="634" y="204" fill="#334155" text-anchor="middle">帧尾</text>
+            </g>
+            <g stroke="#94a3b8" stroke-width="1.3" marker-end="url(#a2)">
+              <line x1="360" y1="66" x2="360" y2="78"></line>
+              <line x1="360" y1="116" x2="360" y2="128"></line>
+              <line x1="360" y1="166" x2="360" y2="178"></line>
+            </g>
+            <text x="18" y="252" font-size="11" fill="#64748b">接收方逐层解封装：帧 → 包 → 段 → 报文。任何一层校验失败，数据都不会交给上层。</text>
+            <text x="18" y="274" font-size="11" fill="#64748b">以太网 MTU 通常为 1500 字节；IP 包超过 MTU 会被分片，增加丢失与重组的代价。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 2-1</b> 封装与解封装。首部是「给对应层看的信封」，上层内容对下层是透明的载荷。</figcaption>
+      </figure>
+
+      <h3 id="s-IP-如何找到目标路由与逐跳转发">IP 如何找到目标：路由与逐跳转发</h3>
+      <p>你的电脑只把包发给「默认网关」，路由器查路由表决定下一跳，如此逐跳传递。每一跳都会把 IP 首部中的 TTL（生存时间）减 1，减到 0 就丢弃并返回 ICMP 超时——<code>traceroute</code> 正是利用这个机制逐跳探测路径。</p>
+      <p>公网与私网之间通过 NAT 转换地址：家庭路由器把 <code>192.168.1.5:51234</code> 映射成公网 IP 的某个端口，回包再按映射表还原。这解释了为什么家里设备没有公网 IP 也能上网，也解释了为什么从外网主动连接内网设备需要端口映射或穿透。</p>
+
+      <h3 id="s-TCP-的三次握手与可靠传输">TCP 的三次握手与可靠传输</h3>
+      <ol>
+        <li><strong>SYN：</strong>客户端选择一个初始序列号，发送 SYN，表示「我想建立连接，我的起点是 x」。</li>
+        <li><strong>SYN-ACK：</strong>服务器回应自己的初始序列号 y，并确认收到 x+1。</li>
+        <li><strong>ACK：</strong>客户端确认收到 y+1。连接建立，双方可以发送数据。</li>
+      </ol>
+      <p>三次而不是两次，是为了让双方都确认「对方的收发能力正常」，并同步各自的序列号。两次握手无法让服务器确认客户端已收到自己的序列号，旧连接的重传包可能造成混乱。</p>
+      <p>传输过程中，接收方用确认号告诉发送方「我收到了哪里」，超时未确认就重传。滑动窗口允许一次发送多个段而不必逐个等待确认；拥塞控制则根据丢包与 RTT 调整发送速率，慢启动、拥塞避免、快速重传是常见机制。这些机制让 TCP 在不可靠的 IP 之上提供可靠字节流，代价是延迟与队头阻塞：前一个包丢了，后面的包即使到了也要等。</p>
+
+      <h3 id="s-UDP-与-QUIC为什么-HTTP3-换掉了-TCP">UDP 与 QUIC：为什么 HTTP/3 换掉了 TCP</h3>
+      <p>UDP 只提供端口复用与校验和，不管顺序与重传。QUIC 在用户态基于 UDP 实现：内置 TLS 1.3、支持多个独立流（一个流丢包不阻塞其他流）、支持连接迁移（换 Wi-Fi 不断连），并可在恢复连接时实现 0-RTT。HTTP/3 就是 HTTP 语义跑在 QUIC 上。</p>
+      <p>不要误解为「UDP 比 TCP 快」：QUIC 自己实现了可靠性，工作量并没有消失，只是从内核搬到了用户态，并且能针对 Web 场景优化。</p>
+
+      <h3 id="s-延迟到底由什么构成">延迟到底由什么构成</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>组成部分</th><th>说明</th><th>能否优化</th></tr></thead>
+          <tbody>
+            <tr><td>传播延迟</td><td>信号在介质中传输的时间，受物理距离限制</td><td>用 CDN / 边缘节点缩短距离</td></tr>
+            <tr><td>传输延迟</td><td>把数据推上链路的时间，取决于包大小与带宽</td><td>减小资源体积、压缩</td></tr>
+            <tr><td>排队延迟</td><td>路由器或服务器繁忙时排队</td><td>限流、扩容、优先级调度</td></tr>
+            <tr><td>处理延迟</td><td>服务器解析、查询、渲染的时间</td><td>缓存、索引、减少下游调用</td></tr>
+            <tr><td>握手开销</td><td>DNS + TCP + TLS 的往返</td><td>连接复用、TLS 1.3、HTTP/3、预连接</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>一个常被忽略的事实：首次访问的耗时里，握手往往占大头。中国到美国西海岸的 RTT 约 150–250ms，DNS + TCP + TLS 三个往返就是 450–750ms，还没算服务器处理。CDN 之所以有效，不只是「缓存」，更是把这段距离缩短到几十毫秒。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>DNS 是应用层协议，默认用 UDP 53 查询（响应过大时改用 TCP）；HTTP/1.1 与 HTTP/2 跑在 TCP 上，HTTP/3 跑在 QUIC（UDP）上；TLS 位于应用层与传输层之间，为 HTTP 提供加密与身份验证。理解这套栈，才能看懂浏览器 Network 面板里 «DNS Lookup → Initial connection → SSL → TTFB» 的分段。</p>
+      <p>下一章会把 DNS 单独拆开：它是「把名字变成地址」的全球分布式数据库，也是上线与迁移时最容易出错的一环。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1ping-通了网站却打不开">案例 1：ping 通了，网站却打不开</h3>
+      <p>用户反馈「服务器是通的，但网站访问不了」。<code>ping example.com</code> 有回应，说明 IP 可达、ICMP 未被完全阻断；但浏览器显示连接超时。此时问题不在网络层，而在传输层或应用层：可能是 443 端口没有监听（Nginx 未启动）、防火墙只放行了 80、云安全组未开放 443，或 TLS 握手失败。</p>
+      <p>验证顺序：<code>curl -I http://example.com</code> 看 80 是否响应；<code>curl -vI https://example.com</code> 看 TLS 阶段停在哪里；在服务器上 <code>ss -lntp | grep 443</code> 看是否有进程监听；再查安全组与防火墙。若 curl 报 <code>Connection refused</code>，是端口无服务；报 <code>Timeout</code>，多是网络或防火墙丢包；报证书错误，则是 TLS 层问题。</p>
+
+      <h3 id="s-案例-2跨境访问为什么慢在第一字节">案例 2：跨境访问为什么慢在「第一字节」</h3>
+      <p>一个面向国内用户的站点部署在美国东部，服务器处理只要 30ms，但用户感知是「转圈两秒才出内容」。用 <code>curl -w</code> 分解：DNS 20ms、TCP 连接 180ms、TLS 握手 180ms、TTFB 200ms。三个往返加上服务器处理，首字节接近 600ms，再加载十几个资源，首屏就超过两秒。</p>
+      <p>优化不是「换更快的服务器」，而是缩短距离与减少往返：把静态资源放到 CDN，启用 TLS 1.3 与 HTTP/2 连接复用，减少首屏请求数。若必须动态回源，至少把 HTML 缓存在边缘，或把应用部署到离用户更近的区域。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 2-1 · 测量一次 HTTPS 请求的时间构成</header>
+        <div>
+          <h4>目标</h4>
+          <p>用命令行量化 DNS、连接、TLS、首字节与总耗时，判断瓶颈在哪一段。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>终端（Windows 可用 PowerShell 或 Git Bash），已安装 <code>curl</code>。</li>
+            <li>一个可访问的 HTTPS 站点，建议选一个国内站点和一个海外站点做对比。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>执行：<br><code>curl -o /dev/null -s -w "dns:%{time_namelookup} connect:%{time_connect} tls:%{time_appconnect} ttfb:%{time_starttransfer} total:%{time_total}\n" https://example.com</code></li>
+            <li>记录五个数值，计算「连接 − DNS」「TLS − 连接」「TTFB − TLS」三段。</li>
+            <li>对另一个海外站点重复一次，比较差异。</li>
+            <li>再用 <code>curl -I</code> 查看响应头中的 <code>server</code>、<code>cache-control</code>、<code>strict-transport-security</code>。</li>
+            <li>Windows 下可用 <code>tracert example.com</code>，macOS/Linux 用 <code>traceroute example.com</code>，观察路径跳数与超时节点。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>国内站点 connect 与 tls 通常在几十毫秒内；海外站点可能各超过 150ms。TTFB 与 TLS 的差值反映服务器处理与回源时间。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>能说出总耗时中握手占了多少比例。</li>
+            <li>能解释 <code>time_appconnect</code> 为什么大于 <code>time_connect</code>。</li>
+            <li>能指出至少一个可优化的环节，并说明对应手段。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>指标为 0：</strong>请求走了 HTTP 而非 HTTPS，或命中了本地缓存；换一个 URL 并加 <code>-H "Cache-Control: no-cache"</code>。</li>
+            <li><strong>公司网络代理导致异常：</strong><code>curl</code> 可能读取了 <code>HTTPS_PROXY</code>，用 <code>--noproxy '*'</code> 对比。</li>
+            <li><strong>tracert 全是星号：</strong>中间节点不回复 ICMP，属正常，不代表断网。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>ping 通但网页打不开</td><td>端口未监听、防火墙拦截、TLS 失败</td><td><code>curl -vI https://域名</code> 看停在哪一步</td><td>启动服务、放行 443、修证书</td></tr>
+            <tr><td><code>Connection refused</code></td><td>目标端口没有进程监听</td><td>服务器上 <code>ss -lntp</code></td><td>启动 Nginx/应用，检查监听地址是否为 0.0.0.0</td></tr>
+            <tr><td>连接超时</td><td>安全组、防火墙、路由丢弃</td><td><code>telnet 主机 443</code> 或 <code>nc -vz</code></td><td>放行端口，检查云安全组与主机防火墙</td></tr>
+            <tr><td>「带宽 100M，为什么还慢」</td><td>延迟高、请求多、首屏资源大</td><td>看 TTFB 与瀑布图</td><td>CDN、减少请求、压缩、缓存</td></tr>
+            <tr><td>IPv6 访问失败</td><td>AAAA 记录指向不可达地址，或本机无 IPv6</td><td><code>curl -6</code> / <code>curl -4</code> 对比</td><td>修正 AAAA 或暂时移除，确保双栈一致</td></tr>
+            <tr><td>把端口当物理接口</td><td>概念混淆</td><td>—</td><td>端口是逻辑编号；网卡/接口才是物理或虚拟设备</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">TCP/IP 四层模型分别是哪四层？各层的一个代表协议是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>应用层（HTTP、DNS）、传输层（TCP、UDP）、网络层（IP、ICMP）、链路层（以太网、Wi-Fi）。OSI 七层是教学模型，TCP/IP 四层是实际互联网协议栈的组织方式。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">IP 地址与端口分别解决什么问题？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>IP 地址定位网络中的主机，端口定位主机上的具体服务。一个 IP 可以同时运行 Web、SSH、数据库服务，靠端口区分。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">TCP 为什么需要三次握手？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>让双方都确认对方的发送与接收能力正常，并同步各自的初始序列号。两次握手时服务器无法确认客户端已收到自己的序列号，旧连接的重传可能造成状态混乱。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">视频会议为什么通常用 UDP 而不是 TCP？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>实时音视频宁可丢一帧，也不愿等重传造成整体延迟。TCP 的可靠传输会在丢包时阻塞后续数据（队头阻塞），导致画面卡顿累积；UDP 允许丢弃过期帧，保持时延。Web 端的实时通信常用 WebRTC，其底层也是 UDP。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">某站点首字节 800ms，其中 DNS 10ms、TCP 200ms、TLS 200ms、服务器处理 390ms。优先优化哪两项？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>优先优化 TLS/连接（用 CDN 或边缘节点缩短 RTT、启用 TLS 1.3 与连接复用）与服务器处理（缓存、数据库索引、减少下游调用）。DNS 只占 10ms，不是瓶颈。若用户主要在远端，CDN 的收益最大。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">服务器能 ping 通，<code>curl https://域名</code> 报 <code>SSL_ERROR_SSL</code>，但 <code>curl http://域名</code> 返回 301。问题最可能在哪一层？如何验证？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>在 TLS 层：HTTP 能返回 301，说明 80 端口、Nginx 与域名解析都正常；HTTPS 失败说明 443 的证书、协议版本或 SNI 配置有问题。用 <code>curl -vI https://域名</code> 看握手细节，用 <code>openssl s_client -connect 域名:443 -servername 域名</code> 检查证书链与协议版本，再核对 Nginx 的 <code>ssl_certificate</code> 是否指向正确文件、证书与私钥是否匹配。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>分层与封装、IP 与端口、TCP/UDP、RTT。</li>
+        <li><strong>必须记住：</strong>HTTP 80、HTTPS 443、DNS 53；私有网段；TCP 三次握手。</li>
+        <li><strong>必须理解：</strong>可靠传输的代价是延迟与队头阻塞；首次访问的耗时包含多个往返。</li>
+        <li><strong>必须能做：</strong>用 <code>curl -w</code> 拆解时间，用 <code>ss</code>/<code>curl -v</code> 判断端口与 TLS 问题。</li>
+        <li><strong>下一章：</strong>DNS——域名如何变成 IP，为什么改了记录却不生效。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9293.html" target="_blank" rel="noopener">RFC 9293: Transmission Control Protocol (TCP)</a>（IETF，2022-08）——取代 RFC 793，现行 TCP 规范。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc768.html" target="_blank" rel="noopener">RFC 768: User Datagram Protocol</a>（IETF，1980-08）——UDP 的原始规范，简短但准确。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" target="_blank" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6)</a>（IETF，2017-07）——IPv6 首部与寻址。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9000.html" target="_blank" rel="noopener">RFC 9000: QUIC</a>（IETF，2021-05）——HTTP/3 的传输基础。</li>
+        <li><a href="https://hpbn.co/" target="_blank" rel="noopener">High Performance Browser Networking</a>（Grigorik，2013）——第 1–3 章对延迟、TCP 与 TLS 的解释非常适合入门。</li>
+        <li><a href="https://gaia.cs.umass.edu/kurose_ross/index.php" target="_blank" rel="noopener">Computer Networking: A Top-Down Approach</a>（Kurose &amp; Ross，第 8 版，2021）——第 3–4 章传输层与网络层。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

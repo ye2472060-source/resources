@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 HTML 与文档结构 · 网站开发与技术基础</title>
+<meta name="description" content="HTML 文档骨架、语义化元素、标题层级、链接与资源路径、图片的 alt 与尺寸、表单提交与可访问性基础。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/html.html" data-title="HTML 与文档结构">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 06</p>
+      <h1>HTML 与文档结构</h1>
+      <p class="lede">HTML 不是「排版语言」，而是给内容标注角色：这是标题、这是导航、这是一张图、这是一个表单。角色标对了，浏览器、搜索引擎和辅助技术才能正确理解；标错了，CSS 再漂亮也只是视觉伪装。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>5–6 小时</li>
+        <li><span>前置知识</span>模块 05</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>写出结构完整、通过验证的 HTML 文档，并解释每个 <code>meta</code> 的作用。</li>
+        <li>为内容选择正确的语义元素，而不是全部用 <code>div</code>。</li>
+        <li>正确使用相对路径与绝对路径引用样式、脚本、图片。</li>
+        <li>写出带标签、类型、校验与自动补全的表单，并说明数据提交到哪里。</li>
+        <li>让页面能被键盘完整操作，图片有替代文本，标题层级清晰。</li>
+        <li>用验证器与 DevTools 检查结构错误。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 05 的 DOM 与解析流程。你需要知道浏览器会把 HTML 解析成树，CSS 与 JavaScript 都依赖这棵树。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-元素标签与属性">元素、标签与属性</h3>
+      <p>HTML 文档由元素组成。元素通常有开始标签、内容与结束标签：<code>&lt;p&gt;一段文字&lt;/p&gt;</code>。空元素没有内容与结束标签，如 <code>&lt;img&gt;</code>、<code>&lt;br&gt;</code>、<code>&lt;input&gt;</code>。属性写在开始标签内，提供附加信息：<code>&lt;a href="/about"&gt;</code>。</p>
+      <p>HTML 是标记语言，不是编程语言：它描述「这是什么」，不负责计算与逻辑。行为由 JavaScript 负责，表现由 CSS 负责。三者职责分离，是 Web 能长期维护的基础。</p>
+
+      <h3 id="s-文档树与语义">文档树与语义</h3>
+      <p>元素嵌套形成树：<code>html</code> 是根，包含 <code>head</code> 与 <code>body</code>；<code>body</code> 里再分 <code>header</code>、<code>main</code>、<code>footer</code>。语义化就是用元素名表达角色：<code>nav</code> 是导航，<code>article</code> 是独立内容，<code>button</code> 是可点击操作。</p>
+      <p>为什么不用 <code>div</code> 加类名？因为类名只有你自己和队友看得懂，浏览器、屏幕阅读器、搜索引擎看不懂。<code>button</code> 自带键盘焦点、回车/空格触发与按钮语义；用 <code>div</code> 模拟，就得自己补一堆 ARIA 与键盘处理，而且很容易漏。</p>
+
+      <h3 id="s-元信息Metadata">元信息（Metadata）</h3>
+      <p><code>head</code> 里的内容不直接显示，但决定文档如何被解析、索引与分享：字符集、视口、标题、描述、样式表、图标、社交分享信息。它们不是「可选项」，缺一个就可能在某个场景出问题。</p>
+
+      <h3 id="s-表单Form">表单（Form）</h3>
+      <p>表单是浏览器向服务器提交数据的标准机制。它把控件值按 <code>name</code> 组装成键值对，按 <code>method</code> 发送到 <code>action</code> 指定的地址。没有 <code>name</code> 的控件不会被提交——这是「后台收不到字段」的第一大原因。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-最小可用文档">最小可用文档</h3>
+      <pre data-lang="html"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;关于我们 · 示例公司&lt;/title&gt;
+  &lt;meta name="description" content="示例公司的团队、服务与联系方式。"&gt;
+  &lt;link rel="stylesheet" href="/assets/css/main.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class="skip-link" href="#main"&gt;跳到正文&lt;/a&gt;
+  &lt;header&gt;
+    &lt;nav aria-label="主导航"&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;a href="/"&gt;首页&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="/about" aria-current="page"&gt;关于&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+  &lt;main id="main"&gt;
+    &lt;h1&gt;关于我们&lt;/h1&gt;
+    &lt;p&gt;我们是一家……&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;&lt;p&gt;© 2026 示例公司&lt;/p&gt;&lt;/footer&gt;
+  &lt;script src="/assets/js/app.js" defer&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <p>逐行解释：<code>DOCTYPE</code> 让浏览器进入标准模式，避免怪异模式下的盒模型差异；<code>lang</code> 帮助屏幕阅读器选择发音、帮助翻译与搜索；<code>charset</code> 必须早于任何非 ASCII 内容；<code>viewport</code> 让移动端按设备宽度布局，而不是缩放一个 980px 的桌面页。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 310" role="img" aria-label="HTML 文档树结构：html 分为 head 与 body，body 下分为 header、main、footer">
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <rect x="300" y="16" width="120" height="34" rx="6" fill="#172033"></rect>
+            <text x="360" y="38" font-size="12" fill="#ffffff" text-anchor="middle">html</text>
+
+            <rect x="150" y="88" width="120" height="34" rx="6" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="210" y="110" font-size="12" fill="#172033" text-anchor="middle">head</text>
+            <rect x="450" y="88" width="120" height="34" rx="6" fill="#ecfdf5" stroke="#99f6e4"></rect>
+            <text x="510" y="110" font-size="12" fill="#172033" text-anchor="middle">body</text>
+
+            <path d="M330 50 L330 68 L210 68 L210 84" fill="none" stroke="#cbd5e1" stroke-width="1.3"></path>
+            <path d="M390 50 L390 68 L510 68 L510 84" fill="none" stroke="#cbd5e1" stroke-width="1.3"></path>
+
+            <g font-size="10.5" fill="#334155">
+              <rect x="40" y="160" width="100" height="28" rx="5" fill="#ffffff" stroke="#e2e8f0"></rect>
+              <text x="90" y="178" text-anchor="middle">meta / title</text>
+              <rect x="152" y="160" width="100" height="28" rx="5" fill="#ffffff" stroke="#e2e8f0"></rect>
+              <text x="202" y="178" text-anchor="middle">link / style</text>
+              <rect x="264" y="160" width="100" height="28" rx="5" fill="#ffffff" stroke="#e2e8f0"></rect>
+              <text x="314" y="178" text-anchor="middle">script</text>
+            </g>
+
+            <g font-size="11" fill="#334155">
+              <rect x="380" y="160" width="94" height="28" rx="5" fill="#ffffff" stroke="#e2e8f0"></rect>
+              <text x="427" y="178" text-anchor="middle">header</text>
+              <rect x="484" y="160" width="94" height="28" rx="5" fill="#ffffff" stroke="#e2e8f0"></rect>
+              <text x="531" y="178" text-anchor="middle">main</text>
+              <rect x="588" y="160" width="94" height="28" rx="5" fill="#ffffff" stroke="#e2e8f0"></rect>
+              <text x="635" y="178" text-anchor="middle">footer</text>
+            </g>
+
+            <path d="M510 122 L510 140 L427 140 L427 156" fill="none" stroke="#cbd5e1" stroke-width="1.2"></path>
+            <path d="M510 140 L531 140 L531 156" fill="none" stroke="#cbd5e1" stroke-width="1.2"></path>
+            <path d="M510 140 L635 140 L635 156" fill="none" stroke="#cbd5e1" stroke-width="1.2"></path>
+
+            <g font-size="10.5" fill="#64748b">
+              <rect x="440" y="220" width="130" height="28" rx="5" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="505" y="238" text-anchor="middle">h1 + 段落 + 图片</text>
+              <rect x="586" y="220" width="100" height="28" rx="5" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="636" y="238" text-anchor="middle">article / form</text>
+            </g>
+            <path d="M531 188 L531 202" fill="none" stroke="#cbd5e1" stroke-width="1.2"></path>
+            <path d="M531 202 L505 202 L505 216" fill="none" stroke="#cbd5e1" stroke-width="1.2"></path>
+            <path d="M531 202 L636 202 L636 216" fill="none" stroke="#cbd5e1" stroke-width="1.2"></path>
+
+            <text x="18" y="286" font-size="10.5" fill="#94a3b8">结构决定语义：屏幕阅读器靠 landmark（header/nav/main/footer）跳转，搜索引擎靠标题与链接理解页面。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 6-1</b> 典型文档树。不是每个页面都需要全部节点，但 <code>main</code> 与 <code>h1</code> 应当唯一且明确。</figcaption>
+      </figure>
+
+      <h3 id="s-语义元素怎么选">语义元素怎么选</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>元素</th><th>表示什么</th><th>常见误用</th></tr></thead>
+          <tbody>
+            <tr><td><code>header</code></td><td>页面或区块的头部（logo、导航、标题）</td><td>把它当成「只能出现一次」</td></tr>
+            <tr><td><code>nav</code></td><td>主要导航链接组</td><td>把所有链接都包进 nav</td></tr>
+            <tr><td><code>main</code></td><td>页面唯一的主要内容</td><td>一个页面放多个 main</td></tr>
+            <tr><td><code>article</code></td><td>可独立分发的内容（文章、评论、卡片）</td><td>把整页内容都塞进一个 article</td></tr>
+            <tr><td><code>section</code></td><td>有主题的内容分组，通常带标题</td><td>没有标题也硬用，等同于 div</td></tr>
+            <tr><td><code>aside</code></td><td>与主内容弱相关的补充信息</td><td>把主要广告当 aside 却占据主视觉</td></tr>
+            <tr><td><code>figure / figcaption</code></td><td>插图、代码、图表及其说明</td><td>用 div 包图片再写一段说明</td></tr>
+            <tr><td><code>button</code></td><td>触发操作的控件</td><td>用 <code>div</code> 或 <code>a href="#"</code> 模拟</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>标题层级要反映结构，而不是字号：<code>h1</code> 是页面主题，<code>h2</code> 是主要章节，<code>h3</code> 是子节。不要为了「字小一点」从 <code>h2</code> 跳到 <code>h4</code>；字号交给 CSS。一个页面通常只有一个 <code>h1</code>，但 HTML 标准并不强制，关键是层级不要跳跃。</p>
+
+      <h3 id="s-链接路径与资源">链接、路径与资源</h3>
+      <p>路径分相对与绝对。相对路径依赖当前文档位置：<code>../assets/logo.png</code> 表示上一级的 assets 目录；以 <code>/</code> 开头的是站点根相对路径，部署到子目录时会失效。跨站资源用完整 URL，并注意 HTTPS 与 CORS。</p>
+      <p>链接文本要能独立表达目的地。「点击这里」对屏幕阅读器用户毫无意义；「查看 2026 年价格表」才是有信息的链接。外部链接可加 <code>rel="noopener"</code>（现代浏览器对 <code>target="_blank"</code> 已默认处理，但显式写更稳妥）。</p>
+
+      <h3 id="s-图片alt尺寸与格式">图片：alt、尺寸与格式</h3>
+      <p><code>alt</code> 不是「可选装饰」。它有三类写法：信息性图片描述内容（「红色登山包，侧视图」）；功能性图片描述动作（「搜索」）；纯装饰图片用 <code>alt=""</code> 让辅助技术跳过。缺 <code>alt</code> 会让屏幕阅读器朗读文件名，通常毫无意义。</p>
+      <p>同时写 <code>width</code> 与 <code>height</code> 属性，浏览器就能在图片下载前预留正确比例，避免布局偏移。CSS 中用 <code>max-width: 100%; height: auto</code> 保持响应式。现代格式优先 AVIF/WebP，用 <code>picture</code> 或 <code>srcset</code> 提供回退与多分辨率。</p>
+      <pre data-lang="html"><code>&lt;img src="/images/cover-800.webp"
+     srcset="/images/cover-480.webp 480w, /images/cover-800.webp 800w, /images/cover-1600.webp 1600w"
+     sizes="(max-width: 600px) 100vw, 800px"
+     width="800" height="450"
+     loading="lazy" decoding="async"
+     alt="团队在会议室讨论产品原型"&gt;</code></pre>
+
+      <h3 id="s-表单数据如何离开浏览器">表单：数据如何离开浏览器</h3>
+      <pre data-lang="html"><code>&lt;form action="/api/contact" method="post"&gt;
+  &lt;div&gt;
+    &lt;label for="name"&gt;姓名&lt;/label&gt;
+    &lt;input id="name" name="name" type="text" autocomplete="name" required&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;label for="email"&gt;邮箱&lt;/label&gt;
+    &lt;input id="email" name="email" type="email" autocomplete="email" required&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;label for="topic"&gt;咨询类型&lt;/label&gt;
+    &lt;select id="topic" name="topic"&gt;
+      &lt;option value="design"&gt;设计&lt;/option&gt;
+      &lt;option value="dev"&gt;开发&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;label for="message"&gt;留言&lt;/label&gt;
+    &lt;textarea id="message" name="message" rows="5" required&gt;&lt;/textarea&gt;
+  &lt;/div&gt;
+  &lt;button type="submit"&gt;发送&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      <p>提交时，浏览器把 <code>name=value</code> 按 <code>application/x-www-form-urlencoded</code> 编码（含文件时用 <code>multipart/form-data</code>），发送到 <code>action</code>。GET 会把参数放进 URL，适合搜索与筛选，可被收藏与分享；POST 放在请求体，适合创建与敏感操作。服务端必须重新校验所有字段——前端校验只是体验，不是安全边界。</p>
+      <p><code>label</code> 的 <code>for</code> 必须等于控件的 <code>id</code>，点击文字即可聚焦控件，屏幕阅读器也能读出名称。占位符（placeholder）不能替代 label：它一输入就消失，且对比度通常不足。</p>
+
+      <h3 id="s-可访问性的四个最低动作">可访问性的四个最低动作</h3>
+      <ul>
+        <li><strong>语义元素：</strong>用 <code>button</code>、<code>a</code>、<code>nav</code>、<code>main</code>，而不是一堆 <code>div</code>。</li>
+        <li><strong>键盘可达：</strong>所有操作都能用 Tab 聚焦、Enter/Space 触发；不要用 CSS 移除焦点轮廓。</li>
+        <li><strong>文本替代：</strong>图片有 alt，图标按钮有 <code>aria-label</code>，视频有字幕。</li>
+        <li><strong>对比度：</strong>正文与背景至少 4.5:1，大字号至少 3:1。</li>
+      </ul>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>HTML 是 CSS 与 JavaScript 的载体：CSS 选择器依赖元素与类名，JavaScript 通过 DOM 查询这些节点。模块 07 会用 CSS 控制布局，模块 08 会用脚本处理表单与事件，模块 16 会从无障碍与 SEO 角度再次检查这份结构。结构错了，后面三层都在补救。</p>
+      <p>与后端的关系在表单：<code>action</code> 指向接口，<code>method</code> 决定语义，<code>name</code> 决定字段名。前端工程师与后端工程师最常见的争执之一，就是字段名与提交格式没有提前约定。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1后台说收不到手机号">案例 1：后台说「收不到手机号」</h3>
+      <p>表单里有 <code>&lt;input type="tel" placeholder="手机号"&gt;</code>，界面看起来正常，提交后数据库里没有该字段。原因：没有写 <code>name</code>。浏览器只提交有 <code>name</code> 的控件；<code>id</code> 只用于 label 与脚本，不参与提交。</p>
+      <p>另一个常见原因是按钮写成了 <code>&lt;button&gt;提交&lt;/button&gt;</code> 放在表单里，默认 <code>type="submit"</code> 没问题；但如果用 <code>&lt;button type="button"&gt;</code> 又没绑定 JS，点击不会提交。排查时先看 Network 里的请求体，再看元素是否有 <code>name</code>、是否被 <code>disabled</code>。</p>
+
+      <h3 id="s-案例-2自定义按钮无法用键盘操作">案例 2：自定义「按钮」无法用键盘操作</h3>
+      <p>开发者用 <code>&lt;div class="btn" onclick="save()"&gt;保存&lt;/div&gt;</code> 做按钮。鼠标可用，但 Tab 无法聚焦，回车与空格无效，屏幕阅读器也不会宣布「按钮」。修复：改用 <code>&lt;button type="button"&gt;保存&lt;/button&gt;</code>，保留原有样式；如果必须用其他元素，至少补 <code>role="button"</code>、<code>tabindex="0"</code> 与键盘事件，但这仍不如原生按钮可靠。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 6-1 · 写一个语义化页面与可用表单</header>
+        <div>
+          <h4>目标</h4>
+          <p>从零写一个「个人介绍 + 联系表单」页面，通过验证器，并能用键盘完成全部操作。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>任意编辑器，新建 <code>profile.html</code>。</li>
+            <li>浏览器与 W3C Nu HTML Checker（在线或本地）。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>写完整文档骨架：doctype、<code>lang="zh-CN"</code>、charset、viewport、title、description。</li>
+            <li>用 <code>header/nav/main/footer</code> 组织页面，<code>main</code> 内用 <code>h1</code> 与两个 <code>section</code>（介绍、联系）。</li>
+            <li>加入一张图片，写 <code>width</code>/<code>height</code> 与有意义的 <code>alt</code>。</li>
+            <li>写表单：姓名、邮箱、主题下拉框、留言文本域、提交按钮；每个控件都要有 <code>label</code>、<code>id</code>、<code>name</code>，并加 <code>required</code> 与合适的 <code>type</code>。</li>
+            <li>用 Tab 键走一遍：焦点顺序是否合理？能否看到焦点？按钮能否用 Enter 触发？</li>
+            <li>把文件提交到验证器，修掉所有 error（warning 可逐条判断）。</li>
+            <li>在 DevTools 的 Elements 面板确认 DOM 结构与你写的一致，没有意外嵌套。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>验证器无错误；键盘可完成填写与提交；关闭 CSS 后内容仍有清晰的标题与顺序；表单请求体包含所有 <code>name</code>。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>页面只有一个 <code>h1</code>，标题层级不跳跃。</li>
+            <li>每个输入都有可见 label，placeholder 不是唯一说明。</li>
+            <li>不依赖鼠标即可完成全部操作。</li>
+            <li>图片有 alt 与尺寸，移除图片后布局不塌陷。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>验证器报 «Element div not allowed as child of p»：</strong>段落里不能放块级元素，改用 <code>section</code> 或调整嵌套。</li>
+            <li><strong>label 点击无效：</strong>检查 <code>for</code> 与 <code>id</code> 是否完全一致（大小写敏感）。</li>
+            <li><strong>表单提交刷新页面：</strong>这是原生行为；若要用 JS 接管，监听 submit 并 <code>preventDefault()</code>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>后台收不到字段</td><td>控件缺少 <code>name</code>，或被 <code>disabled</code></td><td>Network 请求体 / DevTools 表单面板</td><td>补 <code>name</code>，只读用 <code>readonly</code></td></tr>
+            <tr><td>点击 label 不聚焦输入框</td><td><code>for</code> 与 <code>id</code> 不匹配</td><td>检查两个属性</td><td>改成一致，或把控件包进 label</td></tr>
+            <tr><td>移动端页面被缩小</td><td>缺少 viewport meta</td><td>查看 head</td><td>加 <code>width=device-width, initial-scale=1</code></td></tr>
+            <tr><td>中文乱码</td><td>缺少 charset 或位置太晚</td><td>查看响应头与 meta</td><td><code>&lt;meta charset="utf-8"&gt;</code> 放在 head 最前</td></tr>
+            <tr><td>图片在服务器上 404</td><td>大小写、相对路径或部署目录不一致</td><td>DevTools Network 看请求 URL</td><td>用正确的相对路径，统一大小写</td></tr>
+            <tr><td>页面能看但读屏混乱</td><td>全用 div、标题跳跃、图片无 alt</td><td>用屏幕阅读器或无障碍审计</td><td>换语义元素，补 alt 与标题层级</td></tr>
+            <tr><td>表格布局错乱</td><td>用 table 做页面布局</td><td>—</td><td>表格只用于二维数据，布局交给 CSS</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text"><code>&lt;head&gt;</code> 与 <code>&lt;body&gt;</code> 各放什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>head 放不直接显示的元信息：字符集、视口、标题、描述、样式表、脚本引用；body 放用户可见的内容与交互结构。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">为什么表单控件必须有 <code>name</code>？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>浏览器提交表单时，按 <code>name</code> 组装键值对；没有 name 的控件不会进入请求。id 只用于 label 关联与脚本查询，不参与提交。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">图片的 <code>alt</code> 应该怎么写？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>信息性图片描述其内容与作用；功能性图片描述动作；纯装饰图片用 <code>alt=""</code>。不要写「图片」「照片」这类冗余词，也不要堆关键词。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">一个搜索框应该用 GET 还是 POST？为什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>GET。搜索是读取操作，参数放 URL 可被收藏、分享、缓存与回退；POST 不适合可重复的查询，也会让结果页无法直接链接。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">页面使用了大量 <code>div</code> 加类名，视觉正常，但无障碍审计不通过。列出三项最可能的修复。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>① 把导航、主内容、页脚改为 <code>nav/main/footer</code> 等 landmark；② 把可点击的 div 改为 <code>button</code> 或 <code>a</code>；③ 补标题层级与图片 alt，确保表单控件有 label。视觉不变，语义与键盘行为会改善。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">同事把站点部署到子目录 <code>/site/</code> 后，CSS 与图片全部 404，但 HTML 能打开。最可能的原因是什么？如何改？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>资源使用了以 <code>/</code> 开头的根相对路径（如 <code>/assets/css/main.css</code>），部署到子目录后会指向域名根，而不是 <code>/site/</code>。改为相对路径（<code>../assets/...</code>）或用构建工具注入正确的 base 路径；同时检查大小写与文件是否随项目一起上传。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>元素/属性、文档树、语义化、元信息、表单提交。</li>
+        <li><strong>必须记住：</strong>doctype、charset、viewport、title、description；控件的 <code>name</code> 决定提交字段。</li>
+        <li><strong>必须理解：</strong>语义影响无障碍、SEO 与可维护性；前端校验不能替代服务端校验。</li>
+        <li><strong>必须能做：</strong>写一个通过验证、键盘可用、图片有替代文本的页面与表单。</li>
+        <li><strong>下一章：</strong>CSS——在不改变语义的前提下，控制布局与视觉。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://html.spec.whatwg.org/multipage/" target="_blank" rel="noopener">HTML Living Standard</a>（WHATWG）——元素语义、内容模型与解析规则。</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN: HTML</a>——按元素组织的参考与示例。</li>
+        <li><a href="https://validator.w3.org/nu/" target="_blank" rel="noopener">W3C Nu HTML Checker</a>——验证文档结构错误。</li>
+        <li><a href="https://www.w3.org/WAI/tutorials/forms/" target="_blank" rel="noopener">W3C WAI: Forms Tutorial</a>——表单可访问性的具体做法。</li>
+        <li><a href="https://web.dev/articles/learn-html" target="_blank" rel="noopener">web.dev: Learn HTML</a>——面向初学者的结构化课程。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

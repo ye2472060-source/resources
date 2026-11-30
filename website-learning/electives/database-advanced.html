@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 数据库进阶：索引、事务与分布式 · 网站开发与技术基础</title>
+<meta name="description" content="执行计划、复合与覆盖索引、锁与死锁、复制与故障转移、分片、NoSQL 选型、PITR 备份与容量规划。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="electives/database-advanced.html" data-title="数据库进阶：索引、事务与分布式">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">选修 · E3 · 数据方向</p>
+      <h1>数据库进阶：索引、事务与分布式</h1>
+      <p class="lede">当数据从几万行涨到几千万行，原本「能跑」的查询会突然变慢，原本「不会发生」的并发问题会开始出现。这一方向讲执行计划、锁、复制与分片，以及什么时候该换存储模型。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>50–70 小时</li>
+        <li><span>前置</span>模块 10、模块 09</li>
+        <li><span>产出</span>一份可验证的查询优化与容量方案</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>读懂 <code>EXPLAIN</code> / <code>EXPLAIN ANALYZE</code>，判断全表扫描、索引扫描、回表与排序代价。</li>
+        <li>设计复合、覆盖、部分与全文索引，避免无效索引与索引膨胀。</li>
+        <li>解释行锁、间隙锁、MVCC 与死锁，能定位并减少锁等待。</li>
+        <li>配置主从复制，理解复制延迟、读写分离与故障转移的取舍。</li>
+        <li>判断何时分库分表，说明分片键选择与跨分片查询的代价。</li>
+        <li>按访问模式选择关系型、文档、键值、搜索或列式存储。</li>
+        <li>制定 PITR 备份与恢复演练方案。</li>
+      </ul>
+    </section>
+
+    <section id="plan">
+      <h2 id="s-执行计划查询到底怎么跑">执行计划：查询到底怎么跑</h2>
+      <p>SQL 是声明式的，数据库的优化器会生成执行计划：用哪个索引、连接顺序、是否排序、是否并行。慢查询的第一步不是「加索引」，而是看计划。</p>
+      <pre data-lang="sql"><code>EXPLAIN ANALYZE
+SELECT p.id, p.title
+FROM posts p
+WHERE p.user_id = 42
+  AND p.published_at &gt; '2026-01-01'
+ORDER BY p.published_at DESC
+LIMIT 20;</code></pre>
+      <p>重点看：扫描方式（Seq Scan / Index Scan / Index Only Scan）、估算行数与实际行数差异、连接算法（Nested Loop / Hash Join / Merge Join）、排序是否落盘、以及每个节点的实际耗时。估算与实际差几个数量级，通常意味着统计信息过期或数据分布倾斜，需要 <code>ANALYZE</code> 或调整查询。</p>
+      <p>「加了索引却没走」常见原因：返回行数占比太高、条件对列做了函数运算、隐式类型转换、统计信息过期、或者优化器判断全表扫描更便宜。不要用 <code>FORCE INDEX</code> 掩盖问题，先确认为什么没选。</p>
+    </section>
+
+    <section id="index">
+      <h2 id="s-索引策略从有索引到对的索引">索引策略：从「有索引」到「对的索引」</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>类型</th><th>适用</th><th>代价 / 限制</th></tr></thead>
+          <tbody>
+            <tr><td>复合索引</td><td>多条件过滤 + 排序，遵循最左前缀</td><td>列顺序决定可用查询；更新需维护</td></tr>
+            <tr><td>覆盖索引</td><td>查询列都在索引中，避免回表</td><td>索引变宽，写入更慢</td></tr>
+            <tr><td>部分索引</td><td>只索引满足条件的行（如未删除、已发布）</td><td>查询必须包含同样条件</td></tr>
+            <tr><td>唯一索引</td><td>约束 + 查询</td><td>冲突时写入失败，需处理重试</td></tr>
+            <tr><td>全文/倒排</td><td>文本搜索、模糊匹配</td><td>与 B+ 树不同，通常用专门引擎</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>设计顺序：先列出高频查询与排序，再按「等值条件 → 范围条件 → 排序」组织复合索引；让选择性高的列靠前，但优先满足最常用的查询模式。索引不是免费：每个索引都增加写放大、磁盘与备份体积。定期检查未使用索引与重复索引。</p>
+      <p>深分页是常见陷阱：<code>LIMIT 100000, 20</code> 会扫描并丢弃十万行。改用游标分页（<code>WHERE id &lt; last_id ORDER BY id DESC LIMIT 20</code>）或基于排序键的 seek 方法。</p>
+    </section>
+
+    <section id="locks">
+      <h2 id="s-事务锁与死锁">事务、锁与死锁</h2>
+      <p>InnoDB 用行锁 + MVCC 实现并发：普通读走快照，不加锁；<code>SELECT ... FOR UPDATE</code> 加排他锁；更新与删除加锁。间隙锁用于防止幻读，但会扩大锁范围，增加死锁概率。</p>
+      <p>死锁是两个事务互相等待对方持有的锁。数据库会检测并回滚其中一个。应用应捕获死锁错误并重试（有限次数、带退避），同时统一加锁顺序、缩短事务、避免在事务中调用外部服务。查看死锁日志（<code>SHOW ENGINE INNODB STATUS</code>）能找到具体语句与锁等待关系。</p>
+      <p>长事务是隐形杀手：它持有旧快照，阻止 purge，导致 undo 膨胀；也增加锁等待。把「读—算—写」拆成短事务，耗时操作放到事务外。</p>
+    </section>
+
+    <section id="replication">
+      <h2 id="s-复制读写分离与故障转移">复制、读写分离与故障转移</h2>
+      <p>主从复制把主库的变更传到从库。异步复制性能好，但主库故障时可能丢最后一段数据；半同步复制在至少一个从库确认后提交，降低丢失风险但增加延迟。复制延迟会导致「刚写入就读不到」，对一致性敏感的读应走主库。</p>
+      <p>读写分离适合读多写少的场景：报表、列表、搜索走从库，支付、库存、权限走主库。应用要能识别「必须读主」的路径，否则会出现下单后订单列表看不到的 bug。故障转移需要选主、VIP/DNS 切换、应用重连与数据校验，自动化工具能缩短恢复时间，但不能替代演练。</p>
+    </section>
+
+    <section id="sharding">
+      <h2 id="s-分片最后的扩容手段">分片：最后的扩容手段</h2>
+      <p>当单库容量或写入达到上限，才考虑分库分表。分片键决定数据分布与查询能力：按用户 ID 分片，用户维度查询高效，但跨用户统计要广播；按时间分片，范围查询方便，但热点集中在最新分片。</p>
+      <p>分片带来跨分片事务、聚合、排序、唯一约束与扩容迁移问题。优先用「垂直拆分」（按业务拆库）、「读写分离」、「归档冷数据」延后分片。真要分片，先设计路由层与双写迁移方案，确保可回滚。</p>
+    </section>
+
+    <section id="nosql">
+      <h2 id="s-NoSQL-选型按访问模式而不是跟风">NoSQL 选型：按访问模式，而不是跟风</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>类型</th><th>优势</th><th>适合</th><th>不适合</th></tr></thead>
+          <tbody>
+            <tr><td>文档（MongoDB）</td><td>灵活结构、嵌套文档</td><td>内容、目录、快速迭代</td><td>复杂多表事务、强关系</td></tr>
+            <tr><td>键值（Redis）</td><td>极低延迟、丰富数据结构</td><td>缓存、会话、计数器、限流</td><td>持久主存储、复杂查询</td></tr>
+            <tr><td>搜索（OpenSearch）</td><td>全文检索、聚合、模糊匹配</td><td>站内搜索、日志分析</td><td>事务型主数据</td></tr>
+            <tr><td>列式（ClickHouse）</td><td>大批量聚合、压缩比高</td><td>分析报表、事件数据</td><td>高频单行更新</td></tr>
+            <tr><td>图（Neo4j）</td><td>多跳关系遍历</td><td>社交、推荐、权限图</td><td>简单 CRUD、海量写入</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>常见架构是「关系库做主数据 + 搜索引擎做检索 + Redis 做缓存 + 列式库做分析」，通过事件或 CDC 同步。引入每一种存储都增加一致性、运维与成本，必须有人负责。</p>
+    </section>
+
+    <section id="backup">
+      <h2 id="s-备份PITR-与容量">备份、PITR 与容量</h2>
+      <p>逻辑备份（<code>pg_dump</code>、<code>mysqldump</code>）便于跨版本迁移；物理备份（基础备份 + WAL/binlog）支持时间点恢复（PITR）。生产建议：每日全量 + 持续归档日志 + 异地保存 + 定期恢复演练。恢复演练要测「恢复到某个时间点」而不只是「能启动」。</p>
+      <p>容量规划看三项：数据增长速率、峰值 QPS、单行/单索引的存储放大。预留磁盘到 70% 以下，监控复制延迟与连接数。扩容前先确认瓶颈是 CPU、IO、内存还是锁；盲目加索引或加机器可能只是把问题推迟。</p>
+    </section>
+
+    <section id="project">
+      <h2 id="s-练习项目把一条慢查询降到-50ms">练习项目：把一条慢查询降到 50ms</h2>
+      <div class="exercise">
+        <header>项目 E3 · 优化、验证、回归</header>
+        <div>
+          <h4>准备</h4>
+          <p>用 PostgreSQL/MySQL 建 100 万行订单表（可用生成脚本），执行「按商户 + 时间范围 + 状态」的列表查询。</p>
+          <h4>步骤与验收</h4>
+          <ul class="checklist">
+            <li>记录优化前的 <code>EXPLAIN ANALYZE</code>、耗时与扫描行数。</li>
+            <li>设计复合索引并解释列顺序；优化后耗时 ≤ 50ms，扫描行数显著下降。</li>
+            <li>验证写入性能变化（批量插入 1 万行），说明索引的代价。</li>
+            <li>模拟两个事务互相更新，制造死锁并读取日志，给出重试方案。</li>
+            <li>配置从库（可用 Docker），测量复制延迟，验证「写后读主」。</li>
+            <li>做一次 PITR 恢复，记录 RTO/RPO 与数据差异。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-常见误区">常见误区</h2>
+      <ul>
+        <li><strong>见慢就加索引：</strong>可能加重写入，且不解决排序/回表问题。</li>
+        <li><strong>用 <code>SELECT *</code>：</strong>增加传输与回表，破坏覆盖索引。</li>
+        <li><strong>长事务里调外部 API：</strong>锁持有时间不可控。</li>
+        <li><strong>读写分离后立即读从库：</strong>复制延迟导致「刚保存就消失」。</li>
+        <li><strong>过早分片：</strong>复杂度陡增，收益未必抵得上成本。</li>
+        <li><strong>备份从不恢复：</strong>真出事时才发现文件损坏或版本不兼容。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://www.postgresql.org/docs/current/performance-tips.html" target="_blank" rel="noopener">PostgreSQL: Performance Tips</a>——执行计划、索引与统计信息。</li>
+        <li><a href="https://dev.mysql.com/doc/refman/8.4/en/optimization.html" target="_blank" rel="noopener">MySQL: Optimization</a>——索引、锁与查询优化。</li>
+        <li><a href="https://www.postgresql.org/docs/current/continuous-archiving.html" target="_blank" rel="noopener">PostgreSQL: Continuous Archiving and PITR</a>——时间点恢复。</li>
+        <li><a href="https://dataintensive.net/" target="_blank" rel="noopener">Designing Data-Intensive Applications</a>（Kleppmann，2017）——复制、分区、事务与一致性。</li>
+        <li><a href="https://use-the-index-luke.com/" target="_blank" rel="noopener">Use The Index, Luke!</a>——索引与执行计划的系统讲解。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

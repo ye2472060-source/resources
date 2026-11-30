@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 终端、编辑器与 Git · 网站开发与技术基础</title>
+<meta name="description" content="Shell 与常用命令、路径与环境变量、包管理器、浏览器开发者工具、Git 快照模型、分支合并与回滚。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/development-tools.html" data-title="终端、编辑器与 Git">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 11</p>
+      <h1>终端、编辑器与 Git</h1>
+      <p class="lede">部署、改配置、查日志、回滚版本，最终都要落到命令行与版本记录。工具不是目的，但它们决定了你能否在出问题时迅速回到一个已知可用的状态。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>4–5 小时</li>
+        <li><span>前置知识</span>模块 01–10 任一章</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>用 Shell 完成目录浏览、文件操作、文本查找与远程连接。</li>
+        <li>解释绝对路径、相对路径、<code>~</code>、<code>.</code>、<code>..</code> 与 PATH 的作用。</li>
+        <li>用包管理器安装依赖，理解 <code>package.json</code> 与锁文件的意义。</li>
+        <li>描述 Git 的快照模型，区分工作区、暂存区与仓库。</li>
+        <li>完成分支创建、合并、冲突解决、撤销提交与远程推送。</li>
+        <li>用 <code>.gitignore</code> 与密钥管理避免把敏感信息提交进仓库。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>至少读完模块 01–10 中的一章，最好已完成一个静态页面。本章的命令会在后续部署章节反复使用。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-终端Shell-与命令">终端、Shell 与命令</h3>
+      <p>终端是显示字符界面的程序；Shell 是解释命令的程序（Bash、Zsh、PowerShell）。你输入 <code>ls -la</code>，Shell 解析参数、找到可执行文件、启动进程、把输出送回终端。</p>
+      <p>命令通常由「程序名 + 选项 + 参数」组成。<code>-</code> 开头的是短选项，<code>--</code> 开头的是长选项。不同系统与 Shell 的参数可能不同，遇到报错先看 <code>--help</code> 或手册。</p>
+
+      <h3 id="s-路径Path">路径（Path）</h3>
+      <p>绝对路径从根开始：Linux/macOS 是 <code>/var/www</code>，Windows 是 <code>C:\inetpub\wwwroot</code>。相对路径从当前目录开始：<code>../assets</code> 表示上一级的 assets。<code>~</code> 是用户主目录，<code>.</code> 是当前目录，<code>..</code> 是上级目录。</p>
+      <p>路径错误是「文件明明在，命令却说找不到」的第一大原因。用 <code>pwd</code> 确认当前位置，用 <code>ls</code> 确认文件存在，再执行操作。</p>
+
+      <h3 id="s-环境变量Environment-Variable">环境变量（Environment Variable）</h3>
+      <p>环境变量是进程启动时读取的键值配置。PATH 决定 Shell 去哪些目录找命令；<code>NODE_ENV</code> 区分开发与生产；数据库密码、API 密钥通常通过环境变量注入，而不是写进代码。</p>
+      <p>临时设置：<code>export API_KEY=abc</code>（当前 Shell 有效）；永久设置写入 <code>~/.bashrc</code> 或 <code>~/.zshrc</code>。项目级配置用 <code>.env</code> 文件，但必须加入 <code>.gitignore</code>，并注意不要在前端构建中泄漏。</p>
+
+      <h3 id="s-Git-的模型快照而不是差异">Git 的模型：快照，而不是差异</h3>
+      <p>Git 每次提交保存的是整个项目的快照（未变化的文件用指针复用），每个提交指向前一个提交，形成有向图。分支只是一个指向某次提交的可移动指针，HEAD 指向当前分支。理解这一点，「切换分支」「合并」「回滚」都不再神秘。</p>
+      <p>三个区域：工作区（你编辑的文件）、暂存区（下一次提交的内容）、仓库（提交历史）。<code>git add</code> 把改动放入暂存区，<code>git commit</code> 把暂存区固化为提交。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-最常用的命令">最常用的命令</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>目的</th><th>命令</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>当前位置</td><td><code>pwd</code></td><td>打印工作目录</td></tr>
+            <tr><td>列出文件</td><td><code>ls -la</code></td><td>含隐藏文件与权限</td></tr>
+            <tr><td>切换目录</td><td><code>cd /var/www</code></td><td><code>cd ..</code> 返回上级，<code>cd ~</code> 回家目录</td></tr>
+            <tr><td>创建目录</td><td><code>mkdir -p a/b/c</code></td><td><code>-p</code> 递归创建，已存在不报错</td></tr>
+            <tr><td>复制 / 移动</td><td><code>cp -r src dest</code> / <code>mv a b</code></td><td>复制目录要 <code>-r</code></td></tr>
+            <tr><td>查看内容</td><td><code>cat file</code> / <code>less file</code></td><td>大文件用 less，<code>q</code> 退出</td></tr>
+            <tr><td>查找文本</td><td><code>grep -rn "TODO" .</code></td><td>递归、显示行号</td></tr>
+            <tr><td>查看进程</td><td><code>ps aux | grep nginx</code></td><td>Windows 用 <code>tasklist</code></td></tr>
+            <tr><td>端口监听</td><td><code>ss -lntp</code></td><td>Windows 用 <code>netstat -ano</code></td></tr>
+            <tr><td>远程登录</td><td><code>ssh user@host</code></td><td>首次连接需确认指纹</td></tr>
+            <tr><td>传输文件</td><td><code>scp file user@host:/path</code></td><td>或用 rsync 增量同步</td></tr>
+            <tr><td>发请求</td><td><code>curl -I https://example.com</code></td><td>只取响应头</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>权限用 <code>chmod</code> 与 <code>chown</code> 管理。网站目录常见权限是文件 644、目录 755，属主为运行 Web 服务的用户。给所有文件 777 能「解决」权限问题，但等于让任何进程都能改写站点，属于安全事故。</p>
+
+      <h3 id="s-包管理器与依赖">包管理器与依赖</h3>
+      <p>JavaScript 生态用 npm、pnpm 或 yarn。初始化项目：<code>npm init -y</code>；安装依赖：<code>npm install</code>；安装并写入依赖：<code>npm install lodash</code>；运行脚本：<code>npm run build</code>。</p>
+      <p><code>package.json</code> 声明依赖范围，<code>package-lock.json</code> 锁定实际安装版本与完整依赖树。锁文件必须提交，否则不同机器、不同时间安装到不同版本，会出现「我这里能跑」。<code>node_modules</code> 不提交，它可由锁文件重建。</p>
+
+      <h3 id="s-Git-的日常工作流">Git 的日常工作流</h3>
+      <pre data-lang="bash"><code>git init
+git add .
+git commit -m "feat: 初始化站点结构"
+git branch -M main
+git remote add origin git@github.com:user/site.git
+git push -u origin main</code></pre>
+      <p>之后的循环是：<code>git status</code> 看变化 → <code>git diff</code> 看具体改动 → <code>git add</code> 选择要提交的文件 → <code>git commit</code> 写清原因。提交信息应说明「为什么」，而不是「改了哪个文件」——文件差异 Git 已经记录。</p>
+      <p>分支用于隔离开发：<code>git switch -c feature/contact-form</code> 创建并切换；完成后 <code>git switch main</code>、<code>git merge feature/contact-form</code>。合并产生冲突时，Git 在文件中标记 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>、<code>=======</code>、<code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>，人工选择保留内容后 <code>git add</code> 再 <code>git commit</code>。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 270" role="img" aria-label="Git 分支与合并示意：main 分支与 feature 分支从共同祖先分叉，最终合并为一个提交">
+          <defs>
+            <marker id="g1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path></marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <line x1="40" y1="80" x2="680" y2="80" stroke="#cbd5e1" stroke-width="2"></line>
+            <line x1="300" y1="180" x2="520" y2="180" stroke="#cbd5e1" stroke-width="2"></line>
+            <path d="M300 80 L300 180" stroke="#cbd5e1" stroke-width="2"></path>
+            <path d="M520 180 C560 180 560 100 600 92" fill="none" stroke="#cbd5e1" stroke-width="2" marker-end="url(#g1)"></path>
+
+            <g>
+              <circle cx="100" cy="80" r="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"></circle>
+              <text x="100" y="50" font-size="10" fill="#64748b" text-anchor="middle">A</text>
+              <circle cx="220" cy="80" r="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"></circle>
+              <text x="220" y="50" font-size="10" fill="#64748b" text-anchor="middle">B</text>
+              <circle cx="340" cy="80" r="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"></circle>
+              <text x="340" y="50" font-size="10" fill="#64748b" text-anchor="middle">C</text>
+              <circle cx="460" cy="80" r="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"></circle>
+              <text x="460" y="50" font-size="10" fill="#64748b" text-anchor="middle">D</text>
+              <circle cx="620" cy="80" r="14" fill="#172033"></circle>
+              <text x="620" y="50" font-size="10" fill="#172033" text-anchor="middle">M</text>
+            </g>
+            <g>
+              <circle cx="300" cy="180" r="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"></circle>
+              <text x="300" y="212" font-size="10" fill="#0f766e" text-anchor="middle">F1</text>
+              <circle cx="410" cy="180" r="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"></circle>
+              <text x="410" y="212" font-size="10" fill="#0f766e" text-anchor="middle">F2</text>
+              <circle cx="520" cy="180" r="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"></circle>
+              <text x="520" y="212" font-size="10" fill="#0f766e" text-anchor="middle">F3</text>
+            </g>
+
+            <rect x="60" y="104" width="90" height="22" rx="11" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="105" y="119" font-size="10" fill="#1e40af" text-anchor="middle">main</text>
+            <rect x="310" y="144" width="90" height="22" rx="11" fill="#ecfdf5" stroke="#99f6e4"></rect>
+            <text x="355" y="159" font-size="10" fill="#0f766e" text-anchor="middle">feature</text>
+
+            <text x="620" y="116" font-size="10" fill="#64748b" text-anchor="middle">合并提交</text>
+            <text x="40" y="244" font-size="10.5" fill="#64748b">提交是不可变快照，分支只是指针；合并把两条历史线汇合，冲突由人决定保留哪部分。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 11-1</b> 分支与合并。rebase 会改写提交历史，只应在未共享的本地分支使用。</figcaption>
+      </figure>
+
+      <h3 id="s-撤销三种-reset-与-revert">撤销：三种 reset 与 revert</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>命令</th><th>影响范围</th><th>适用场景</th></tr></thead>
+          <tbody>
+            <tr><td><code>git restore file</code></td><td>工作区文件</td><td>丢弃未暂存的修改</td></tr>
+            <tr><td><code>git reset --soft HEAD~1</code></td><td>只移动分支指针</td><td>撤销提交但保留暂存内容，准备重新提交</td></tr>
+            <tr><td><code>git reset --mixed HEAD~1</code></td><td>指针 + 暂存区</td><td>撤销提交与暂存，保留工作区改动（默认）</td></tr>
+            <tr><td><code>git reset --hard HEAD~1</code></td><td>指针 + 暂存区 + 工作区</td><td>彻底丢弃，危险；先确认没有未提交内容</td></tr>
+            <tr><td><code>git revert &lt;commit&gt;</code></td><td>新增一个反向提交</td><td>已推送的公共历史，安全撤销</td></tr>
+            <tr><td><code>git reflog</code></td><td>本地 HEAD 移动记录</td><td>找回误删的提交或分支</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>已经推送到共享分支的提交，不要用 <code>reset --hard</code> 改写历史，否则队友的本地分支会分叉。用 <code>revert</code> 生成新提交，保留审计轨迹。</p>
+
+      <h3 id="s-gitignore-与敏感信息">.gitignore 与敏感信息</h3>
+      <p><code>.gitignore</code> 只对未跟踪文件生效。已经提交过的 <code>.env</code> 即使加入忽略，仍会被继续跟踪；需要 <code>git rm --cached .env</code> 后再提交。密钥一旦进入公开仓库，应立即吊销并更换，而不是只删文件——历史记录仍然存在。</p>
+      <p>推荐忽略：<code>node_modules/</code>、<code>dist/</code>、<code>.env</code>、<code>*.log</code>、系统文件（<code>.DS_Store</code>、<code>Thumbs.db</code>）。构建产物是否提交取决于部署方式：静态托管可直接提交 <code>dist</code>，源码部署则不必。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>终端是部署（模块 12）的操作界面；Git 是代码与配置的时间机器，也是 CI/CD 的触发源。模块 14 的安全实践要求密钥不入库、权限最小化；选修 E4 会把 Git 提交与自动化构建、测试、发布串成流水线。</p>
+      <p>一个实用习惯：每次改 DNS、Nginx、主题或数据库结构前，先提交一次或导出一份配置。出问题时能 diff，就能定位「哪一行改坏了」。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1误把数据库密码提交到公开仓库">案例 1：误把数据库密码提交到公开仓库</h3>
+      <p>开发时把连接串写进 <code>config.js</code> 并推送。几分钟后收到云厂商的异常登录告警。删除文件、再提交一次并不能消除历史中的密钥；公开仓库可能已被爬虫抓取。</p>
+      <p>正确处置：立即在数据库侧更换密码、撤销旧密钥、检查异常操作；用 <code>git filter-repo</code> 或 BFG 清理历史并强制推送；把配置改为环境变量，补 <code>.gitignore</code>；开启仓库 secret scanning。事后补救的成本远高于事前用 <code>.env.example</code> 占位。</p>
+
+      <h3 id="s-案例-2合并冲突不敢处理直接删库重来">案例 2：合并冲突不敢处理，直接删库重来</h3>
+      <p>两个人同时改了同一段 CSS，合并时出现冲突标记。正确处理是：打开冲突文件，理解两边的意图，保留正确组合，删除 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 等标记，运行页面确认，再 <code>git add</code> 与 <code>git commit</code>。若不确定，可用 <code>git merge --abort</code> 回到合并前，先沟通再重来。</p>
+      <p>不要用「保留我的版本」草率解决：冲突往往说明两人改的是同一职责，需要合并意图而不是二选一。合并后必须实际运行测试，Git 只能保证文本合上了，不能保证逻辑正确。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 11-1 · 用 Git 管理一个小站点并制造一次冲突</header>
+        <div>
+          <h4>目标</h4>
+          <p>熟悉提交、分支、冲突、回滚与远程协作的完整循环。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>安装 Git，配置 <code>user.name</code> 与 <code>user.email</code>。</li>
+            <li>一个空目录与一个 GitHub（或 Gitee）账号。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li><code>git init</code>，创建 <code>index.html</code> 与 <code>.gitignore</code>，提交一次。</li>
+            <li>创建分支 <code>feature/style</code>，修改标题颜色并提交。</li>
+            <li>切回 <code>main</code>，修改同一行标题颜色为另一个值并提交。</li>
+            <li>在 <code>main</code> 上合并 <code>feature/style</code>，观察冲突标记，手动解决后提交。</li>
+            <li>用 <code>git log --oneline --graph</code> 查看历史；用 <code>git revert</code> 撤销一次提交。</li>
+            <li>创建远程仓库，<code>git remote add origin ...</code>，推送并确认网页上能看到历史。</li>
+            <li>故意 <code>git reset --hard HEAD~1</code>，再用 <code>git reflog</code> 找回。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>历史图显示分叉与合并；冲突被正确解决；revert 生成新提交；reflog 能恢复被 reset 的提交。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>能解释 <code>--soft</code>、<code>--mixed</code>、<code>--hard</code> 的差异。</li>
+            <li>能区分 <code>merge</code> 与 <code>rebase</code> 对历史的影响。</li>
+            <li>远程仓库中没有 <code>.env</code> 与 <code>node_modules</code>。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>推送被拒：</strong>远程有本地没有的提交，先 <code>git pull --rebase</code> 再推送。</li>
+            <li><strong>冲突标记残留：</strong>搜索 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 确认全部清除，再运行页面。</li>
+            <li><strong>忘记配置用户名：</strong><code>git config --global user.name "..."</code>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td><code>command not found</code></td><td>程序未安装或不在 PATH</td><td><code>which 命令</code> / <code>echo $PATH</code></td><td>安装并加入 PATH，或使用绝对路径</td></tr>
+            <tr><td>权限被拒绝（publickey）</td><td>SSH 密钥未加载或未添加到平台</td><td><code>ssh -T git@github.com</code></td><td>生成密钥、加入 ssh-agent、上传公钥</td></tr>
+            <tr><td>提交后文件仍显示修改</td><td>换行符或文件模式差异</td><td><code>git diff</code></td><td>配置 <code>core.autocrlf</code>，统一编辑器换行</td></tr>
+            <tr><td>忽略规则不生效</td><td>文件已被跟踪</td><td><code>git ls-files</code></td><td><code>git rm --cached 文件</code> 后再提交</td></tr>
+            <tr><td>合并后功能坏了</td><td>文本合并成功但逻辑冲突</td><td>运行测试与页面</td><td>补测试，合并后必须验证</td></tr>
+            <tr><td>误删文件</td><td><code>rm</code> 未提交</td><td><code>git status</code></td><td>已提交用 <code>git restore</code>；未提交只能靠编辑器历史/备份</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">绝对路径与相对路径的区别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>绝对路径从根目录开始，与当前位置无关；相对路径从当前工作目录开始，依赖你所在的位置。<code>../assets</code> 是相对路径，<code>/var/www/assets</code> 是绝对路径。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">Git 的工作区、暂存区与仓库分别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>工作区是你编辑的文件；暂存区是下一次提交的内容快照；仓库是已提交的不可变历史。add 把工作区改动放入暂存区，commit 把暂存区写入仓库。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">分支在 Git 里到底是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>分支只是一个指向某次提交的可移动指针。创建分支几乎不复制文件；切换分支是移动 HEAD 并更新工作区。理解这一点，分支操作就不再可怕。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">已经 push 的提交发现有问题，应该用 reset 还是 revert？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>用 revert。reset 会改写历史，导致队友的本地分支与远程分叉；revert 生成一个反向提交，保留完整审计轨迹，适合共享分支。只有未推送的本地提交才适合 reset。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text"><code>.env</code> 已加入 <code>.gitignore</code>，为什么仍然出现在提交里？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>它在此前已经被跟踪，忽略规则只对未跟踪文件生效。执行 <code>git rm --cached .env</code> 取消跟踪并提交；如果历史中已含密钥，应立即更换密钥并清理历史。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">线上样式坏了，你需要 10 分钟内回滚。请写出基于 Git 的操作步骤与风险点。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>① 确认上一个可用版本：<code>git log --oneline</code>；② 若部署走构建，检出该提交并重新构建发布；③ 若服务器直接拉代码，<code>git switch --detach &lt;commit&gt;</code> 或部署上一版产物，重载服务；④ 验证首页与关键页面；⑤ 事后用 revert 在主线修复，而不是长期停留在游离 HEAD。风险：数据库迁移可能不兼容旧代码，回滚前确认没有不可逆的结构变更；静态资源缓存需刷新。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>Shell、路径、环境变量、依赖锁文件、Git 快照/分支/暂存区。</li>
+        <li><strong>必须记住：</strong><code>git status → diff → add → commit → push</code>；<code>revert</code> 用于公共历史。</li>
+        <li><strong>必须理解：</strong>分支是指针；合并冲突是意图冲突，不只是文本冲突。</li>
+        <li><strong>必须能做：</strong>创建分支、解决冲突、回滚提交、用 reflog 找回误删。</li>
+        <li><strong>下一章：</strong>把代码放到服务器上，让域名、HTTPS 与进程真正工作。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git（第 2 版）</a>——第 1–3 章基础、分支与撤销，免费在线。</li>
+        <li><a href="https://git-scm.com/docs" target="_blank" rel="noopener">Git Reference</a>——命令与选项的权威手册。</li>
+        <li><a href="https://docs.github.com/en/get-started/using-git" target="_blank" rel="noopener">GitHub Docs: Using Git</a>——远程协作、Pull Request 与冲突处理。</li>
+        <li><a href="https://www.gnu.org/software/bash/manual/" target="_blank" rel="noopener">Bash Reference Manual</a>（GNU）——Shell 语法与内建命令。</li>
+        <li><a href="https://nodejs.org/en/learn/getting-started/an-introduction-to-the-npm-package-manager" target="_blank" rel="noopener">npm Docs</a>——包管理与锁文件机制。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E4 Linux、容器与 DevOps · 网站开发与技术基础</title>
+<meta name="description" content="Linux 权限与进程、systemd、Docker 镜像与容器、CI/CD 流水线、Terraform、云网络与 IAM、监控告警与成本。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="electives/devops.html" data-title="Linux、容器与 DevOps">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">选修 · E4 · 运维方向</p>
+      <h1>Linux、容器与 DevOps</h1>
+      <p class="lede">当站点从「一台机器手动部署」变成「多环境、多实例、频繁发布」，需要把部署变成可重复的流水线。这一方向从 Linux 基本功讲到容器、CI/CD 与云上最小架构。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>60–80 小时</li>
+        <li><span>前置</span>模块 11–12、14</li>
+        <li><span>产出</span>一条能自动构建、部署、回滚的流水线</li>
+      </ul>
+    </header>
+
+    <section id="linux">
+      <h2 id="s-Linux-基本功">Linux 基本功</h2>
+      <p>服务器上的问题，八成可以用五个命令定位：<code>df -h</code>（磁盘）、<code>free -m</code>（内存）、<code>top</code>/<code>htop</code>（进程）、<code>ss -lntp</code>（端口）、<code>journalctl</code>/<code>tail</code>（日志）。先确认资源与进程，再看应用日志，比盲目重启有效。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>主题</th><th>必须理解</th><th>常用命令</th></tr></thead>
+          <tbody>
+            <tr><td>文件系统</td><td><code>/etc</code> 配置、<code>/var</code> 数据与日志、<code>/home</code> 用户、<code>/tmp</code> 临时</td><td><code>df -h</code>、<code>du -sh</code>、<code>find</code></td></tr>
+            <tr><td>权限</td><td>属主/属组/其他，读 4 写 2 执行 1</td><td><code>ls -l</code>、<code>chmod</code>、<code>chown</code></td></tr>
+            <tr><td>进程</td><td>PID、信号、父子关系、僵尸进程</td><td><code>ps aux</code>、<code>kill -15</code>、<code>pstree</code></td></tr>
+            <tr><td>服务</td><td>systemd 单元、enable 与 start 的区别</td><td><code>systemctl</code>、<code>journalctl -u</code></td></tr>
+            <tr><td>网络</td><td>监听地址、端口、路由、DNS</td><td><code>ss</code>、<code>ip addr</code>、<code>dig</code></td></tr>
+            <tr><td>包管理</td><td>仓库、依赖、版本锁定</td><td><code>apt</code> / <code>dnf</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>安全基线：禁用 root 密码登录、只用 SSH 密钥、防火墙默认拒绝、只开必要端口、自动安全更新、日志集中保存。不要把「能登录」当成「配置正确」。</p>
+    </section>
+
+    <section id="containers">
+      <h2 id="s-容器把运行环境一起打包">容器：把运行环境一起打包</h2>
+      <p>镜像（image）是只读模板，容器（container）是镜像的运行实例。镜像由层组成，Dockerfile 的每条指令生成一层，层可缓存。容器共享宿主机内核，因此比虚拟机轻，但隔离性弱于虚拟机。</p>
+      <pre data-lang="dockerfile"><code># 构建阶段
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# 运行阶段：只带产物与静态服务器
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80</code></pre>
+      <p>多阶段构建能显著减小镜像：构建工具与源码留在第一阶段，最终镜像只含运行所需的文件。不要把密钥写进镜像层——即使后续删除，历史层仍可提取。用构建参数或运行时挂载注入配置。</p>
+      <p>数据用卷（volume）持久化，不要写在容器可写层；网络用自定义 bridge 或 compose 服务名互访；日志输出到 stdout/stderr，由平台收集。容器内进程应是前台进程（PID 1），否则信号无法正确传递，停止时会强制超时。</p>
+    </section>
+
+    <section id="cicd">
+      <h2 id="s-CICD把发布变成可重复的流程">CI/CD：把发布变成可重复的流程</h2>
+      <p>持续集成（CI）在每次提交后自动安装依赖、跑测试、构建产物；持续交付/部署（CD）把通过验证的产物发布到环境。关键原则是「构建一次，部署多处」：同一份产物依次进入测试、预发、生产，避免「测试的版本和生产的不一样」。</p>
+      <pre data-lang="yaml"><code>name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist</code></pre>
+      <p>流水线要快：缓存依赖、并行任务、只跑受影响测试。要可复现：锁文件、固定基础镜像版本、记录构建信息。要安全：密钥放 secret store，不在日志打印；生产部署加人工审批或环境保护；保留回滚能力。</p>
+      <p>部署策略：滚动更新（逐步替换）、蓝绿（两套环境切换）、金丝雀（小流量验证）。小团队从「构建产物 + 软链切换 + 健康检查」开始即可，不必一上来就上 Kubernetes。</p>
+    </section>
+
+    <section id="iac">
+      <h2 id="s-基础设施即代码IaC">基础设施即代码（IaC）</h2>
+      <p>把服务器、网络、数据库、DNS 用代码描述，纳入版本控制，通过 <code>plan</code> 预览、<code>apply</code> 执行。Terraform 是最常见的选择；它用状态文件记录「现实是什么」，因此状态文件要加密、加锁、团队共享，不能提交到公开仓库。</p>
+      <p>IaC 的价值是可复现与可审计：新环境能在几分钟内重建，变更能 diff，误删能恢复。风险是「状态漂移」——有人手动改了控制台，代码与实际不一致，下次 apply 可能覆盖。发现漂移要及时导入或修正，而不是长期容忍。</p>
+    </section>
+
+    <section id="cloud">
+      <h2 id="s-云上最小架构">云上最小架构</h2>
+      <ul>
+        <li><strong>网络：</strong>VPC 划分子网，公网子网放负载均衡，应用与数据库放私有子网；安全组只放行必要端口。</li>
+        <li><strong>计算：</strong>虚拟机、容器服务或无服务器函数；按流量与运维能力选择。</li>
+        <li><strong>存储：</strong>对象存储放静态资源与备份，块存储给数据库；开启版本控制与生命周期。</li>
+        <li><strong>数据库：</strong>优先托管服务，自动备份、只读副本、监控；不要自己在单机上装生产库还不管备份。</li>
+        <li><strong>IAM：</strong>每个服务独立角色，最小权限；禁止把长期密钥写进代码。</li>
+        <li><strong>入口：</strong>负载均衡 + WAF + CDN；证书自动续期。</li>
+      </ul>
+      <p>成本控制：给资源打标签（项目、环境、负责人），设置预算告警；非生产环境定时关机；对象存储用生命周期转冷；定期清理未挂载磁盘与旧镜像。云账单最常见的浪费不是单价，而是「忘了关」。</p>
+    </section>
+
+    <section id="ops">
+      <h2 id="s-监控告警与值班">监控、告警与值班</h2>
+      <p>监控三层：基础设施（CPU、内存、磁盘、网络）、应用（请求率、错误率、延迟、队列积压）、业务（注册、下单、支付成功率）。告警只对「需要人立即行动」的症状设置，例如 5 分钟错误率超过 5%、证书 14 天内到期、磁盘 85%。</p>
+      <p>为关键服务定义 SLO 与错误预算，按预算决定发布节奏。发生故障时先止血（回滚、限流、切流），再定位根因；事后写无责复盘，记录时间线、影响、原因与改进项，并跟踪落实。没有复盘的故障会重复发生。</p>
+    </section>
+
+    <section id="project">
+      <h2 id="s-练习项目一条可回滚的发布流水线">练习项目：一条可回滚的发布流水线</h2>
+      <div class="exercise">
+        <header>项目 E4 · 容器化 + CI + 自动部署</header>
+        <div>
+          <h4>需求</h4>
+          <p>把一个静态站或 Node 应用容器化，推送到镜像仓库；提交代码后自动构建、测试、部署到 VPS；保留上一版本并可一键回滚。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>Dockerfile 使用多阶段构建，最终镜像不含源码与开发依赖。</li>
+            <li>CI 在 PR 上跑测试，主分支合并后构建并推送带 commit SHA 的镜像。</li>
+            <li>部署脚本拉取指定 tag、启动新容器、健康检查通过后切换流量。</li>
+            <li>回滚到上一个 tag 不超过 2 分钟，并有记录。</li>
+            <li>密钥来自 CI secret 或服务器环境文件，未写入镜像与仓库。</li>
+            <li>有外部可用性探针与一条错误率告警。</li>
+          </ul>
+          <h4>排查提示</h4>
+          <p>容器启动即退出看 <code>docker logs</code>；端口不通看 <code>docker ps</code> 与安全组；镜像拉取失败看仓库权限与网络；部署后 502 看反向代理 upstream 与容器健康状态。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-常见误区">常见误区</h2>
+      <ul>
+        <li><strong>把容器当虚拟机：</strong>在容器里跑 systemd、SSH，违背单进程模型。</li>
+        <li><strong>latest 标签部署：</strong>无法确定版本，回滚困难。</li>
+        <li><strong>CI 里打印环境变量：</strong>密钥进入日志，等于泄露。</li>
+        <li><strong>只做备份不做恢复演练：</strong>灾难时才发现恢复不了。</li>
+        <li><strong>过早引入 Kubernetes：</strong>团队没有相应运维能力，复杂度反噬。</li>
+        <li><strong>告警越多越安全：</strong>噪声会让人忽略真正的故障。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker Get Started</a>——镜像、容器、卷与网络。</li>
+        <li><a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions Docs</a>——工作流、缓存、密钥与环境。</li>
+        <li><a href="https://developer.hashicorp.com/terraform/docs" target="_blank" rel="noopener">Terraform Docs</a>——状态、plan/apply 与模块。</li>
+        <li><a href="https://sre.google/workbook/table-of-contents/" target="_blank" rel="noopener">The Site Reliability Workbook</a>——SLO、告警与故障复盘。</li>
+        <li><a href="https://www.freedesktop.org/software/systemd/man/latest/" target="_blank" rel="noopener">systemd Manual</a>——单元、日志与服务管理。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

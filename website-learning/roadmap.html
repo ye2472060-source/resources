@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习路线 · 网站开发与技术基础</title>
+<meta name="description" content="网站开发知识依赖图、七个学习阶段的能力目标与建议投入，以及零基础、建站需求、前端/后端/运维三条学习路径。">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-root="" data-page="roadmap.html" data-title="学习路线">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">规划 · 学习路径</p>
+      <h1>学习路线与依赖关系</h1>
+      <p class="lede">这张路线图回答「先学什么、为什么」。原则只有一条：后一个概念要用到前一个概念时，才进入下一个模块。跳跃学习不会更快，只会把疑惑推迟到排错的时候。</p>
+      <ul class="meta-list">
+        <li><span>阶段</span>0–6</li>
+        <li><span>总投入</span>约 70–100 小时</li>
+        <li><span>终点</span>独立上线并维护一个普通网站</li>
+      </ul>
+    </header>
+
+    <section id="graph">
+      <h2 id="s-知识依赖图">知识依赖图</h2>
+      <p>下图按「层」组织：每一层解决一类问题，箭头表示推荐的学习方向。同一层内的模块可以按箭头顺序读，也可以先读与你当前问题最相关的那个；但不要越过整层——例如在没理解 HTTP 之前直接学 Nginx 配置，只会变成背命令。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 420" role="img" aria-label="网站开发知识依赖分层图：认知基础、运行原理、页面构建、数据与系统、上线与运营五层">
+          <defs>
+            <marker id="dep-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path>
+            </marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <!-- L1 -->
+            <rect x="14" y="14" width="692" height="58" rx="10" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="28" y="34" font-size="10.5" fill="#2563eb" font-weight="700">L1 认知基础</text>
+            <rect x="210" y="26" width="250" height="34" rx="6" fill="#ffffff" stroke="#93c5fd"></rect>
+            <text x="335" y="48" font-size="12.5" fill="#172033" text-anchor="middle">01 网站架构与完整链路</text>
+
+            <!-- L2 -->
+            <rect x="14" y="88" width="692" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"></rect>
+            <text x="28" y="108" font-size="10.5" fill="#64748b" font-weight="700">L2 运行原理</text>
+            <g fill="#ffffff" stroke="#cbd5e1">
+              <rect x="108" y="100" width="132" height="34" rx="6"></rect>
+              <rect x="252" y="100" width="132" height="34" rx="6"></rect>
+              <rect x="396" y="100" width="132" height="34" rx="6"></rect>
+              <rect x="540" y="100" width="132" height="34" rx="6"></rect>
+            </g>
+            <g font-size="11.4" fill="#172033" text-anchor="middle">
+              <text x="174" y="122">02 网络分层</text>
+              <text x="318" y="122">03 域名与 DNS</text>
+              <text x="462" y="122">04 HTTP / TLS</text>
+              <text x="606" y="122">05 浏览器渲染</text>
+            </g>
+            <g stroke="#94a3b8" stroke-width="1.2" marker-end="url(#dep-arrow)">
+              <line x1="241" y1="117" x2="250" y2="117"></line>
+              <line x1="385" y1="117" x2="394" y2="117"></line>
+              <line x1="529" y1="117" x2="538" y2="117"></line>
+            </g>
+
+            <!-- L3 -->
+            <rect x="14" y="162" width="692" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"></rect>
+            <text x="28" y="182" font-size="10.5" fill="#0f766e" font-weight="700">L3 页面构建</text>
+            <g fill="#ffffff" stroke="#cbd5e1">
+              <rect x="108" y="174" width="170" height="34" rx="6"></rect>
+              <rect x="298" y="174" width="170" height="34" rx="6"></rect>
+              <rect x="488" y="174" width="170" height="34" rx="6"></rect>
+            </g>
+            <g font-size="11.4" fill="#172033" text-anchor="middle">
+              <text x="193" y="196">06 HTML 结构</text>
+              <text x="383" y="196">07 CSS 布局</text>
+              <text x="573" y="196">08 JavaScript 交互</text>
+            </g>
+            <g stroke="#94a3b8" stroke-width="1.2" marker-end="url(#dep-arrow)">
+              <line x1="279" y1="191" x2="296" y2="191"></line>
+              <line x1="469" y1="191" x2="486" y2="191"></line>
+            </g>
+
+            <!-- L4 -->
+            <rect x="14" y="236" width="692" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"></rect>
+            <text x="28" y="256" font-size="10.5" fill="#64748b" font-weight="700">L4 数据系统</text>
+            <g fill="#ffffff" stroke="#cbd5e1">
+              <rect x="108" y="248" width="170" height="34" rx="6"></rect>
+              <rect x="298" y="248" width="170" height="34" rx="6"></rect>
+              <rect x="488" y="248" width="170" height="34" rx="6"></rect>
+            </g>
+            <g font-size="11.4" fill="#172033" text-anchor="middle">
+              <text x="193" y="270">09 后端与 API</text>
+              <text x="383" y="270">10 数据库</text>
+              <text x="573" y="270">11 Git 与终端</text>
+            </g>
+            <g stroke="#94a3b8" stroke-width="1.2" marker-end="url(#dep-arrow)">
+              <line x1="279" y1="265" x2="296" y2="265"></line>
+            </g>
+
+            <!-- L5 -->
+            <rect x="14" y="310" width="692" height="58" rx="10" fill="#fffbeb" stroke="#fde68a"></rect>
+            <text x="28" y="330" font-size="10.5" fill="#b45309" font-weight="700">L5 上线运营</text>
+            <g fill="#ffffff" stroke="#fcd34d">
+              <rect x="108" y="322" width="106" height="34" rx="6"></rect>
+              <rect x="226" y="322" width="106" height="34" rx="6"></rect>
+              <rect x="344" y="322" width="106" height="34" rx="6"></rect>
+              <rect x="462" y="322" width="106" height="34" rx="6"></rect>
+              <rect x="580" y="322" width="106" height="34" rx="6"></rect>
+            </g>
+            <g font-size="10.4" fill="#172033" text-anchor="middle">
+              <text x="161" y="344">12 部署</text>
+              <text x="279" y="344">13 CMS</text>
+              <text x="397" y="344">14 安全</text>
+              <text x="515" y="344">15 性能</text>
+              <text x="633" y="344">16 无障碍 SEO</text>
+            </g>
+            <g stroke="#d97706" stroke-width="1.2" marker-end="url(#dep-arrow)">
+              <line x1="215" y1="339" x2="224" y2="339"></line>
+              <line x1="333" y1="339" x2="342" y2="339"></line>
+              <line x1="451" y1="339" x2="460" y2="339"></line>
+              <line x1="569" y1="339" x2="578" y2="339"></line>
+            </g>
+
+            <!-- vertical -->
+            <g stroke="#94a3b8" stroke-width="1.4" marker-end="url(#dep-arrow)">
+              <line x1="360" y1="72" x2="360" y2="84"></line>
+              <line x1="360" y1="146" x2="360" y2="158"></line>
+              <line x1="360" y1="220" x2="360" y2="232"></line>
+              <line x1="360" y1="294" x2="360" y2="306"></line>
+            </g>
+            <text x="372" y="80" font-size="9.5" fill="#94a3b8">依赖</text>
+
+            <text x="360" y="390" font-size="11" fill="#64748b" text-anchor="middle">层内按箭头顺序学习；跨层不可跳过整层。深度原理见各章正文，选修在完成 L5 后按方向进入。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 2-1</b> 分层知识依赖图。L2 的四个模块共同构成「一次请求」的完整解释；L3 的三者分别负责结构、表现、行为，不能相互替代。</figcaption>
+      </figure>
+
+      <div class="callout info">
+        <p><strong>为什么 Git 放在 L4 而不是最后：</strong>从修改第一个文件开始就该有版本记录。部署、回滚、协作都建立在「代码有历史」这件事上。你不需要先成为 Git 专家，但要在第一次上线前会 <code>commit</code> 和 <code>push</code>。</p>
+      </div>
+    </section>
+
+    <section id="stages">
+      <h2 id="s-七个阶段与能力目标">七个阶段与能力目标</h2>
+      <p>每个阶段都给出「能做什么」的验收描述，而不是「学过什么」。如果无法完成验收动作，说明还没掌握，不要急着进入下一阶段。投入时间是普通学习者的大致范围，仅供参考。</p>
+
+      <ol class="stage-list">
+        <li class="stage" data-n="0">
+          <h3 id="s-阶段-0建立基础认知">阶段 0：建立基础认知</h3>
+          <p class="stage-meta">模块 01 · 建议 2–3 小时 · 无前置</p>
+          <p>理解网站、网页、Web 应用、互联网服务的区别；能画出浏览器、服务器、数据库之间的关系；知道前端与后端各自负责什么。</p>
+          <ul>
+            <li><strong>验收：</strong>不看资料，用 200 字解释「打开一个网页时发生了什么」，并标出至少五个环节。</li>
+            <li><strong>常见偏差：</strong>把「网站」等同于「一堆 HTML 文件」，忽略程序与数据。</li>
+          </ul>
+        </li>
+        <li class="stage" data-n="1">
+          <h3 id="s-阶段-1理解网站运行原理">阶段 1：理解网站运行原理</h3>
+          <p class="stage-meta">模块 02–05 · 建议 12–18 小时 · 前置：阶段 0</p>
+          <p>掌握 IP、端口、TCP/UDP、DNS 解析、HTTP 报文、TLS 握手与浏览器渲染流水线。能够判断一个故障大致发生在网络、DNS、HTTP、证书还是前端。</p>
+          <ul>
+            <li><strong>验收：</strong>用 <code>dig</code>、<code>curl -I</code>、浏览器 Network 面板分别验证同一站点的 DNS、响应头与资源加载；解释 301 与 302 的区别。</li>
+            <li><strong>验收：</strong>画出 TLS 1.3 握手的主要消息，并说明证书链验证了什么。</li>
+            <li><strong>常见偏差：</strong>把 DNS 解析与域名注册混为一谈；认为 HTTPS 只是「加个锁」。</li>
+          </ul>
+        </li>
+        <li class="stage" data-n="2">
+          <h3 id="s-阶段-2掌握网页开发基础">阶段 2：掌握网页开发基础</h3>
+          <p class="stage-meta">模块 06–08 · 建议 25–35 小时 · 前置：阶段 1</p>
+          <p>能写语义化 HTML、用 CSS 完成响应式布局、用 JavaScript 处理表单与请求。理解 DOM、层叠、盒模型、事件与异步。</p>
+          <ul>
+            <li><strong>验收：</strong>独立完成一个三页响应式站点（首页、列表、详情），在 375px 与 1440px 宽度下都不溢出、不重叠。</li>
+            <li><strong>验收：</strong>实现表单校验与 <code>fetch</code> 提交，能看懂控制台的网络错误与 JavaScript 异常。</li>
+            <li><strong>常见偏差：</strong>依赖框架却说不清 DOM 与事件；用 <code>!important</code> 掩盖层叠问题。</li>
+          </ul>
+        </li>
+        <li class="stage" data-n="3">
+          <h3 id="s-阶段-3理解完整的网站技术架构">阶段 3：理解完整的网站技术架构</h3>
+          <p class="stage-meta">模块 09–11 · 建议 12–16 小时 · 前置：阶段 2</p>
+          <p>理解请求如何经过 Nginx 到达应用、如何处理、如何读写数据库；能读懂 API 文档与状态码；会用 Git 记录与回滚。</p>
+          <ul>
+            <li><strong>验收：</strong>为一个「留言板」设计表结构、三个接口与登录方案，说明每个字段与状态码的理由。</li>
+            <li><strong>验收：</strong>用 Git 创建分支、制造并解决一次冲突、回滚一次错误提交。</li>
+            <li><strong>常见偏差：</strong>把 API 当成数据库；把 Session 与 Cookie 当成同一个东西。</li>
+          </ul>
+        </li>
+        <li class="stage" data-n="4">
+          <h3 id="s-阶段-4学会实际建站">阶段 4：学会实际建站</h3>
+          <p class="stage-meta">模块 12–13 · 建议 10–14 小时 · 前置：阶段 1–3</p>
+          <p>能选购域名与主机、配置 DNS、部署静态或 WordPress 站点、申请并自动续期 HTTPS 证书；能判断自建、WordPress、Shopify 的适用边界。</p>
+          <ul>
+            <li><strong>验收：</strong>用自有域名上线一个站点，HTTPS 无警告，<code>www</code> 与裸域至少一个正确 301 到另一个。</li>
+            <li><strong>验收：</strong>在 WordPress 后台完成主题安装、页面搭建、插件配置与一次完整备份。</li>
+            <li><strong>常见偏差：</strong>改完 DNS 立刻断言「没生效」；把 CNAME 用在裸域。</li>
+          </ul>
+        </li>
+        <li class="stage" data-n="5">
+          <h3 id="s-阶段-5学会维护网站">阶段 5：学会维护网站</h3>
+          <p class="stage-meta">模块 14–16 · 建议 10–14 小时 · 前置：阶段 4</p>
+          <p>能执行安全加固清单、配置备份与恢复、读懂 Core Web Vitals、完成基础无障碍与索引检查。</p>
+          <ul>
+            <li><strong>验收：</strong>从备份恢复一次被「误删」的站点；用 Lighthouse 与 PageSpeed Insights 各跑一次并解释三项指标。</li>
+            <li><strong>验收：</strong>用键盘完整操作自己的站点，提交 sitemap 并检查索引状态。</li>
+            <li><strong>常见偏差：</strong>有备份但从未验证可恢复；只看实验室分数，忽略真实用户数据。</li>
+          </ul>
+        </li>
+        <li class="stage" data-n="6">
+          <h3 id="s-阶段-6选择专业方向">阶段 6：选择专业方向</h3>
+          <p class="stage-meta">选修 E1–E5 · 建议 40 小时以上 · 前置：阶段 0–5</p>
+          <p>根据工作目标选择一条路径深入：前端工程化、后端架构、数据库、DevOps 或安全。此时再学框架与容器，才知道它们解决了什么问题。</p>
+          <ul>
+            <li><strong>验收：</strong>用所选方向完成一个可演示的小项目，并写一份技术选型说明。</li>
+            <li><strong>提醒：</strong>选修不是必修的延长线。没有实际需求时，广度比深度更有价值。</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <section id="routes">
+      <h2 id="s-三条推荐路径">三条推荐路径</h2>
+      <div class="table-wrap">
+        <table class="route-table">
+          <caption>表 2-1 按目标选择路径</caption>
+          <thead><tr><th>路径</th><th>顺序</th><th>适合</th><th>预计投入</th></tr></thead>
+          <tbody>
+            <tr><td>系统自学</td><td>01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 项目</td><td>零基础、想真正理解原理</td><td>70–100 小时</td></tr>
+            <tr><td>先上线再补课</td><td>01 → 03 → 04 → 12 → 13 → 14 → 项目 → 回补 05–08</td><td>有明确建站任务、时间紧</td><td>30–40 小时首版</td></tr>
+            <tr><td>转前端</td><td>01 → 04 → 05 → 06 → 07 → 08 → 11 → E1</td><td>想做界面与单页应用</td><td>120 小时以上</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>「先上线再补课」是一条真实存在的路径，但必须补上 05–08：否则你只能照模板改，遇到布局错乱或脚本报错就无计可施。上线不是终点，能维护才是。</p>
+
+      <h3 id="s-平台实践路线">平台实践路线</h3>
+      <p>模块 13 会用两条完整路线对比「自己搭」和「平台托管」：</p>
+      <ul>
+        <li><strong>WordPress 路线：</strong>PHP + MySQL + 主题 + 插件。你要接触服务器、数据库、文件权限与更新，控制权高，维护责任也高。</li>
+        <li><strong>Shopify 路线：</strong>SaaS 多租户 + Liquid 主题 + 应用生态。平台负责托管、SSL、结账与合规，你负责内容、主题与业务配置，扩展受平台边界约束。</li>
+      </ul>
+      <p>两条路线都会落到同一张对比表：成本、控制权、扩展性、技术门槛、维护责任与适用场景。详见<a href="chapters/cms-platforms.html">模块 13</a>。</p>
+    </section>
+
+    <section id="habits">
+      <h2 id="s-学习方式建议">学习方式建议</h2>
+      <ul>
+        <li><strong>每章三件事：</strong>读原理 → 做练习 → 用自己的话写一段总结。没有第三步，知识会停留在「看着眼熟」。</li>
+        <li><strong>遇到报错先分层：</strong>是域名没解析、连接被拒、HTTP 返回错误，还是页面脚本出错？分层比背答案有效。</li>
+        <li><strong>只查一手资料：</strong>MDN、RFC、平台官方文档。二手教程可以用来入门，但不能作为最终依据。</li>
+        <li><strong>保持一个真实站点：</strong>哪怕只有一页。真实域名、真实证书、真实备份，会让大部分抽象概念变得具体。</li>
+        <li><strong>记录变更：</strong>改 DNS、改 Nginx、改主题前，先记下原值和改后值。排错时这份记录比搜索引擎有用。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="assets/js/nav-data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

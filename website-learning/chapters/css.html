@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 CSS 与页面布局 · 网站开发与技术基础</title>
+<meta name="description" content="CSS 层叠与特异性、盒模型、正常流与定位、Flexbox、Grid、响应式单位与容器查询，以及移动端布局错乱的排查方法。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/css.html" data-title="CSS 与页面布局">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 07</p>
+      <h1>CSS 与页面布局</h1>
+      <p class="lede">CSS 的难点不是属性多，而是「为什么这条规则没生效」。层叠、特异性、盒模型与格式化上下文构成了一套确定的规则；理解规则，布局就可预测，而不是靠试。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>6–8 小时</li>
+        <li><span>前置知识</span>模块 06</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>解释一条样式为什么生效或失效：来源、层叠、特异性、顺序各起了什么作用。</li>
+        <li>用盒模型准确计算元素尺寸，说明 <code>box-sizing</code> 的影响。</li>
+        <li>用 Flexbox 完成导航、卡片行与垂直居中，用 Grid 完成整页骨架。</li>
+        <li>写出在 320px–1440px 都不溢出、不重叠的响应式布局。</li>
+        <li>使用自定义属性与 <code>clamp()</code> 建立可维护的间距与字号体系。</li>
+        <li>用 DevTools 定位溢出、层叠与定位问题。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 06 的 HTML 结构与语义元素。CSS 通过选择器匹配元素，结构不清会导致选择器越来越绕。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-规则选择器与声明">规则、选择器与声明</h3>
+      <p>一条 CSS 规则由选择器与声明块组成：<code>p { color: #172033; line-height: 1.7; }</code>。选择器决定「作用于谁」，声明决定「改成什么」。多个规则作用于同一元素时，浏览器按层叠规则裁决，而不是按书写位置简单覆盖。</p>
+
+      <h3 id="s-层叠Cascade与继承Inheritance">层叠（Cascade）与继承（Inheritance）</h3>
+      <p>层叠是冲突解决算法，依次比较：来源与重要性（用户代理 &lt; 用户 &lt; 作者 &lt; 作者 <code>!important</code>）、层（<code>@layer</code>）、特异性、出现顺序。继承则是某些属性（字体、颜色、行高）从父元素传给子元素，另一些（宽度、边框、定位）不继承。</p>
+      <p>理解这两者的区别很重要：<code>color</code> 没写也会从父级继承；<code>width</code> 没写不会「继承父级宽度」，而是由布局计算决定。很多人把「没生效」归因于继承，实际是特异性或布局规则。</p>
+
+      <h3 id="s-特异性Specificity">特异性（Specificity）</h3>
+      <p>特异性是四元组：行内样式 &gt; ID &gt; 类/属性/伪类 &gt; 元素/伪元素。比较时从左到右逐位比较，不是简单相加。`:where()` 的特异性为 0，`:is()` 取参数中最高的那个。</p>
+      <p>特异性战争的典型症状是不断加类、加 ID、最后上 <code>!important</code>。更可维护的做法是降低选择器深度、用单一类名（BEM 或工具类）、用 <code>@layer</code> 明确顺序。目标是「可预测」，不是「赢」。</p>
+
+      <h3 id="s-盒模型Box-Model">盒模型（Box Model）</h3>
+      <p>每个元素由内容（content）、内边距（padding）、边框（border）、外边距（margin）组成。默认 <code>content-box</code> 下，<code>width</code> 只算内容宽度，加上 padding 与 border 后实际更宽；<code>border-box</code> 则让宽高包含 padding 与 border，布局更直观。现代项目通常全局设置：</p>
+      <pre data-lang="css"><code>*, *::before, *::after { box-sizing: border-box; }</code></pre>
+
+      <h3 id="s-正常流与格式化上下文">正常流与格式化上下文</h3>
+      <p>块级元素在正常流中自上而下排列，行内元素从左到右排列并换行。相邻块级元素的垂直外边距会合并（margin collapsing），取较大者；父子元素之间也可能发生。浮动与绝对定位会让元素脱离正常流，影响父容器高度计算。</p>
+      <p>格式化上下文（formatting context）决定内部元素如何布局。创建 BFC（如 <code>display: flow-root</code>、<code>overflow: hidden</code>）可以阻止外边距穿透、包含浮动、避免与兄弟重叠。理解它，比背「清除浮动」技巧更有用。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-盒模型与尺寸计算">盒模型与尺寸计算</h3>
+      <figure class="figure">
+        <svg viewBox="0 0 720 300" role="img" aria-label="CSS 盒模型：从外到内依次为 margin、border、padding 与 content">
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <rect x="100" y="24" width="520" height="220" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 4"></rect>
+            <text x="112" y="44" font-size="11" fill="#64748b">margin（外边距，不计入元素尺寸）</text>
+
+            <rect x="160" y="60" width="400" height="150" fill="#fffbeb" stroke="#fcd34d"></rect>
+            <text x="172" y="80" font-size="11" fill="#b45309">border（边框）</text>
+
+            <rect x="196" y="94" width="328" height="86" fill="#ecfdf5" stroke="#5eead4"></rect>
+            <text x="208" y="114" font-size="11" fill="#0f766e">padding（内边距）</text>
+
+            <rect x="238" y="126" width="244" height="34" fill="#ffffff" stroke="#93c5fd"></rect>
+            <text x="360" y="148" font-size="12" fill="#1e40af" text-anchor="middle">content（内容区）</text>
+
+            <text x="112" y="276" font-size="10.5" fill="#64748b">content-box：width = 内容宽度；border-box：width = content + padding + border（不含 margin）。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 7-1</b> 盒模型。用 DevTools 的 «Layout» 面板可以直观看到这四层与计算值。</figcaption>
+      </figure>
+      <p>垂直外边距合并常导致「间距比预期大」：两个相邻段落各设 <code>margin: 16px 0</code>，间距是 16px 而不是 32px。若父元素没有 border/padding，子元素的上外边距还可能「穿透」到父元素外面。解决：用 <code>gap</code> 替代相邻 margin，或给父级 <code>display: flow-root</code>。</p>
+
+      <h3 id="s-Flexbox一维布局">Flexbox：一维布局</h3>
+      <p>设置 <code>display: flex</code> 后，子元素沿主轴排列。<code>justify-content</code> 控制主轴对齐，<code>align-items</code> 控制交叉轴对齐，<code>gap</code> 控制间距。子项的 <code>flex: 1</code> 是 <code>flex-grow: 1; flex-shrink: 1; flex-basis: 0%</code> 的简写，表示「平分剩余空间」。</p>
+      <pre data-lang="css"><code>.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.nav .brand { margin-right: auto; } /* 品牌靠左，其余靠右 */
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.card-row &gt; * { flex: 1 1 260px; } /* 可伸缩，最小 260px，空间不足时换行 */</code></pre>
+      <p>常见误区：给 flex 子项设 <code>width: 100%</code> 又希望不换行，结果被压缩；或忘记 <code>min-width: 0</code>，导致长文本撑破布局（flex 项默认 <code>min-width: auto</code>，不会小于内容最小宽度）。</p>
+
+      <h3 id="s-Grid二维布局">Grid：二维布局</h3>
+      <p>Grid 同时定义行与列，适合整页骨架与卡片网格。<code>fr</code> 表示剩余空间的比例；<code>minmax()</code> 设上下限；<code>repeat(auto-fit, minmax(240px, 1fr))</code> 可以不用媒体查询就实现「自动列数」。</p>
+      <pre data-lang="css"><code>.page {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 240px;
+  gap: 24px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .page { grid-template-columns: 1fr; }
+}</code></pre>
+      <p><code>auto-fit</code> 与 <code>auto-fill</code> 的差别：前者会拉伸现有列填满空间，后者保留空列。做卡片网格通常用 <code>auto-fit</code>。</p>
+
+      <h3 id="s-定位relativeabsolutefixedsticky">定位：relative、absolute、fixed、sticky</h3>
+      <ul>
+        <li><code>relative</code>：相对自身原位置偏移，仍占据原空间，常作为绝对定位的参照。</li>
+        <li><code>absolute</code>：相对最近的「已定位祖先」定位，脱离正常流，不占空间。</li>
+        <li><code>fixed</code>：相对视口定位，滚动时不动，适合悬浮按钮与固定顶栏。</li>
+        <li><code>sticky</code>：在滚动到阈值前表现为相对定位，之后吸附，受父容器范围限制。</li>
+      </ul>
+      <p>绝对定位最常见的 bug 是「参照错了」：父级忘了 <code>position: relative</code>，元素跑到页面左上角。另一个是 <code>z-index</code> 无效——它只在同一层叠上下文内比较，父级创建了新上下文后，子级的 <code>z-index</code> 无法跨上下文压制外部元素。</p>
+
+      <h3 id="s-响应式从固定宽度到内容驱动">响应式：从固定宽度到内容驱动</h3>
+      <p>移动优先：先写窄屏样式，再用 <code>min-width</code> 媒体查询逐步增强。字号与间距用相对单位，配合 <code>clamp()</code> 设置上下限：<code>font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem)</code>。图片用 <code>max-width: 100%; height: auto</code>。</p>
+      <p>容器查询让组件根据自身宽度而不是视口调整：给容器 <code>container-type: inline-size</code>，再用 <code>@container (min-width: 420px)</code>。这解决了「同一卡片在侧栏和主区域需要不同布局」的问题。</p>
+      <p>移动端横向溢出的三大来源：固定宽度（<code>width: 1200px</code>）、负边距、长单词/URL 不换行。排查时在 DevTools 中逐个选中元素，看是否有元素宽度超过视口；也可临时加 <code>* { outline: 1px solid red; }</code> 定位。</p>
+
+      <h3 id="s-自定义属性与可维护性">自定义属性与可维护性</h3>
+      <pre data-lang="css"><code>:root {
+  --ink: #172033;
+  --muted: #64748b;
+  --brand: #2563eb;
+  --space-3: 1rem;
+  --radius: 10px;
+}
+.card {
+  color: var(--ink);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e5e7eb; }
+}</code></pre>
+      <p>自定义属性的值可以被子元素覆盖，适合主题与组件变体；它参与层叠，但不参与继承的「计算值」限制（未注册时按 token 替换）。不要把所有值都抽成变量，只有被复用、需要统一修改的才值得。</p>
+
+      <h3 id="s-layer把谁覆盖谁写进结构">@layer：把「谁覆盖谁」写进结构</h3>
+      <p><code>@layer reset, base, components, utilities;</code> 声明层顺序，后声明的层优先级更高，与选择器特异性无关。这让「工具类覆盖组件、组件覆盖基础样式」变成显式约定，减少 <code>!important</code>。旧浏览器不支持时会忽略整层，需评估兼容范围。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>CSS 作用于 HTML 的 DOM 树，选择器匹配节点；浏览器（模块 05）把 CSSOM 与 DOM 结合，经过样式计算、布局、绘制、合成。改布局属性会触发布局，改颜色只触发重绘，改 transform 可只走合成——这直接连接模块 15 的性能优化。</p>
+      <p>与 JavaScript 的分工：交互状态（展开、选中、主题）可以用类名切换，让 CSS 负责表现；只在需要计算或请求时用脚本。把样式写进 JS 字符串，会让主题与响应式难以维护。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1手机上出现横向滚动条">案例 1：手机上出现横向滚动条</h3>
+      <p>桌面正常，iPhone 上页面可以左右拖动。排查发现一个卡片设了 <code>width: 420px</code>，在小屏上超出视口；另一个 <code>img</code> 没有 <code>max-width</code>，按原始宽度撑开。还有人用 <code>100vw</code> 做通栏，忽略了滚动条宽度，导致 1–15px 的溢出。</p>
+      <p>修复：卡片改 <code>width: 100%; max-width: 420px</code>；图片加 <code>max-width: 100%; height: auto</code>；通栏用 <code>width: 100%</code> 而不是 <code>100vw</code>；长 URL 加 <code>overflow-wrap: anywhere</code>。最后在 320px 宽度下逐屏检查。</p>
+
+      <h3 id="s-案例-2三张卡片高度不齐按钮不对齐">案例 2：三张卡片高度不齐，按钮不对齐</h3>
+      <p>卡片内容长度不同，底部按钮位置高低不一。原因是用 <code>float</code> 或 <code>inline-block</code> 排列，父容器无法自动等高。改用 Grid：<code>grid-template-columns: repeat(3, 1fr)</code>，卡片 <code>display: flex; flex-direction: column</code>，按钮加 <code>margin-top: auto</code>，即可让按钮贴底对齐。</p>
+      <p>这个案例说明：布局问题优先换布局模型，而不是给每个卡片写死高度。写死高度在内容变长或字体放大时会溢出，属于不可维护的修复。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 7-1 · 做一个真正响应式的卡片区</header>
+        <div>
+          <h4>目标</h4>
+          <p>用 Grid 与 Flex 完成 1 / 2 / 3 列自适应卡片，在 320px 下不溢出，按钮底部对齐。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>一个 HTML 文件与一个 CSS 文件（或 <code>&lt;style&gt;</code>）。</li>
+            <li>6 张卡片：标题、两行描述、底部按钮。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>容器使用 <code>display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;</code>。</li>
+            <li>卡片设为 <code>display: flex; flex-direction: column;</code>，按钮 <code>margin-top: auto</code>。</li>
+            <li>标题用 <code>clamp()</code> 设字号；描述限制行数可选用 <code>line-clamp</code>，但不要依赖它隐藏关键信息。</li>
+            <li>在 320 / 768 / 1440px 三个宽度下检查：是否溢出、是否重叠、按钮是否对齐。</li>
+            <li>给卡片加 <code>min-width: 0</code>，测试超长英文单词是否撑破。</li>
+            <li>加 <code>@media (prefers-reduced-motion: reduce)</code> 关闭悬停位移动画。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>窄屏 1 列、中屏 2 列、宽屏 3 列；卡片等高；按钮贴底；无横向滚动。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>320px 下 <code>document.documentElement.scrollWidth === clientWidth</code>。</li>
+            <li>卡片内容变长时，按钮仍对齐，不出现文字压住按钮。</li>
+            <li>只改容器宽度就能改变列数，不依赖多个断点。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>列数不变化：</strong>写死了 <code>grid-template-columns: 1fr 1fr 1fr</code>，改用 <code>auto-fit</code>。</li>
+            <li><strong>卡片被内容撑破：</strong>给子项加 <code>min-width: 0</code>，长文本加 <code>overflow-wrap</code>。</li>
+            <li><strong>按钮不对齐：</strong>卡片高度由 Grid 拉伸，但内部没用 flex 列布局。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>样式完全不生效</td><td>选择器不匹配、路径 404、被更高优先级覆盖</td><td>DevTools 看规则是否出现、是否被划掉</td><td>修选择器/路径，降低特异性或调整顺序</td></tr>
+            <tr><td>间距比设置的大</td><td>垂直外边距合并</td><td>Layout 面板看 margin</td><td>用 gap，或父级 <code>display: flow-root</code></td></tr>
+            <tr><td>元素跑到页面左上角</td><td>absolute 找不到已定位祖先</td><td>看祖先的 position</td><td>给父级加 <code>position: relative</code></td></tr>
+            <tr><td>z-index 不生效</td><td>父级创建了层叠上下文</td><td>检查 transform/opacity/filter 等属性</td><td>调整上下文层级，而非盲目加数字</td></tr>
+            <tr><td>移动端横向滚动</td><td>固定宽度、100vw、长单词</td><td>逐元素检查宽度</td><td>max-width、overflow-wrap、避免 100vw</td></tr>
+            <tr><td>高度 100% 无效</td><td>父级没有确定高度</td><td>看父级 computed height</td><td>用 flex/grid 拉伸，或设 <code>min-height: 100dvh</code></td></tr>
+            <tr><td>字体在手机上过大</td><td>未设 viewport 或用了固定大字号</td><td>检查 meta 与 clamp</td><td>设 viewport，用相对单位与 clamp</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">CSS 层叠在冲突时按什么顺序裁决？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>先比来源与重要性，再比层（<code>@layer</code>），再比特异性，最后比出现顺序（后者胜）。行内样式高于普通作者样式，但低于作者 <code>!important</code>。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text"><code>content-box</code> 与 <code>border-box</code> 的区别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>content-box 的 width 只包含内容，padding 与 border 额外增加总宽；border-box 的 width 包含内容、padding 与 border，不包括 margin。后者让「设多宽就是多宽」，更易布局。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">Flexbox 与 Grid 的核心区别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>Flexbox 是一维布局，沿主轴排列、适合行或列内的分配与对齐；Grid 是二维布局，同时定义行与列，适合整页骨架与网格。二者可嵌套使用。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">一个按钮设为 <code>position: absolute; bottom: 0</code>，却跑到页面底部而不是卡片底部。为什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>它的最近已定位祖先是页面（或某个更外层元素），不是卡片。给卡片加 <code>position: relative</code> 后，绝对定位才会以卡片为参照。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">为什么 <code>width: 100vw</code> 可能导致横向滚动？如何避免？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>100vw 包含滚动条宽度，而可视内容区不包含，桌面浏览器会出现 1–15px 的溢出。改用 <code>width: 100%</code>，或 <code>max-width: 100%</code>，必要时用 <code>overflow-x: clip</code> 兜底（先修根因）。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">页面在桌面正常，iPad 竖屏错乱：侧栏压住正文，表格溢出。请给出排查与修复思路。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>① 检查布局是否用了固定像素三栏，且断点只覆盖手机；改用 Grid <code>260px minmax(0,1fr) 240px</code> 并在 1024px 以下折叠为单栏；② 表格外层加可横向滚动的容器，或在小屏改为卡片式；③ 检查 <code>min-width: 0</code> 与长内容换行；④ 用真实设备或 DevTools 设备模拟逐屏验证，不要只看桌面缩放。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>层叠、特异性、继承、盒模型、正常流、Flex/Grid、格式化上下文。</li>
+        <li><strong>必须记住：</strong><code>border-box</code>、<code>gap</code>、<code>min-width: 0</code>、绝对定位的参照规则。</li>
+        <li><strong>必须理解：</strong>样式冲突是算法问题，不是「浏览器不听话」；布局模型决定能力边界。</li>
+        <li><strong>必须能做：</strong>不用媒体查询写出自适应卡片网格，并在 320px 下无溢出。</li>
+        <li><strong>下一章：</strong>JavaScript——让页面响应事件、请求数据、更新界面。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://www.w3.org/Style/CSS/current-work" target="_blank" rel="noopener">W3C CSS 当前工作</a>——各模块规范与状态，避免把草案当稳定标准。</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank" rel="noopener">MDN: CSS</a>——属性、选择器与兼容性表。</li>
+        <li><a href="https://web.dev/learn/css" target="_blank" rel="noopener">web.dev: Learn CSS</a>——从盒模型到布局的系统课程。</li>
+        <li><a href="https://www.w3.org/TR/css-flexbox-1/" target="_blank" rel="noopener">CSS Flexible Box Layout Module Level 1</a>（W3C）——Flexbox 的规范定义。</li>
+        <li><a href="https://www.w3.org/TR/css-grid-1/" target="_blank" rel="noopener">CSS Grid Layout Module Level 1</a>（W3C）——Grid 的规范定义。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

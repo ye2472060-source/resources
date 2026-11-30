@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 性能、速度与可靠性 · 网站开发与技术基础</title>
+<meta name="description" content="Core Web Vitals 与测量方法、关键渲染路径、图片与字体优化、缓存分层、CDN、后端性能与可用性监控。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/performance.html" data-title="性能、速度与可靠性">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 15</p>
+      <h1>性能、速度与可靠性</h1>
+      <p class="lede">「感觉有点慢」不是可执行的描述。性能工作需要三个数字、一条瀑布图和一套可验证的改动。本章把加载、交互与视觉稳定性拆开，再讲缓存、CDN 与可靠性，让优化有先后、有边界。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>5–6 小时</li>
+        <li><span>前置知识</span>模块 05、12、14</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>解释 TTFB、FCP、LCP、INP、CLS 分别衡量什么，阈值是多少。</li>
+        <li>区分实验室数据与真实用户数据，知道各自适合回答什么问题。</li>
+        <li>从瀑布图判断瓶颈在 DNS、连接、服务器、资源还是主线程。</li>
+        <li>完成图片、字体、关键 CSS 与脚本加载的至少三项优化。</li>
+        <li>设计浏览器、CDN、应用与数据库四层缓存，并说明失效策略。</li>
+        <li>用 SLO 与监控描述「可靠」，而不是只说「别挂」。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 05 的渲染流水线与主线程、模块 12 的部署与 CDN、模块 14 的监控与备份。性能问题经常与安全、缓存、部署耦合。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-五个关键指标">五个关键指标</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>表 15-1 常用指标与参考阈值</caption>
+          <thead><tr><th>指标</th><th>衡量什么</th><th>良好</th><th>需改进</th><th>差</th></tr></thead>
+          <tbody>
+            <tr><td>TTFB</td><td>首字节时间：DNS + 连接 + TLS + 服务器处理</td><td>≤ 0.8s</td><td>0.8–1.8s</td><td>&gt; 1.8s</td></tr>
+            <tr><td>FCP</td><td>首次内容绘制</td><td>≤ 1.8s</td><td>1.8–3s</td><td>&gt; 3s</td></tr>
+            <tr><td>LCP</td><td>视口内最大内容元素完成绘制</td><td>≤ 2.5s</td><td>2.5–4s</td><td>&gt; 4s</td></tr>
+            <tr><td>INP</td><td>交互到下一次绘制的延迟</td><td>≤ 200ms</td><td>200–500ms</td><td>&gt; 500ms</td></tr>
+            <tr><td>CLS</td><td>累积布局偏移</td><td>≤ 0.1</td><td>0.1–0.25</td><td>&gt; 0.25</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Core Web Vitals 目前由 LCP、INP、CLS 三项组成，按第 75 百分位判定：至少 75% 的访问达到「良好」，才算整体良好。这意味着平均值会骗人——少数极慢的访问会被平均掉，而真实用户感受到的是尾部体验。</p>
+
+      <h3 id="s-实验室数据与真实用户数据">实验室数据与真实用户数据</h3>
+      <p>实验室数据（Lighthouse、WebPageTest）在受控环境跑一次，适合复现与调试，但不能代表所有用户。真实用户数据（CrUX、RUM）来自实际访问，受设备、网络、地理位置影响，适合判断「是否真的变好」。两者结合：用实验室数据定位，用真实数据验证。</p>
+
+      <h3 id="s-缓存的四个位置">缓存的四个位置</h3>
+      <p>浏览器缓存、CDN 边缘缓存、反向代理/应用缓存、数据库查询缓存。每一层的键、有效期与失效方式不同。优化前先问「这个请求本可以不发吗」，再问「能不能更小」，最后才是「能不能更快传」。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-从瀑布图读瓶颈">从瀑布图读瓶颈</h3>
+      <figure class="figure">
+        <svg viewBox="0 0 720 300" role="img" aria-label="页面加载瀑布图：HTML、CSS、JavaScript 与首屏图片依次加载，LCP 在约 2.1 秒出现">
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <line x1="120" y1="30" x2="120" y2="250" stroke="#e2e8f0" stroke-width="1"></line>
+            <g font-size="9.5" fill="#94a3b8">
+              <text x="120" y="266" text-anchor="middle">0</text>
+              <text x="300" y="266" text-anchor="middle">1s</text>
+              <text x="480" y="266" text-anchor="middle">2s</text>
+              <text x="660" y="266" text-anchor="middle">3s</text>
+            </g>
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="300" y1="30" x2="300" y2="250"></line>
+              <line x1="480" y1="30" x2="480" y2="250"></line>
+              <line x1="660" y1="30" x2="660" y2="250"></line>
+            </g>
+
+            <g font-size="10" fill="#334155">
+              <text x="14" y="52">HTML</text>
+              <text x="14" y="86">CSS</text>
+              <text x="14" y="120">JS</text>
+              <text x="14" y="154">首屏图</text>
+              <text x="14" y="188">字体</text>
+            </g>
+            <rect x="120" y="40" width="70" height="16" rx="3" fill="#93c5fd"></rect>
+            <text x="196" y="52" font-size="9" fill="#64748b">TTFB 0.39s</text>
+
+            <rect x="200" y="74" width="100" height="16" rx="3" fill="#5eead4"></rect>
+            <rect x="310" y="108" width="150" height="16" rx="3" fill="#fcd34d"></rect>
+            <rect x="380" y="142" width="230" height="16" rx="3" fill="#93c5fd"></rect>
+            <text x="616" y="154" font-size="9" fill="#64748b">图片解码</text>
+            <rect x="430" y="176" width="90" height="16" rx="3" fill="#cbd5e1"></rect>
+
+            <line x1="480" y1="30" x2="480" y2="240" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"></line>
+            <text x="486" y="44" font-size="10" fill="#b91c1c">LCP ≈ 2.1s</text>
+            <text x="486" y="60" font-size="9" fill="#b91c1c">（最大内容绘制）</text>
+
+            <rect x="120" y="206" width="540" height="22" rx="4" fill="#f8fafc" stroke="#e2e8f0"></rect>
+            <text x="132" y="221" font-size="9.5" fill="#64748b">主线程：解析 HTML → 样式计算 → 布局 → 执行脚本 → 绘制</text>
+
+            <text x="14" y="290" font-size="10" fill="#94a3b8">若 TTFB 很长，先查服务器与数据库；若 TTFB 正常但 LCP 晚，查阻塞资源、图片大小与加载优先级。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 15-1</b> 典型瀑布图。优化顺序应从「关键路径上的阻塞资源」开始，而不是先压缩最后一张小图标。</figcaption>
+      </figure>
+
+      <h3 id="s-LCP首屏最大的那块内容">LCP：首屏最大的那块内容</h3>
+      <p>LCP 元素通常是首屏大图、视频封面或大段标题。它晚，可能是服务器慢（TTFB 高）、图片太大、图片被发现得太晚、CSS/JS 阻塞渲染、或图片被懒加载。排查时先在 DevTools 的 Performance 面板确认 LCP 元素，再决定优化哪一项。</p>
+      <ul>
+        <li><strong>不要给首屏主图加 <code>loading="lazy"</code></strong>，它会推迟下载；用 <code>fetchpriority="high"</code> 提升优先级。</li>
+        <li>用 <code>srcset</code>/<code>sizes</code> 提供合适尺寸，避免 4000px 原图显示在 400px 容器里。</li>
+        <li>预加载关键图片或字体：<code>&lt;link rel="preload" as="image" href="..."&gt;</code>，但要避免预加载过多资源抢占带宽。</li>
+        <li>HTML 直接输出首屏内容，不要等 JavaScript 渲染；SPA 要考虑 SSR/SSG。</li>
+        <li>CDN 缩短 TTFB，尤其对跨地域用户。</li>
+      </ul>
+
+      <h3 id="s-INP交互为什么不跟手">INP：交互为什么不跟手</h3>
+      <p>用户点击后，浏览器要等主线程空闲才能执行事件处理与渲染。长任务、过多事件监听、同步布局、大型第三方脚本都会拉高 INP。优化手段：拆分长任务（<code>setTimeout</code> 让出、<code>scheduler.yield</code>、<code>requestIdleCallback</code>）、把计算移到 Web Worker、减少不必要的 DOM 更新、避免在输入事件里做重活。</p>
+      <p>「加个 loading 动画」不改变 INP，因为动画本身也可能占用主线程。真正有效的是减少阻塞时间，让下一次绘制尽快发生。</p>
+
+      <h3 id="s-CLS不要让人点错">CLS：不要让人点错</h3>
+      <p>为图片、视频、iframe、广告位预留尺寸；用 <code>aspect-ratio</code> 或 <code>width</code>/<code>height</code> 属性；字体加载用 <code>font-display: swap</code> 并尽量匹配 fallback 度量；不要在页面顶部动态插入横幅。CLS 低不仅是分数问题，更直接影响点击与转化。</p>
+
+      <h3 id="s-图片字体与资源提示">图片、字体与资源提示</h3>
+      <pre data-lang="html"><code>&lt;!-- 首屏主图：高优先级、明确尺寸、现代格式 --&gt;
+&lt;img src="/img/hero-1200.avif"
+     srcset="/img/hero-640.avif 640w, /img/hero-1200.avif 1200w"
+     sizes="100vw" width="1200" height="600"
+     fetchpriority="high" decoding="async"
+     alt="产品界面概览"&gt;
+
+&lt;!-- 非首屏图片：懒加载 --&gt;
+&lt;img src="/img/detail.webp" width="800" height="600" loading="lazy" alt="细节"&gt;
+
+&lt;!-- 字体：预加载 + swap --&gt;
+&lt;link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin&gt;</code></pre>
+      <p>资源提示要克制：<code>preconnect</code> 用于必须尽早建立连接的关键第三方域；<code>dns-prefetch</code> 成本更低；<code>preload</code> 只给首屏真正需要的资源。过度预加载会挤占带宽，反而拖慢关键请求。</p>
+
+      <h3 id="s-缓存分层与失效">缓存分层与失效</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>层</th><th>存什么</th><th>典型策略</th><th>失效方式</th></tr></thead>
+          <tbody>
+            <tr><td>浏览器</td><td>HTML、CSS、JS、图片</td><td>HTML <code>no-cache</code>；带哈希资源 <code>immutable</code></td><td>文件名变化、用户清缓存</td></tr>
+            <tr><td>CDN</td><td>静态资源、可缓存的 HTML/API</td><td><code>s-maxage</code>、<code>stale-while-revalidate</code></td><td>purge、TTL 到期、版本化 URL</td></tr>
+            <tr><td>反向代理</td><td>页面片段、API 响应</td><td>按 URL + 语言 + 登录态设键</td><td>主动清除、TTL</td></tr>
+            <tr><td>应用/数据库</td><td>查询结果、对象、页面片段</td><td>Redis/Memcached，短 TTL</td><td>写操作失效、事件驱动</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>缓存的第一原则是「键要正确」：把用户身份、语言、设备等影响内容的因素纳入键，否则会把 A 用户的页面发给 B。第二原则是「能失效」：版本化文件名最可靠，purge 接口次之，纯 TTL 最慢但最简单。</p>
+
+      <h3 id="s-压缩协议与传输">压缩、协议与传输</h3>
+      <p>文本资源启用 Brotli（优先）或 gzip；图片用 AVIF/WebP，避免用图片格式承载文字；视频按需转码与分段。HTTP/2 多路复用减少连接开销，HTTP/3 在弱网与高延迟下更有优势。开启 TLS 1.3、OCSP stapling，减少握手成本。</p>
+
+      <h3 id="s-后端与数据库性能">后端与数据库性能</h3>
+      <p>TTFB 高不一定是网络。常见原因：未加索引的查询、N+1 查询（列表里每条记录再查一次关联表）、同步调用外部 API、会话锁、连接池耗尽、模板渲染过重。优化顺序：先测量（APM/慢日志），再改查询与缓存，最后才考虑加机器。</p>
+      <p>把「必须实时」与「可以稍后」分开：发送邮件、生成缩略图、写审计日志可以异步；价格、库存、权限必须实时。异步化能显著降低请求延迟，但会引入最终一致性与重试问题。</p>
+
+      <h3 id="s-可靠性用-SLO-说话">可靠性：用 SLO 说话</h3>
+      <p>可用性不是「没挂过」，而是「在统计周期内成功请求的比例」。例如「99.9% 的请求在 500ms 内返回 2xx/3xx」。围绕 SLO 设置告警与错误预算：预算充足时可以发布新功能，预算耗尽时优先修复稳定性。</p>
+      <p>基本手段：多实例与健康检查、数据库备份与只读副本、静态资源 CDN、限流与降级、外部可用性探针、证书到期提醒、容量与成本监控。单机部署也能通过快照与快速重建达到「可恢复」，但不具备「不中断」。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>性能优化建立在对渲染（05）、HTTP 缓存（04）、部署与 CDN（12）、数据库（10）的理解上；安全措施（14）有时会增加开销（WAF、CSP 报告），需要平衡。SEO（16）把 Core Web Vitals 作为体验信号之一，但排名仍由内容与相关性主导。</p>
+      <p>一个反模式：为了分数而优化。Lighthouse 满分不等于用户满意；真实用户数据、业务转化与错误率才是最终标准。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1首屏大图-42s压缩后仍慢">案例 1：首屏大图 4.2s，压缩后仍慢</h3>
+      <p>首页主图 3.8MB，LCP 4.2s。团队把图片压到 800KB，LCP 只降到 3.9s。进一步检查发现图片在 CSS 背景中，浏览器要等 CSS 下载并解析后才发现它；同时图片被设为 <code>loading="lazy"</code>，进一步推迟。</p>
+      <p>修复：改用 <code>&lt;img&gt;</code> 并放在 HTML 中，提供 AVIF/WebP 与 <code>srcset</code>，首屏图 <code>fetchpriority="high"</code>，移除 lazy，预加载关键图；配合 CDN。最终 LCP 降到 1.8s。这个案例说明：发现时机与优先级，往往比压缩率更关键。</p>
+
+      <h3 id="s-案例-2发布后用户仍看到旧首页">案例 2：发布后用户仍看到旧首页</h3>
+      <p>新版本上线，部分用户仍看到旧内容，甚至新旧资源混用导致样式错乱。原因是 HTML 被 CDN 缓存了 1 小时，而 JS 文件名未变但内容已改。用户拿到新 HTML 却加载了旧 JS，或反之。</p>
+      <p>修复：HTML 使用 <code>Cache-Control: no-cache</code> 或很短 <code>s-maxage</code>；JS/CSS 文件名带内容哈希并长期缓存；发布时先上传静态资源，再切换 HTML；必要时主动 purge CDN。核心原则：<strong>内容变化必须改变 URL，或必须能主动失效</strong>。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 15-1 · 用数据完成一次 LCP 优化</header>
+        <div>
+          <h4>目标</h4>
+          <p>从测量到验证，完成一次可量化、可复现的性能改进。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>Chrome DevTools、Lighthouse（移动端模式）。</li>
+            <li>一个可修改的页面，最好有首屏大图。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>在 DevTools → Lighthouse 选择 «Mobile» 与 «Performance»，记录 LCP、CLS、TBT 与 TTFB。</li>
+            <li>在 Performance 面板录制加载，确认 LCP 元素与发现时间。</li>
+            <li>执行 <code>curl -o /dev/null -s -w "%{time_starttransfer}\n" https://你的域名</code>，记录 TTFB。</li>
+            <li>把首屏图改为 AVIF/WebP、正确尺寸、<code>fetchpriority="high"</code>，移除 lazy；非首屏图加 lazy。</li>
+            <li>为图片补 <code>width</code>/<code>height</code> 或 <code>aspect-ratio</code>，消除布局偏移。</li>
+            <li>把阻塞脚本改为 <code>defer</code>，关键 CSS 内联，非关键 CSS 异步加载。</li>
+            <li>重新跑 Lighthouse 与 Performance，记录 LCP/CLS 变化；用真实设备或限速网络再验证一次。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>LCP 至少下降 20%，CLS 小于 0.1；Network 中首屏图优先级为 High，非首屏图延迟加载。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>能指出优化前的 LCP 元素与阻塞原因。</li>
+            <li>优化后没有新的布局偏移或功能损坏。</li>
+            <li>能用一句话解释每项改动的作用。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>Lighthouse 分数波动：</strong>多次运行取中位数，固定网络与设备条件。</li>
+            <li><strong>只优化实验室数据：</strong>上线后观察 CrUX/RUM，确认真实用户也变好。</li>
+            <li><strong>预加载过多：</strong>只保留首屏关键资源，其余移除。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>TTFB 高</td><td>服务器慢、数据库慢、无 CDN</td><td><code>curl -w</code>、APM、慢日志</td><td>索引、缓存、CDN、扩容</td></tr>
+            <tr><td>LCP 晚但资源已下载</td><td>渲染被 CSS/JS 阻塞</td><td>Performance 看主线程</td><td>关键 CSS 内联、defer、减少长任务</td></tr>
+            <tr><td>图片很大却不显示</td><td>lazy 导致延迟、路径错误</td><td>Network 优先级与状态</td><td>首屏图移除 lazy，修路径</td></tr>
+            <tr><td>CLS 高</td><td>图片/广告无尺寸、字体替换</td><td>Layout Shift 标记</td><td>预留尺寸、font-display、稳定布局</td></tr>
+            <tr><td>INP 高</td><td>长任务、复杂事件处理</td><td>Performance 交互轨道</td><td>拆分任务、Worker、减少 DOM 操作</td></tr>
+            <tr><td>更新后样式错乱</td><td>HTML 与静态资源版本不一致</td><td>看文件名哈希与缓存头</td><td>先传资源再切 HTML，HTML 不长缓存</td></tr>
+            <tr><td>「分数满分但用户仍说慢」</td><td>实验室环境不代表真实网络</td><td>对比 CrUX/RUM</td><td>以真实用户数据为准，优化长尾</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">LCP、INP、CLS 分别衡量什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>LCP 衡量加载：视口内最大内容元素的绘制时间；INP 衡量响应：交互到下一次绘制的延迟；CLS 衡量视觉稳定性：意外布局偏移的累积分数。阈值分别为 2.5s、200ms、0.1（第 75 百分位）。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">实验室数据与真实用户数据各适合什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>实验室数据在受控环境复现问题、定位瓶颈、验证改动；真实用户数据反映不同设备与网络下的实际体验，用于判断整体是否改善。两者应结合使用。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">为什么带哈希文件名的静态资源可以长期缓存？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>内容变化会产生新的文件名（新 URL），旧 URL 的内容永不改变，因此可以设置很长的 <code>max-age</code> 与 <code>immutable</code>，用户不会拿到过期内容。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">首屏主图应该用 <code>loading="lazy"</code> 吗？为什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>不应该。lazy 会推迟图片下载，直接拉高 LCP。首屏图应正常加载，并可用 <code>fetchpriority="high"</code> 提升优先级；lazy 只用于首屏之外的图片。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">页面 TTFB 只有 100ms，但 LCP 是 4s。可能的原因有哪些？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>服务器不慢，问题在前端：首屏图太大或发现太晚、CSS/JS 阻塞渲染、主线程长任务、字体阻塞、图片懒加载、渲染依赖客户端 JS。用 Performance 面板确认 LCP 元素与关键路径。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">市场要求「Lighthouse 必须 100 分」，但真实用户仍抱怨慢。你如何回应并推进？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>Lighthouse 是实验室单次采样，不能代表真实分布；100 分也不等于业务目标达成。应补充 CrUX/RUM 的第 75 百分位、地区与设备分组，定位长尾；用真实指标设定目标（如 LCP ≤2.5s 覆盖 75% 访问），再决定优化项。把「分数」转为「用户体验与转化」的共识。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>TTFB/FCP/LCP/INP/CLS、实验室与真实数据、四层缓存、SLO。</li>
+        <li><strong>必须记住：</strong>2.5s / 200ms / 0.1；首屏图不要 lazy；HTML 不长缓存，资源带哈希。</li>
+        <li><strong>必须理解：</strong>性能是「发现、下载、解析、渲染、响应」的总和，不只是带宽。</li>
+        <li><strong>必须能做：</strong>从瀑布图定位瓶颈，完成一次可量化的 LCP 优化。</li>
+        <li><strong>下一章：</strong>让更多人「用得上、找得到」——无障碍、兼容性与技术 SEO。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://web.dev/articles/vitals" target="_blank" rel="noopener">web.dev: Web Vitals</a>——指标定义、阈值与测量工具。</li>
+        <li><a href="https://web.dev/articles/lcp" target="_blank" rel="noopener">web.dev: Optimize LCP</a>——LCP 的判定与优化清单。</li>
+        <li><a href="https://web.dev/articles/inp" target="_blank" rel="noopener">web.dev: Optimize INP</a>——长任务、交互延迟与让出主线程。</li>
+        <li><a href="https://web.dev/articles/cls" target="_blank" rel="noopener">web.dev: Optimize CLS</a>——布局偏移的来源与修复。</li>
+        <li><a href="https://developer.chrome.com/docs/lighthouse/overview" target="_blank" rel="noopener">Chrome Developers: Lighthouse</a>——审计项与报告解读。</li>
+        <li><a href="https://almanac.httparchive.org/" target="_blank" rel="noopener">Web Almanac</a>——真实站点的性能与采用率数据。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

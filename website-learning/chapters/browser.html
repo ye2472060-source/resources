@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 浏览器如何加载与渲染网页 · 网站开发与技术基础</title>
+<meta name="description" content="浏览器多进程架构、导航流程、HTML 解析与 DOM/CSSOM、渲染流水线、主线程阻塞、defer 与 async、存储机制与 Core Web Vitals。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/browser.html" data-title="浏览器如何加载与渲染网页">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 05</p>
+      <h1>浏览器如何加载与渲染网页</h1>
+      <p class="lede">服务器返回的只是一段文本和几个文件，屏幕上的页面是浏览器现场「组装」出来的。理解这条流水线，你才能解释白屏、字体闪烁、布局跳动和「脚本一多就卡」，也才知道性能优化到底在优化哪一步。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>4–5 小时</li>
+        <li><span>前置知识</span>模块 04</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>描述从输入 URL 到页面可交互的导航流程，指出浏览器进程与渲染进程的分工。</li>
+        <li>解释 DOM、CSSOM、渲染树、布局、绘制、合成的关系。</li>
+        <li>说明 CSS 与 JavaScript 为什么会阻塞渲染或解析，以及 <code>defer</code>、<code>async</code> 的差别。</li>
+        <li>区分重排与重绘，识别造成布局抖动的代码。</li>
+        <li>说出 Cookie、localStorage、IndexedDB 的适用场景与限制。</li>
+        <li>用 Performance 面板定位一个具体的渲染瓶颈。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 04 的 HTTP 响应与缓存。你需要知道响应体是 HTML 文本，浏览器还会为其中引用的 CSS、JS、图片再发请求。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-浏览器是多进程系统">浏览器是多进程系统</h3>
+      <p>现代浏览器不是「一个程序」，而是多个进程协作：<strong>浏览器进程</strong>负责地址栏、标签页、书签与权限；<strong>渲染进程</strong>负责某个站点的 HTML 解析、样式、布局、绘制与 JavaScript 执行；<strong>网络进程</strong>处理请求与缓存；<strong>GPU 进程</strong>负责合成与绘制加速。站点隔离（site isolation）让不同站点运行在不同渲染进程，降低互相攻击的风险。</p>
+      <p>这解释了两件事：为什么一个标签页卡死，其他标签还能用；为什么每个标签页都占不少内存。也解释了「JavaScript 是单线程」的准确含义：每个渲染进程的主线程是单线程，不是整个浏览器只有一个线程。</p>
+
+      <h3 id="s-DOM-与-CSSOM">DOM 与 CSSOM</h3>
+      <p>DOM（Document Object Model）是 HTML 解析后的树形对象模型，每个元素、文本、属性都是节点。JavaScript 通过 DOM API 读写它。CSSOM 是样式规则解析后的树，包含选择器、声明与来源信息。二者结合，才能算出每个节点最终长什么样。</p>
+      <p>DOM 不是 HTML 文本，也不是「页面截图」。它是内存中的活结构：修改 DOM 会触发后续的样式计算与布局；反过来，浏览器解析 HTML 时也会自动修复错误嵌套，所以你写的标签不合法，DOM 可能和你想象的不同。</p>
+
+      <h3 id="s-渲染流水线Rendering-Pipeline">渲染流水线（Rendering Pipeline）</h3>
+      <p>从 DOM 到像素，通常经过：样式计算（Style）→ 布局（Layout）→ 绘制（Paint）→ 合成（Composite）。样式计算决定每个节点用哪些规则；布局计算几何位置与尺寸；绘制生成绘制指令；合成把分层的光栅化结果合成为最终画面。</p>
+      <p>改变几何属性（宽高、位置、字体大小）会触发布局；只改颜色、背景、阴影通常只触发重绘；改 <code>transform</code> 或 <code>opacity</code> 可能只触发合成，代价最低。这不是「绝对规则」，取决于浏览器实现与元素是否形成独立层。</p>
+
+      <h3 id="s-关键渲染路径Critical-Rendering-Path">关键渲染路径（Critical Rendering Path）</h3>
+      <p>首屏出现前必须完成的最小步骤与资源集合。HTML 是起点；CSS 是渲染阻塞资源，因为浏览器不愿用「无样式」的内容闪烁给用户；JavaScript 可能修改 DOM 与样式，因此默认阻塞解析。优化首屏，就是缩短这条关键路径：减少阻塞资源、缩小体积、提高优先级。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-导航从回车到提交文档">导航：从回车到提交文档</h3>
+      <ol>
+        <li>浏览器进程处理输入，判断是搜索还是 URL，发起导航。</li>
+        <li>网络进程查缓存、解析 DNS、建立连接、完成 TLS，发送请求。</li>
+        <li>收到响应后，根据 <code>Content-Type</code> 决定如何处理；HTML 会进入渲染流程。</li>
+        <li>浏览器进程为站点分配渲染进程，把响应流交给它。</li>
+        <li>渲染进程开始解析 HTML，页面进入「提交」状态，地址栏更新，加载指示器出现。</li>
+        <li><code>DOMContentLoaded</code> 在 HTML 解析完成、延迟脚本执行后触发；<code>load</code> 在图片等子资源加载完成后触发。</li>
+      </ol>
+
+      <h3 id="s-解析边下载边构建">解析：边下载边构建</h3>
+      <p>HTML 解析是增量的：网络流一到，分词器就开始工作，遇到开始标签创建节点、压入栈，遇到结束标签弹出。解析器还会启动「预加载扫描器」，提前发现 <code>img</code>、<code>link</code>、<code>script</code> 等资源并并行下载，避免等到主解析器走到那一行才发请求。</p>
+      <p>遇到普通 <code>&lt;script&gt;</code> 时，解析会暂停，先下载并执行脚本，因为脚本可能 <code>document.write</code> 或修改 DOM。CSS 本身不阻塞 DOM 构建，但会阻塞渲染；如果脚本前面有未加载完的样式表，脚本执行也会等待样式，因为脚本可能读取布局。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 320" role="img" aria-label="浏览器渲染流水线：HTML 与 CSS 解析为 DOM 和 CSSOM，经样式计算、布局、绘制、合成输出像素">
+          <defs>
+            <marker id="b1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path></marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <g>
+              <rect x="16" y="26" width="120" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="76" y="53" font-size="11.5" fill="#172033" text-anchor="middle">HTML 文本</text>
+            </g>
+            <g>
+              <rect x="16" y="120" width="120" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="76" y="147" font-size="11.5" fill="#172033" text-anchor="middle">CSS 文本</text>
+            </g>
+            <g>
+              <rect x="176" y="26" width="104" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="228" y="53" font-size="11.5" fill="#172033" text-anchor="middle">DOM 树</text>
+            </g>
+            <g>
+              <rect x="176" y="120" width="104" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="228" y="147" font-size="11.5" fill="#172033" text-anchor="middle">CSSOM</text>
+            </g>
+
+            <g>
+              <rect x="324" y="72" width="96" height="44" rx="6" fill="#ecfdf5" stroke="#99f6e4"></rect>
+              <text x="372" y="92" font-size="11.5" fill="#172033" text-anchor="middle">样式计算</text>
+              <text x="372" y="108" font-size="9.5" fill="#64748b" text-anchor="middle">Style</text>
+            </g>
+            <g>
+              <rect x="452" y="72" width="76" height="44" rx="6" fill="#ecfdf5" stroke="#99f6e4"></rect>
+              <text x="490" y="99" font-size="11.5" fill="#172033" text-anchor="middle">布局</text>
+            </g>
+            <g>
+              <rect x="556" y="72" width="66" height="44" rx="6" fill="#ecfdf5" stroke="#99f6e4"></rect>
+              <text x="589" y="99" font-size="11.5" fill="#172033" text-anchor="middle">绘制</text>
+            </g>
+            <g>
+              <rect x="648" y="72" width="58" height="44" rx="6" fill="#172033"></rect>
+              <text x="677" y="99" font-size="11" fill="#ffffff" text-anchor="middle">合成</text>
+            </g>
+
+            <g stroke="#94a3b8" stroke-width="1.3" marker-end="url(#b1)">
+              <line x1="136" y1="48" x2="172" y2="48"></line>
+              <line x1="136" y1="142" x2="172" y2="142"></line>
+              <line x1="280" y1="48" x2="316" y2="76"></line>
+              <line x1="280" y1="142" x2="316" y2="112"></line>
+              <line x1="420" y1="94" x2="448" y2="94"></line>
+              <line x1="528" y1="94" x2="552" y2="94"></line>
+              <line x1="622" y1="94" x2="644" y2="94"></line>
+            </g>
+
+            <rect x="16" y="200" width="690" height="46" rx="6" fill="#fffbeb" stroke="#fde68a"></rect>
+            <text x="30" y="219" font-size="10.5" fill="#b45309" font-weight="600">阻塞规则</text>
+            <text x="30" y="236" font-size="10.5" fill="#78350f">CSS 阻塞渲染，普通 script 阻塞解析，defer 延迟到解析完成后按序执行，async 下载完立即执行且顺序不定。</text>
+
+            <text x="16" y="276" font-size="10.5" fill="#64748b">① 只改颜色 → 通常跳过布局，直接重绘；② 改宽高/位置 → 重新布局（重排）；③ 改 transform/opacity → 可只走合成。</text>
+            <text x="16" y="296" font-size="10.5" fill="#64748b">④ 强制同步布局：先写样式再读 offsetHeight，会迫使浏览器提前布局，循环中尤其昂贵。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 5-1</b> 渲染流水线与阻塞规则。优化首屏，优先减少关键路径上的阻塞资源与字节数。</figcaption>
+      </figure>
+
+      <h3 id="s-样式布局绘制与合成">样式、布局、绘制与合成</h3>
+      <p><strong>样式计算</strong>为每个 DOM 节点匹配规则，处理继承、层叠与优先级，得到计算样式。<strong>布局</strong>根据盒模型、书写模式、可用空间计算每个盒子的位置与尺寸；这一步会读取字体度量，因此网页字体加载可能触发布局变化。<strong>绘制</strong>把每个盒子转成绘制指令（背景、边框、文字、阴影），通常分成多个层。<strong>合成</strong>由合成线程把层的光栅化结果按正确顺序拼接，滚动与 transform 动画可以在这里完成，不必占用主线程。</p>
+      <p>这也解释了为什么 <code>transform</code> 动画更流畅：主线程只更新一次变换，后续帧由合成线程处理。但滥用 <code>will-change</code> 会创建过多层，增加内存与合成成本。</p>
+
+      <h3 id="s-主线程事件循环与渲染时机">主线程、事件循环与渲染时机</h3>
+      <p>JavaScript 在渲染进程的主线程执行，与样式计算、布局、绘制共享同一线程。事件循环不断从任务队列取宏任务执行，清空微任务（Promise 回调），然后在合适的时机让浏览器渲染。一个长任务会推迟渲染，用户看到的就是「点击没反应」——这正是 INP 要衡量的东西。</p>
+      <p>因此，把耗时计算拆成小块、用 <code>requestIdleCallback</code> 或 Web Worker 移出主线程，比「加个 loading 动画」更根本。动画优先用 CSS transform/opacity，避免每帧读写布局。</p>
+
+      <h3 id="s-存储四种常见选择">存储：四种常见选择</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>机制</th><th>容量</th><th>随请求发送</th><th>适用</th><th>注意</th></tr></thead>
+          <tbody>
+            <tr><td>Cookie</td><td>约 4KB/条</td><td>是</td><td>会话标识、少量服务端需要的状态</td><td>影响请求体积；敏感 Cookie 加 <code>HttpOnly</code>、<code>Secure</code></td></tr>
+            <tr><td>localStorage</td><td>约 5–10MB</td><td>否</td><td>用户偏好、草稿、进度</td><td>同步 API，大量读写会卡主线程；不可存敏感令牌</td></tr>
+            <tr><td>sessionStorage</td><td>约 5MB</td><td>否</td><td>单标签页内的临时状态</td><td>关闭标签页即清除</td></tr>
+            <tr><td>IndexedDB</td><td>按配额，通常数百 MB</td><td>否</td><td>结构化数据、离线缓存、大量记录</td><td>异步 API，需处理版本升级与事务</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>本站的学习进度就用 localStorage 保存：它不需要发给服务器，容量足够，读写频率低。换设备不同步，是这个选择的必然结果，不是缺陷。</p>
+
+      <h3 id="s-Core-Web-Vitals把体验变成数字">Core Web Vitals：把体验变成数字</h3>
+      <p>Google 用三项真实用户指标衡量体验：LCP（最大内容绘制，≤2.5s）、INP（交互到下次绘制，≤200ms）、CLS（累积布局偏移，≤0.1），取第 75 百分位。它们分别对应渲染流水线的不同阶段：LCP 看加载与首屏绘制，INP 看主线程响应，CLS 看布局稳定性。详细优化见模块 15。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>本章是模块 06–08 的「运行环境」：HTML 提供结构，CSS 提供样式，JavaScript 提供行为，三者最终都汇入这条流水线。模块 15 的性能优化，本质上是在缩短关键路径、减少主线程工作、稳定布局；模块 16 的无障碍，则依赖正确的 DOM 语义，而不是视觉呈现。</p>
+      <p>一个常见的性能误区：把「下载快」等同于「打开快」。下载只是网络阶段，后面还有解析、样式、布局、绘制与脚本执行。DevTools 的 Performance 面板能把这几个阶段分开，Network 面板只能看到前半段。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1首屏白屏两秒问题在同步脚本">案例 1：首屏白屏两秒，问题在同步脚本</h3>
+      <p>页面 <code>&lt;head&gt;</code> 里放了一个统计脚本与一个 UI 库，都是普通 <code>&lt;script src&gt;</code>。它们在下载完成前阻塞 HTML 解析，下载后还要执行，导致首屏一直空白。Network 面板显示 HTML 很快返回，但 «DOMContentLoaded» 很晚。</p>
+      <p>修复：统计脚本改为 <code>async</code>，UI 库改为 <code>defer</code> 或移到 body 末尾；关键 CSS 内联，非关键样式异步加载。若脚本必须在首屏前执行，至少减小体积、使用 CDN 并加 <code>preconnect</code>。优化后 LCP 从 3.8s 降到 1.9s。</p>
+
+      <h3 id="s-案例-2图片没有尺寸页面跳一下">案例 2：图片没有尺寸，页面「跳一下」</h3>
+      <p>文章页的封面图只写了 <code>width: 100%</code>，没有设置宽高比。图片加载前高度为 0，加载后突然撑开，下面的文字被推下去。用户正要点击按钮，按钮却移走了，这就是 CLS 的典型来源。</p>
+      <p>修复：给 <code>&lt;img&gt;</code> 写 <code>width</code> 与 <code>height</code> 属性，CSS 用 <code>aspect-ratio</code> 或 <code>height: auto</code> 保持比例；为广告位、嵌入内容预留固定尺寸；字体加载使用 <code>font-display: swap</code> 并匹配度量，减少文字重排。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 5-1 · 观察一条页面的渲染时间线</header>
+        <div>
+          <h4>目标</h4>
+          <p>用 Performance 面板区分网络、脚本、样式、布局与绘制，找出一个可优化的长任务。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>桌面 Chrome 或 Edge。</li>
+            <li>一个图片较多或脚本较多的页面（可以是任意公开站点）。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>打开 DevTools → Performance，勾选 «Screenshots»，点击录制，刷新页面，停止录制。</li>
+            <li>在时间线上找到 «LCP» 标记与 «Load» 标记，记录两者时间。</li>
+            <li>展开 «Main» 轨道，找出超过 50ms 的任务（红色角标），记录其来源文件。</li>
+            <li>切到 «Bottom-Up» 或 «Call Tree»，看哪个函数占用最多自身时间。</li>
+            <li>在 Network 面板对同一页面勾选 «Disable cache» 再刷新，比较 «DOMContentLoaded» 与 «Load» 的差异。</li>
+            <li>用 <code>&lt;img&gt;</code> 的 width/height 或 CSS <code>aspect-ratio</code> 修复一个图片位移，重新录制对比 CLS。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>你能指出至少一个长任务及其触发代码，能说出 LCP 对应的元素，能解释禁用缓存后哪些指标变差。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>能区分「下载慢」与「主线程忙」两种不同的慢。</li>
+            <li>能说明 <code>DOMContentLoaded</code> 与 <code>load</code> 的触发条件差异。</li>
+            <li>修复后 CLS 数值下降，且布局不再跳动。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>录制文件太大：</strong>只录 5–10 秒，或使用 «Reload and record» 后立即停止。</li>
+            <li><strong>看不到 LCP：</strong>旧版面板需在 «Timings» 中勾选；也可用 Lighthouse 查看。</li>
+            <li><strong>本地测试很快：</strong>线上有网络延迟与真实设备差异，需结合真实用户数据判断。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>首屏长时间白屏</td><td>同步脚本阻塞解析、CSS 过大、服务器慢</td><td>Performance 看解析与脚本时间；Network 看 TTFB</td><td>defer/async、拆分 CSS、缓存与 CDN</td></tr>
+            <tr><td>样式闪烁（FOUC）</td><td>CSS 加载晚，浏览器先渲染无样式内容</td><td>Network 中 CSS 是否在首屏前完成</td><td>关键 CSS 内联，非关键样式异步加载</td></tr>
+            <tr><td>点击按钮无反应</td><td>主线程被长任务占用</td><td>Performance 看交互附近的长任务</td><td>拆分任务、Web Worker、减少重计算</td></tr>
+            <tr><td>页面滚动卡顿</td><td>滚动监听中读写布局、复杂阴影</td><td>Performance 看 Layout/Paint 耗时</td><td>用 passive 监听、节流、transform 动画</td></tr>
+            <tr><td>修改 DOM 后样式不更新</td><td>读写顺序导致强制同步布局，或选择器错误</td><td>DevTools Elements 看计算样式</td><td>批量读写、用 class 切换、检查选择器</td></tr>
+            <tr><td>刷新后登录状态丢失</td><td>用了 sessionStorage，或 Cookie 属性不当</td><td>Application 面板查看存储</td><td>改用 Cookie/持久存储，核对 SameSite 与过期时间</td></tr>
+            <tr><td>「JavaScript 是单线程所以不能并行」</td><td>混淆主线程与整个浏览器</td><td>—</td><td>渲染进程主线程单线程；可用 Worker、多进程并行</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">DOM 与 HTML 文本是什么关系？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>HTML 是文本源，DOM 是浏览器解析后生成的内存树。解析器会修复错误嵌套，因此 DOM 结构不一定与源码逐字对应。JavaScript 操作的是 DOM，不是文本。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">CSS 会阻塞什么？JavaScript 会阻塞什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>CSS 阻塞渲染（避免无样式闪烁），不阻塞 DOM 构建；普通 script 阻塞 HTML 解析与渲染，因为可能修改 DOM。脚本若排在未加载的样式表之后，还会等待样式加载。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text"><code>defer</code> 与 <code>async</code> 的区别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>两者都异步下载、不阻塞解析。defer 在解析完成后按文档顺序执行，且在 DOMContentLoaded 之前；async 下载完立即执行，顺序不确定，可能打断解析，适合独立脚本（统计、广告）。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">为什么用 <code>transform</code> 做动画通常比改 <code>left/top</code> 流畅？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>改 <code>left/top</code> 会触发布局与绘制，占用主线程；<code>transform</code> 可以在合成线程处理，跳过布局与绘制。前提是元素没有被其他因素强制同步布局，且浏览器能将其提升为独立层。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">一个页面 LCP 很好，但用户抱怨「点了没反应」，应该看哪个指标？为什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>看 INP。LCP 只衡量加载，不能反映交互响应；INP 衡量从交互到下一次绘制的延迟，能暴露主线程长任务、过多事件处理或同步布局等问题。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">页面首屏 4 秒，Network 显示 HTML 与图片都在 1 秒内下载完成，Performance 显示主线程有 2.5 秒的长任务。请给出诊断与两条修复方案。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>下载不是瓶颈，主线程被长任务占用，导致解析、布局与首次绘制被推迟。方案：① 把非关键脚本改为 defer/async 或移到首屏之后；② 拆分长任务（分批处理、requestIdleCallback、Web Worker）；③ 减少首屏 DOM 数量与复杂 CSS；④ 若长任务来自第三方脚本，延迟加载或移除。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>多进程、DOM/CSSOM、渲染流水线、关键渲染路径、主线程、存储。</li>
+        <li><strong>必须记住：</strong>CSS 阻塞渲染、script 阻塞解析、defer 按序、async 无序。</li>
+        <li><strong>必须理解：</strong>布局与绘制的代价差异；长任务如何推迟交互响应。</li>
+        <li><strong>必须能做：</strong>用 Performance 面板定位长任务与 LCP，修复一次布局偏移。</li>
+        <li><strong>下一章：</strong>HTML——给这条流水线提供正确、语义化的输入。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://web.dev/articles/critical-rendering-path" target="_blank" rel="noopener">web.dev: Critical Rendering Path</a>（Google）——DOM/CSSOM 到绘制的分步解释。</li>
+        <li><a href="https://developer.chrome.com/docs/performance" target="_blank" rel="noopener">Chrome Developers: Performance</a>——Performance 面板与长任务分析。</li>
+        <li><a href="https://html.spec.whatwg.org/multipage/parsing.html" target="_blank" rel="noopener">WHATWG HTML: Parsing</a>——解析算法与错误恢复的规范定义。</li>
+        <li><a href="https://web.dev/articles/vitals" target="_blank" rel="noopener">web.dev: Web Vitals</a>——LCP、INP、CLS 的定义与阈值。</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/Performance/How_browsers_work" target="_blank" rel="noopener">MDN: How browsers work</a>——导航、解析、渲染的概览。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

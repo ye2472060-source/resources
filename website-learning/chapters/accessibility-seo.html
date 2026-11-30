@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 无障碍、兼容性与技术 SEO · 网站开发与技术基础</title>
+<meta name="description" content="WCAG 2.2 与 POUR 原则、键盘与屏幕阅读器、ARIA 使用边界、渐进增强与浏览器兼容，以及抓取、索引、canonical、结构化数据与数据测量。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/accessibility-seo.html" data-title="无障碍、兼容性与技术 SEO">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 16</p>
+      <h1>无障碍、兼容性与技术 SEO</h1>
+      <p class="lede">一个网站「能用」，不只是鼠标用户能看到。它还要能被键盘操作、被屏幕阅读器朗读、在旧设备上降级可用，并被搜索引擎正确抓取与理解。这三件事共享同一个前提：结构清晰、语义正确。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>4–5 小时</li>
+        <li><span>前置知识</span>模块 06、12、15</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>解释 WCAG 2.2 的 POUR 原则、A/AA/AAA 等级与常见成功准则。</li>
+        <li>用键盘与屏幕阅读器完成一次真实页面的操作审计。</li>
+        <li>正确使用原生元素与 ARIA，避免「加了很多 ARIA 反而更难用」。</li>
+        <li>用渐进增强与特性检测处理浏览器差异，而不是依赖 UA 判断。</li>
+        <li>说明搜索引擎抓取、渲染与索引的流程，配置 robots、sitemap 与 canonical。</li>
+        <li>用 Search Console 与真实数据验证 SEO 改动，而不是只看排名。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 06 的语义化 HTML、模块 12 的部署与 HTTPS、模块 15 的 Core Web Vitals。无障碍与 SEO 的很多问题，本质是 HTML 结构问题。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-无障碍Accessibility--a11y">无障碍（Accessibility / a11y）</h3>
+      <p>无障碍指让不同能力、不同设备、不同情境下的用户都能感知、理解、操作网站。它服务的不只是视障用户：还有听障、肢体障碍、认知障碍、老年人、临时受伤者，以及在强光、嘈杂环境或慢网络下使用的人。</p>
+      <p>它不是「额外功能」，而是质量属性。语义化 HTML、键盘可达、足够对比度、清晰错误提示，这些同时改善普通用户体验与 SEO。</p>
+
+      <h3 id="s-WCAG-22-与-POUR">WCAG 2.2 与 POUR</h3>
+      <p>WCAG（Web Content Accessibility Guidelines）是 W3C 的无障碍标准。2.2 版于 2023-10-05 成为正式推荐标准，现行 86 项成功准则（2.2 新增 9 项、移除已过时的 4.1.1「解析」），分 A、AA、AAA 三个符合等级。通常的法律与采购要求以 AA 为目标。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>表 16-1 POUR 四原则</caption>
+          <thead><tr><th>原则</th><th>含义</th><th>典型要求</th></tr></thead>
+          <tbody>
+            <tr><td>可感知 Perceivable</td><td>信息不能只以一种感官呈现</td><td>图片 alt、字幕、足够对比度、可缩放</td></tr>
+            <tr><td>可操作 Operable</td><td>所有操作都能用多种方式完成</td><td>键盘可达、焦点可见、目标足够大、无 seizures</td></tr>
+            <tr><td>可理解 Understandable</td><td>内容与操作可预测</td><td>清晰标签、错误提示、一致导航、语言声明</td></tr>
+            <tr><td>健壮 Robust</td><td>能被不同辅助技术解析</td><td>正确语义、name/role/value、兼容未来工具</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>2.2 中与建站最相关的几项：焦点不被固定元素完全遮挡（2.4.11 AA）、拖拽操作要有单点替代（2.5.7 AA）、触控目标至少 24×24 CSS 像素（2.5.8 AA）、帮助入口位置一致（3.2.6 A）、不要求重复输入（3.3.7 A）、登录不强制认知测试（3.3.8 AA）。</p>
+
+      <h3 id="s-辅助技术与语义">辅助技术与语义</h3>
+      <p>屏幕阅读器依赖浏览器暴露的无障碍树（accessibility tree），而这棵树主要由 DOM 语义生成。<code>button</code> 会被宣布为「按钮」，<code>div onclick</code> 不会；<code>label</code> 会给输入框名称，placeholder 不会可靠地成为名称。ARIA 可以补充语义，但不能凭空创造行为。</p>
+
+      <h3 id="s-渐进增强Progressive-Enhancement">渐进增强（Progressive Enhancement）</h3>
+      <p>先保证基础 HTML 可用，再用 CSS 增强视觉，用 JavaScript 增强交互。这样在脚本失败、旧浏览器、慢网络下，核心任务仍能完成。与之相对的「优雅降级」从完整体验出发，逐步削减；两者都强调「基础可用」，而不是「只有最新浏览器才能用」。</p>
+
+      <h3 id="s-技术-SEO">技术 SEO</h3>
+      <p>SEO 分内容与技术在先：内容决定相关性，技术决定「能否被正确抓取、渲染、索引与理解」。技术 SEO 的工作对象是 URL 结构、状态码、robots、sitemap、canonical、结构化数据、内链、移动适配与性能。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-无障碍审计的四个动作">无障碍审计的四个动作</h3>
+      <ol>
+        <li><strong>只用键盘：</strong>Tab 能否到达所有交互？焦点是否可见？顺序是否合理？有没有键盘陷阱？</li>
+        <li><strong>看结构：</strong>关闭 CSS 后内容顺序是否仍合理？标题层级是否连续？landmark（header/nav/main/footer）是否齐全？</li>
+        <li><strong>听一遍：</strong>用 VoiceOver（macOS/iOS）或 NVDA（Windows）浏览首页与表单，听图片 alt、按钮名称、错误提示是否可理解。</li>
+        <li><strong>自动扫描：</strong>用 axe DevTools 或 Lighthouse 跑一遍，修掉可自动检测的问题，再回到人工验证。</li>
+      </ol>
+      <p>自动工具通常只能发现 30%–50% 的问题：它能查缺少 alt、对比度、标签，但无法判断 alt 是否准确、焦点顺序是否合乎逻辑、错误提示是否有帮助。人工测试不可省略。</p>
+
+      <h3 id="s-ARIA-的五条规则简化">ARIA 的五条规则（简化）</h3>
+      <ul>
+        <li>能用原生元素就用原生元素；<code>button</code> 胜过 <code>div role="button"</code>。</li>
+        <li>不要改变原生语义：给 <code>h1</code> 加 <code>role="button"</code> 会让标题消失。</li>
+        <li>所有可交互的 ARIA 控件必须可用键盘操作。</li>
+        <li>不要给可见内容加 <code>aria-hidden="true"</code>，除非它确实应从无障碍树移除。</li>
+        <li>可交互元素必须有可访问名称：文本、<code>aria-label</code> 或 <code>aria-labelledby</code>。</li>
+      </ul>
+      <p>动态内容（表单错误、搜索建议、消息提示）用 <code>aria-live="polite"</code> 通知屏幕阅读器，但不要滥用，否则每次更新都会打断用户。模态对话框要管理焦点：打开时移入、关闭时归还、背景不可聚焦。</p>
+
+      <h3 id="s-对比度与触控目标">对比度与触控目标</h3>
+      <p>正文与背景至少 4.5:1；大字号（约 18pt 或 14pt 粗体）至少 3:1；图标、边框、焦点指示等非文本内容至少 3:1。触控目标建议至少 24×24 CSS 像素（2.5.8 AA），移动端更推荐 44×44。用 DevTools 的对比度检查器验证，不要凭肉眼。</p>
+
+      <h3 id="s-兼容性特性检测而不是浏览器猜测">兼容性：特性检测，而不是浏览器猜测</h3>
+      <pre data-lang="javascript"><code>if ("container" in document.documentElement.style) {
+  // 支持容器查询
+} else {
+  // 回退到媒体查询
+}
+
+// CSS 侧用 @supports
+@supports (display: grid) {
+  .layout { display: grid; }
+}</code></pre>
+      <p>UA 判断容易过期且可伪造；特性检测直接问「当前环境是否支持这个能力」。新特性采用「渐进增强」：不支持的浏览器得到可用的基础版，支持的得到增强版。用 caniuse 或 Baseline 了解支持范围，但不要假设所有用户都在最新 Chrome。</p>
+
+      <h3 id="s-搜索引擎如何处理一个页面">搜索引擎如何处理一个页面</h3>
+      <figure class="figure">
+        <svg viewBox="0 0 720 270" role="img" aria-label="搜索引擎流程：发现 URL、抓取、渲染、索引、排序与展示">
+          <defs>
+            <marker id="s1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path></marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <g>
+              <rect x="16" y="70" width="118" height="62" rx="7" fill="#eff6ff" stroke="#bfdbfe"></rect>
+              <text x="75" y="96" font-size="11.5" fill="#172033" font-weight="600" text-anchor="middle">发现 URL</text>
+              <text x="75" y="114" font-size="9.5" fill="#64748b" text-anchor="middle">链接 / sitemap</text>
+            </g>
+            <g>
+              <rect x="158" y="70" width="118" height="62" rx="7" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="217" y="96" font-size="11.5" fill="#172033" font-weight="600" text-anchor="middle">抓取</text>
+              <text x="217" y="114" font-size="9.5" fill="#64748b" text-anchor="middle">robots / 状态码</text>
+            </g>
+            <g>
+              <rect x="300" y="70" width="118" height="62" rx="7" fill="#ffffff" stroke="#cbd5e1"></rect>
+              <text x="359" y="96" font-size="11.5" fill="#172033" font-weight="600" text-anchor="middle">渲染</text>
+              <text x="359" y="114" font-size="9.5" fill="#64748b" text-anchor="middle">执行 JS / 构建 DOM</text>
+            </g>
+            <g>
+              <rect x="442" y="70" width="118" height="62" rx="7" fill="#ecfdf5" stroke="#99f6e4"></rect>
+              <text x="501" y="96" font-size="11.5" fill="#172033" font-weight="600" text-anchor="middle">索引</text>
+              <text x="501" y="114" font-size="9.5" fill="#64748b" text-anchor="middle">canonical / 去重</text>
+            </g>
+            <g>
+              <rect x="584" y="70" width="118" height="62" rx="7" fill="#fffbeb" stroke="#fde68a"></rect>
+              <text x="643" y="96" font-size="11.5" fill="#172033" font-weight="600" text-anchor="middle">排序与展示</text>
+              <text x="643" y="114" font-size="9.5" fill="#64748b" text-anchor="middle">相关性 / 体验</text>
+            </g>
+            <g stroke="#94a3b8" stroke-width="1.4" marker-end="url(#s1)">
+              <line x1="134" y1="101" x2="154" y2="101"></line>
+              <line x1="276" y1="101" x2="296" y2="101"></line>
+              <line x1="418" y1="101" x2="438" y2="101"></line>
+              <line x1="560" y1="101" x2="580" y2="101"></line>
+            </g>
+            <text x="16" y="176" font-size="10.5" fill="#64748b">任何一步失败，页面都可能「不被收录」：robots 阻止抓取、403/5xx 阻止访问、JS 渲染失败导致空页面、canonical 指错导致重复。</text>
+            <text x="16" y="198" font-size="10.5" fill="#94a3b8">抓取是发现，索引是入库，排序才是排名。三者的排查工具与修复方式不同。</text>
+            <text x="16" y="228" font-size="10.5" fill="#94a3b8">技术 SEO 不能弥补内容缺失；但它能让好内容有机会被正确理解。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 16-1</b> 搜索引擎的五步流程。SPA 最常见的问题是「渲染后才有内容」，而抓取预算有限。</figcaption>
+      </figure>
+
+      <h3 id="s-抓取索引与规范化">抓取、索引与规范化</h3>
+      <p><strong>robots.txt</strong> 放在站点根目录，告诉爬虫哪些路径不要抓；它是建议，不是访问控制，不能用来保护后台。阻止抓取不等于阻止索引：如果其他页面链接了该 URL，搜索引擎仍可能收录一个没有摘要的条目。真正要排除页面，用 <code>noindex</code>（且不要同时被 robots 阻止，否则爬虫看不到 noindex）。</p>
+      <p><strong>sitemap.xml</strong> 帮助发现 URL，尤其对孤立页面、新站点与大量内容有效；它不保证收录，也不提升排名。提交到 Search Console 后看「已发现—已抓取—已编入索引」的状态。</p>
+      <p><strong>canonical</strong> 声明规范 URL，用于合并重复内容信号。它应指向自身或真正的主版本，必须可公开访问、返回 200。分页、筛选参数、打印版是常见重复来源；用 canonical、<code>noindex</code> 或参数处理规则解决，而不是让多个版本互相竞争。</p>
+
+      <h3 id="s-结构化数据与元信息">结构化数据与元信息</h3>
+      <pre data-lang="html"><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "网站开发与技术基础",
+  "datePublished": "2026-11-30",
+  "author": { "@type": "Organization", "name": "示例" }
+}
+&lt;/script&gt;</code></pre>
+      <p>结构化数据用 schema.org 词汇描述内容类型，帮助搜索引擎理解页面，可能生成富结果，但不保证展示。它必须与可见内容一致，否则可能被视为垃圾信息。标题（<code>title</code>）与描述（<code>meta description</code>）影响点击率，但不是直接排名因素；描述应准确概括页面，而不是堆关键词。</p>
+
+      <h3 id="s-多语言移动端与性能">多语言、移动端与性能</h3>
+      <p>多语言站点用 <code>hreflang</code> 声明语言与地区版本，并在每个版本中互相引用；不要只依赖 IP 跳转，用户与爬虫都可能被误判。移动端使用响应式设计，避免独立的 <code>m.</code> 站点造成内容分叉。Core Web Vitals 是页面体验信号之一，但不是排名的唯一因素。</p>
+
+      <h3 id="s-数据测量与隐私">数据测量与隐私</h3>
+      <p>Search Console 提供查询、展示、点击、覆盖率与 Core Web Vitals 数据；GA4 提供行为与转化。两者口径不同：Search Console 的「展示」不等于广告曝光，「点击」也不等于站内会话。不要用一个工具的数字去否定另一个。</p>
+      <p>部署分析工具前要明确：收集什么、为什么收集、保存多久、谁能访问。涉及个人信息时遵守适用法律与隐私政策，提供同意机制，避免把敏感数据发送给第三方。数据最小化既是合规要求，也是安全实践。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>无障碍依赖模块 06 的语义结构与模块 08 的键盘事件；兼容性依赖模块 05 的渲染与模块 07 的渐进增强；SEO 依赖模块 12 的 HTTPS/状态码、模块 15 的性能与模块 04 的重定向语义。三者共享一条主线：让机器与人都能正确理解页面。</p>
+      <p>一个常见误区：把 SEO 当成「加关键词」。现代搜索引擎更依赖内容质量、链接关系与页面体验；技术 SEO 只负责清除障碍，不负责让差内容变好。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1React-单页应用上线三个月搜索引擎只收录了首页">案例 1：React 单页应用上线三个月，搜索引擎只收录了首页</h3>
+      <p>站点用客户端渲染，所有内容由 JS 在浏览器里生成。抓取工具拿到的是空 <code>&lt;div id="root"&gt;&lt;/div&gt;</code>，虽然搜索引擎能执行 JS，但渲染排队、超时与内链缺失导致大部分路由未被发现。</p>
+      <p>修复：改用 SSR/SSG 输出完整 HTML；为每个页面提供独立 URL 与 <code>title</code>/<code>description</code>；在首页加可抓取的内链；提交 sitemap；用 URL 检查工具请求渲染。上线后索引量逐步恢复。结论：不要把「能被渲染」当成「一定会被索引」。</p>
+
+      <h3 id="s-案例-2表单只有-placeholder没有-label">案例 2：表单只有 placeholder，没有 label</h3>
+      <p>视觉上输入框内有「邮箱」提示，看起来没问题。但用户输入后提示消失，屏幕阅读器读不出字段名称，语音控制用户也无法用「点击邮箱」定位。自动审计报「表单元素缺少可访问名称」。</p>
+      <p>修复：加 <code>&lt;label for="email"&gt;邮箱&lt;/label&gt;</code>，placeholder 只作为格式示例；错误提示用 <code>aria-describedby</code> 关联到输入框，并在提交后把焦点移到第一个错误字段。视觉不变，可用性显著提升。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 16-1 · 无障碍与索引双审计</header>
+        <div>
+          <h4>目标</h4>
+          <p>用键盘、屏幕阅读器与自动工具完成一次审计，并检查站点的抓取与索引配置。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>你的站点或任意公开站点；Chrome + axe DevTools；NVDA 或 VoiceOver。</li>
+            <li>Google Search Console（自有站点）或 <code>site:</code> 查询做粗略观察。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>只用 Tab/Shift+Tab/Enter/Space 完成「打开导航 → 进入一篇文章 → 提交表单」。</li>
+            <li>记录焦点是否可见、顺序是否合理、是否有元素被固定头部遮挡。</li>
+            <li>用屏幕阅读器听首页与表单，记录图片 alt、按钮名称与错误提示是否清楚。</li>
+            <li>运行 axe，按严重级别修复：缺 label、对比度、标题层级、landmark。</li>
+            <li>查看 <code>robots.txt</code> 与 <code>sitemap.xml</code>，确认没有误屏蔽关键路径。</li>
+            <li>用 Rich Results Test 验证一处 JSON-LD；用 URL 检查工具查看渲染后的 HTML。</li>
+            <li>在 Search Console 查看索引覆盖率，列出「已发现但未编入索引」的页面并分析原因。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>键盘可完成核心任务；axe 无严重问题；sitemap 可访问且包含主要页面；关键页面能被索引。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>至少修复 3 个无障碍问题，并有前后对比。</li>
+            <li>能解释一个页面「未编入索引」的具体原因。</li>
+            <li>结构化数据与页面可见内容一致。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>焦点看不见：</strong>全局 <code>outline: none</code> 未提供替代，加 <code>:focus-visible</code> 样式。</li>
+            <li><strong>robots 阻止了 CSS/JS：</strong>导致无法渲染，放行静态资源。</li>
+            <li><strong>canonical 指向 404：</strong>检查主版本 URL 与协议/域名。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>页面不被收录</td><td>robots 阻止、noindex、5xx、重复内容</td><td>URL 检查、覆盖率报告</td><td>逐项修复抓取与索引障碍</td></tr>
+            <tr><td>收录了不该收录的页面</td><td>参数页、后台、测试站</td><td><code>site:</code> 查询</td><td><code>noindex</code> 或访问控制，勿只靠 robots</td></tr>
+            <tr><td>改了标题排名没变</td><td>标题只是众多因素之一</td><td>看查询与点击数据</td><td>关注内容与意图匹配，不迷信单一改动</td></tr>
+            <tr><td>键盘无法操作</td><td>div 模拟控件、焦点被移除</td><td>Tab 测试</td><td>用原生元素，补 focus 样式</td></tr>
+            <tr><td>屏幕阅读器读不出图表</td><td>只有图片，无替代说明</td><td>听一遍</td><td>提供 alt、数据表或文字摘要</td></tr>
+            <tr><td>对比度不足</td><td>浅灰字、彩色背景</td><td>DevTools 对比度检查</td><td>提高对比度到 4.5:1</td></tr>
+            <tr><td>新 CSS 在旧浏览器失效</td><td>用了未支持的特性且无回退</td><td>caniuse / 真机</td><td><code>@supports</code> 回退，渐进增强</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">WCAG 的 POUR 四原则是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>可感知（Perceivable）、可操作（Operable）、可理解（Understandable）、健壮（Robust）。它们分别关注信息呈现、操作方式、认知负担与技术兼容。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">robots.txt 能阻止页面被索引吗？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>不能可靠阻止。robots.txt 只阻止抓取；若页面被其他站链接，仍可能以「无摘要」形式被索引。要排除页面，应返回 <code>noindex</code>，且不要同时用 robots 阻止抓取，否则爬虫看不到 noindex。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">canonical 的作用是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>声明页面的规范 URL，把重复或近似内容的信号合并到主版本，避免多个 URL 互相竞争。它应指向可访问、返回 200 的首选地址。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">为什么「div + onclick」不如 <code>button</code>？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>button 自带可聚焦、键盘触发（Enter/Space）、按钮语义与禁用状态；div 需要手动补 tabindex、role、键盘事件与样式，容易遗漏，且辅助技术可能无法正确宣布。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">一个页面在浏览器里能看到内容，但 Search Console 显示「已抓取，未编入索引」。可能原因有哪些？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>内容质量或重复度高、页面价值不足；canonical 指向别处；noindex；渲染后内容为空；内部链接少、站点权重低；抓取预算有限。先确认渲染 HTML 与 canonical/noindex，再评估内容与内链。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">团队想用「只在 JavaScript 里插入内容」的方式做 SEO 落地页，并要求一周内看到收录。你会怎么建议？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>不建议把收录押在客户端渲染上。改为 SSR/SSG 输出完整 HTML，确保标题、正文、内链在初始响应中可见；保留 JS 增强交互；提交 sitemap 与 URL 检查；一周内收录无法保证，取决于抓取与评估。把「可抓取、可渲染、可理解」作为验收标准，而不是承诺时间。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>WCAG 2.2 / POUR / A-AA-AAA、辅助技术与无障碍树、渐进增强、抓取-渲染-索引。</li>
+        <li><strong>必须记住：</strong>对比度 4.5:1、触控目标 24×24、robots 不是访问控制、canonical 指向主版本。</li>
+        <li><strong>必须理解：</strong>语义与结构同时服务无障碍和 SEO；自动工具只能覆盖一部分问题。</li>
+        <li><strong>必须能做：</strong>用键盘完成核心任务，修 3 个无障碍问题，检查 sitemap 与索引状态。</li>
+        <li><strong>课程终点：</strong>回到综合项目，把 16 个模块的知识落到一个真实站点上。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2</a>（W3C，2023-10-05）——成功准则的权威文本。</li>
+        <li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/" target="_blank" rel="noopener">What's New in WCAG 2.2</a>——9 项新准则与移除项的解释。</li>
+        <li><a href="https://www.w3.org/WAI/tutorials/" target="_blank" rel="noopener">W3C WAI Tutorials</a>——表单、图片、表格、导航的可访问实践。</li>
+        <li><a href="https://developers.google.com/search/docs/essentials" target="_blank" rel="noopener">Google Search Essentials</a>——抓取、索引与内容政策的基础要求。</li>
+        <li><a href="https://schema.org/" target="_blank" rel="noopener">schema.org</a>——结构化数据词汇表。</li>
+        <li><a href="https://web.dev/learn/accessibility" target="_blank" rel="noopener">web.dev: Learn Accessibility</a>——面向开发者的无障碍课程。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

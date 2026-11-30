@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>综合项目：从零上线一个网站 · 网站开发与技术基础</title>
+<meta name="description" content="12 步完成一个真实网站项目：选型、域名、DNS、主机、页面、响应式、HTTPS、测试、安全性能、备份、上线检查与技术文档。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="projects/website-project.html" data-title="综合项目：从零上线一个网站">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">实践 · 综合项目</p>
+      <h1>从零上线一个网站</h1>
+      <p class="lede">把 16 个模块串成一个可交付的项目：为一家摄影工作室搭建 5 页官网，含作品集与联系表单，绑定自有域名，启用 HTTPS，完成安全、性能与备份检查。每一步都有验收标准，做不完就不进入下一步。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>20–30 小时</li>
+        <li><span>前置</span>模块 01–14</li>
+        <li><span>交付</span>可访问站点 + 技术文档 + 备份</li>
+      </ul>
+    </header>
+
+    <section id="brief">
+      <h2 id="s-项目说明">项目说明</h2>
+      <p><strong>客户：</strong>Lumen Studio，一家两人摄影工作室。<strong>目标：</strong>展示作品、说明服务与报价区间、让潜在客户提交咨询。<strong>约束：</strong>预算有限，无专职技术人员，内容每月更新 1–2 次，主要访问者来自手机。</p>
+      <p><strong>页面：</strong>首页（主打作品 + 服务概览）、作品集（12 张图，可筛选）、服务与报价、关于、联系（表单 + 地图/地址）。<strong>非功能要求：</strong>手机首屏 ≤ 3 秒、HTTPS 无警告、表单可送达、备份可恢复、通过基础无障碍检查。</p>
+
+      <h3 id="s-三条技术路线选一条执行">三条技术路线，选一条执行</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>路线</th><th>技术</th><th>适合</th><th>本项目建议</th></tr></thead>
+          <tbody>
+            <tr><td>A 静态自建</td><td>HTML/CSS/JS + 静态托管 + 无服务器表单</td><td>想练前端与部署、内容更新不频繁</td><td>推荐作为默认路线</td></tr>
+            <tr><td>B WordPress</td><td>PHP + MySQL + 主题 + 表单插件</td><td>客户要自己改内容、后续加博客</td><td>想练 CMS 选 B</td></tr>
+            <tr><td>C Shopify</td><td>SaaS + Liquid（仅电商场景）</td><td>要卖作品/接单收款</td><td>本项目不卖货，不选；若加电商再评估</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info">
+        <p><strong>交付物：</strong>① 可公开访问的站点；② 域名与 DNS 记录清单；③ 部署与回滚说明；④ 备份文件及恢复记录；⑤ 上线检查表；⑥ 一页技术说明文档。没有文档的项目视为未完成。</p>
+      </div>
+    </section>
+
+    <section id="step1">
+      <h2 id="s-步骤-1--确定网站类型与技术方案">步骤 1 · 确定网站类型与技术方案</h2>
+      <p>先写一页需求，而不是先打开编辑器。列出页面、内容类型、更新频率、访问设备、是否需要登录/支付、预算与时间。根据这些约束选路线，并写下「不做什么」——例如本期不做在线预约、不做多语言。</p>
+      <ol>
+        <li>列出 5 个页面与每页的目标（展示、说服、转化）。</li>
+        <li>确定内容来源：谁提供文字与图片，格式与尺寸要求。</li>
+        <li>按「更新频率 × 技术能力」选路线：客户要自己改 → WordPress；否则静态站。</li>
+        <li>画出站点结构图与主导航，确定 URL 规则（如 <code>/work/</code>、<code>/contact/</code>）。</li>
+        <li>写下验收标准：性能、HTTPS、表单、无障碍、备份。</li>
+      </ol>
+      <p><strong>验收：</strong>能用 200 字说明「为什么选这条路线」，并列出至少两条被排除的方案及原因。</p>
+      <p><strong>常见错误：</strong>先选技术再想需求；把「以后可能要」的功能全放进第一期，导致上线延期。</p>
+    </section>
+
+    <section id="step2">
+      <h2 id="s-步骤-2--注册或准备域名">步骤 2 · 注册或准备域名</h2>
+      <p>域名是品牌资产，优先短、易拼、与业务相关。准备 <code>lumenstudio.com</code> 作为主域，<code>www</code> 作为别名；如果面向中国大陆主机，还需完成 ICP 备案（以主机商要求为准）。</p>
+      <ol>
+        <li>在注册商查询可用性，比较续费价格与转移政策，避免「首年便宜、续费很贵」。</li>
+        <li>开启域名锁定与双因素认证，防止被盗转移。</li>
+        <li>填写真实 WHOIS 信息（或使用合规的隐私保护）。</li>
+        <li>确定规范域名（裸域或 <code>www</code>），另一个做 301。</li>
+        <li>记录注册商、到期日、DNS 服务商、账号负责人。</li>
+      </ol>
+      <p><strong>验收：</strong>域名可解析、到期日已加入提醒、注册商账号开启 MFA。</p>
+      <p><strong>常见错误：</strong>只注册 <code>.com</code> 却用 <code>.cn</code> 宣传；忘记续费导致被抢注；注册商与 DNS 服务商混淆（见模块 03）。</p>
+    </section>
+
+    <section id="step3">
+      <h2 id="s-步骤-3--理解并配置-DNS">步骤 3 · 理解并配置 DNS</h2>
+      <p>把域名指向托管平台。静态托管通常给一个 CNAME 或 A 记录；VPS 用 A/AAAA。先设 TTL 300 秒，便于调整。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>名称</th><th>类型</th><th>值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>@</code></td><td>A</td><td>托管平台给的 IPv4</td><td>裸域</td></tr>
+            <tr><td><code>www</code></td><td>CNAME</td><td><code>lumenstudio.com.</code></td><td>别名，注意末尾的点</td></tr>
+            <tr><td><code>@</code></td><td>MX</td><td>邮件服务商</td><td>如需企业邮箱</td></tr>
+            <tr><td><code>@</code></td><td>TXT</td><td>SPF / 验证值</td><td>按邮件或平台要求</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>验收：</strong><code>dig +short lumenstudio.com</code> 返回预期 IP；<code>dig www.lumenstudio.com</code> 返回别名或目标；HTTP 与 HTTPS 都能访问（或正确跳转）。</p>
+      <p><strong>常见错误：</strong>裸域填 CNAME 被拒；只配一条记录导致 <code>www</code> 打不开；改完立刻断言「没生效」（TTL 未过期）。</p>
+    </section>
+
+    <section id="step4">
+      <h2 id="s-步骤-4--选择主机或建站平台">步骤 4 · 选择主机或建站平台</h2>
+      <p>按路线选：静态站选静态托管（自带 CDN 与 TLS）；WordPress 选支持 PHP 8.3+、MySQL 8.4+/MariaDB 10.11+ 的主机；不要为了省几美元选无法升级 PHP 的廉价空间。</p>
+      <ul>
+        <li><strong>静态托管：</strong>看是否支持自定义域、自动 HTTPS、回滚、构建钩子、带宽限制。</li>
+        <li><strong>VPS：</strong>看机房位置、快照、带宽、备份、控制台救援。</li>
+        <li><strong>WordPress 主机：</strong>看 PHP 版本、数据库版本、每日备份、缓存、staging 环境。</li>
+      </ul>
+      <p><strong>验收：</strong>能在测试域名或临时地址访问默认页；记录主机商、套餐、到期日、控制台账号（用密码管理器）。</p>
+      <p><strong>常见错误：</strong>买最便宜共享主机却跑重型页面构建器；忽略机房位置导致国内访问慢；没有确认备份是否包含数据库。</p>
+    </section>
+
+    <section id="step5">
+      <h2 id="s-步骤-5--搭建网站结构和页面">步骤 5 · 搭建网站结构和页面</h2>
+      <p>先内容后样式：把 5 页的真实文案、图片、联系方式准备好，再写 HTML。结构按模块 06：<code>header/nav/main/footer</code>，每页一个 <code>h1</code>，标题层级连续。作品集用列表，每项含图片、标题、分类。</p>
+      <ol>
+        <li>建立目录：<code>index.html</code>、<code>work/index.html</code>、<code>services.html</code>、<code>about.html</code>、<code>contact.html</code>、<code>assets/</code>。</li>
+        <li>抽出公共头部与页脚（静态站可用构建工具或手动保持一致）。</li>
+        <li>为图片写 <code>alt</code>、<code>width</code>/<code>height</code>，作品图提供多尺寸。</li>
+        <li>联系页表单：姓名、邮箱、拍摄类型、预算区间、留言；每项有 <code>label</code> 与 <code>name</code>。</li>
+        <li>加 <code>title</code> 与 <code>meta description</code>，每页不同。</li>
+        <li>用 W3C 验证器检查，修掉错误嵌套。</li>
+      </ol>
+      <p><strong>验收：</strong>关闭 CSS 后内容顺序合理；Tab 能走完导航与表单；无 404 资源；验证器无 error。</p>
+      <p><strong>常见错误：</strong>用图片代替文字标题；作品图没有尺寸导致跳动；表单控件漏 <code>name</code>。</p>
+    </section>
+
+    <section id="step6">
+      <h2 id="s-步骤-6--完成基础样式与响应式布局">步骤 6 · 完成基础样式与响应式布局</h2>
+      <p>建立设计变量（颜色、间距、字号），用 Grid 做页面骨架，用 Flex 做组件内部对齐。移动优先，在 320px 下先可用，再逐步增强。</p>
+      <ol>
+        <li>定义 <code>:root</code> 变量与基础排版，正文行高 1.6–1.75。</li>
+        <li>导航在窄屏折叠为菜单按钮，键盘可操作，展开后焦点可见。</li>
+        <li>作品集用 <code>repeat(auto-fit, minmax(240px, 1fr))</code>，图片 <code>aspect-ratio</code> 固定。</li>
+        <li>表单控件统一高度、间距与错误提示样式。</li>
+        <li>在 320 / 768 / 1440px 检查溢出、重叠、触控目标（≥ 44px）。</li>
+        <li>加 <code>prefers-reduced-motion</code> 与打印样式。</li>
+      </ol>
+      <p><strong>验收：</strong>三个宽度下无横向滚动；焦点轮廓清晰；对比度达到 4.5:1；移动端首屏不需要缩放。</p>
+      <p><strong>常见错误：</strong>固定宽度容器；用 <code>100vw</code> 导致滚动条溢出；为追求视觉效果把正文做成浅灰小字。</p>
+    </section>
+
+    <section id="step7">
+      <h2 id="s-步骤-7--配置-HTTPS">步骤 7 · 配置 HTTPS</h2>
+      <p>静态托管通常自动签发；VPS 用 Let's Encrypt。关键是验证证书链完整、HTTP 全部跳转、续期可用。</p>
+      <ol>
+        <li>为裸域与 <code>www</code> 都签发或绑定证书（或用其中一个跳转）。</li>
+        <li>配置 80 → 443 的 301，保留路径与查询参数。</li>
+        <li>检查证书链：<code>openssl s_client -connect 域名:443 -servername 域名 -showcerts</code>。</li>
+        <li>执行 <code>certbot renew --dry-run</code>（自建）或确认平台自动续期。</li>
+        <li>加 HSTS（先短 max-age，确认无混合内容后再延长）。</li>
+      </ol>
+      <p><strong>验收：</strong>浏览器无警告；<code>curl -I http://域名</code> 返回 301 到 HTTPS；证书剩余有效期 > 30 天；无混合内容报错。</p>
+      <p><strong>常见错误：</strong>只给 <code>www</code> 配证书；链不完整导致手机报错；开 HSTS 后才发现子域有 HTTP 服务。</p>
+    </section>
+
+    <section id="step8">
+      <h2 id="s-步骤-8--测试网站访问和表单">步骤 8 · 测试网站访问和表单</h2>
+      <p>测试不是「点一遍」。按设备、浏览器、网络与异常路径列表执行，并记录结果。</p>
+      <ul>
+        <li><strong>设备：</strong>iPhone Safari、Android Chrome、桌面 Chrome/Firefox/Edge，至少各一台/一次。</li>
+        <li><strong>网络：</strong>Wi-Fi、4G、弱网（DevTools 限速）。</li>
+        <li><strong>路径：</strong>首页 → 作品 → 服务 → 联系 → 提交；返回、刷新、前进后退。</li>
+        <li><strong>表单：</strong>空提交、格式错误、超长文本、重复提交、断网提交、成功后回退。</li>
+        <li><strong>异常：</strong>404 页面、服务器错误提示、图片加载失败。</li>
+      </ul>
+      <p><strong>验收：</strong>表单能送达指定邮箱/后台；用户能看到成功与失败反馈；无 JavaScript 报错；404 有友好页面。</p>
+      <p><strong>常见错误：</strong>只测自己的浏览器；表单只做前端校验；成功后刷新导致重复提交。</p>
+    </section>
+
+    <section id="step9">
+      <h2 id="s-步骤-9--检查安全性与页面性能">步骤 9 · 检查安全性与页面性能</h2>
+      <p>安全按模块 14 的清单：更新、权限、端口、备份、安全头、登录（如有）。性能按模块 15：先测 LCP、INP、CLS，再优化首屏图、阻塞资源与缓存。</p>
+      <ol>
+        <li><code>curl -I</code> 检查 HSTS、CSP、<code>X-Content-Type-Options</code>、<code>Referrer-Policy</code>。</li>
+        <li>Lighthouse 移动端跑一次，记录 LCP/CLS/TBT；PSI 看真实数据（如有）。</li>
+        <li>首屏图转 AVIF/WebP、设尺寸、加 <code>fetchpriority</code>；非首屏图 lazy。</li>
+        <li>压缩 CSS/JS，开启 Brotli，静态资源长缓存 + 哈希。</li>
+        <li>WordPress：删除无用插件/主题，开启缓存与登录限流，关闭 <code>WP_DEBUG</code>。</li>
+        <li>检查 <code>robots.txt</code> 没有误屏蔽 CSS/JS，提交 sitemap。</li>
+      </ol>
+      <p><strong>验收：</strong>移动端 LCP ≤ 2.5s（或较基线下降 30%）；CLS ≤ 0.1；无高危安全头缺失；后台无默认口令。</p>
+      <p><strong>常见错误：</strong>只看桌面分数；为了分数隐藏内容；CSP 直接强制导致页面挂掉。</p>
+    </section>
+
+    <section id="step10">
+      <h2 id="s-步骤-10--完成数据备份">步骤 10 · 完成数据备份</h2>
+      <p>备份要覆盖「恢复一个可用站点」所需的一切：文件、数据库、配置、证书私钥（加密）、DNS 记录导出。按 3-2-1 保存，并做一次真实恢复。</p>
+      <ol>
+        <li>静态站：打包站点目录与构建配置；WordPress：数据库 + <code>wp-content</code> + <code>wp-config.php</code>。</li>
+        <li>上传到异地对象存储，开启版本控制与生命周期；本地保留一份。</li>
+        <li>记录备份时间、大小、校验值、恢复步骤。</li>
+        <li>在测试目录恢复：导入数据库、改配置、访问验证。</li>
+        <li>设置每日/每周自动备份与失败告警。</li>
+      </ol>
+      <p><strong>验收：</strong>从备份恢复出的站点能正常打开、图片完整、表单可用；恢复耗时记录在案；备份文件不在 Web 根目录可被直接下载。</p>
+      <p><strong>常见错误：</strong>只备份文件不备份数据库；备份与站点在同一块磁盘；从不验证恢复。</p>
+    </section>
+
+    <section id="step11">
+      <h2 id="s-步骤-11--完成上线前检查">步骤 11 · 完成上线前检查</h2>
+      <p>用清单逐项确认，不凭记忆。把结果写进技术文档，作为交付证据。</p>
+      <ul class="checklist">
+        <li><b>域名</b>：A/CNAME 正确，<code>www</code> 与裸域只有一个规范地址，另一端 301。</li>
+        <li><b>HTTPS</b>：证书有效、链完整、自动续期、HTTP 全跳转、无混合内容。</li>
+        <li><b>页面</b>：5 页可访问，导航与页脚链接无 404，标题与描述唯一。</li>
+        <li><b>表单</b>：可送达、有成功/失败反馈、防重复提交、有垃圾过滤。</li>
+        <li><b>性能</b>：LCP/CLS 达标，图片压缩，缓存头正确，CDN 生效。</li>
+        <li><b>安全</b>：无默认口令，后台限流，插件/依赖最新，数据库未暴露。</li>
+        <li><b>备份</b>：自动备份运行，恢复演练通过。</li>
+        <li><b>监控</b>：可用性探针、证书到期提醒、错误告警至少各一项。</li>
+        <li><b>合规</b>：隐私政策、Cookie 提示（如使用分析）、备案（如适用）。</li>
+      </ul>
+      <p><strong>验收：</strong>清单全部打勾，或对未完成项写明原因、风险与补做时间。</p>
+    </section>
+
+    <section id="step12">
+      <h2 id="s-步骤-12--编写项目技术说明文档">步骤 12 · 编写项目技术说明文档</h2>
+      <p>文档的读者是「三个月后的你」和「接手的同事」。它不需要长，但必须能让人从零重建或排查。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>章节</th><th>必须包含</th></tr></thead>
+          <tbody>
+            <tr><td>概览</td><td>站点用途、页面清单、技术路线、负责人</td></tr>
+            <tr><td>架构</td><td>域名 → CDN/主机 → 应用 → 数据库/表单服务的链路图</td></tr>
+            <tr><td>域名与 DNS</td><td>注册商、DNS 服务商、记录表、TTL、到期日</td></tr>
+            <tr><td>部署</td><td>构建命令、发布步骤、回滚步骤、环境变量清单</td></tr>
+            <tr><td>证书</td><td>签发方式、续期方式、到期监控</td></tr>
+            <tr><td>备份</td><td>备份范围、频率、位置、恢复步骤、最近演练日期</td></tr>
+            <tr><td>运维</td><td>日志位置、监控项、常见故障与处理</td></tr>
+            <tr><td>变更记录</td><td>日期、变更、原因、验证人</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>验收：</strong>另一个人只读文档，能在 30 分钟内判断「站点挂在哪一层」，并找到回滚与恢复入口。</p>
+    </section>
+
+    <section id="final">
+      <h2 id="s-最终验收与常见故障">最终验收与常见故障</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>先查什么</th><th>常见原因</th></tr></thead>
+          <tbody>
+            <tr><td>域名打不开，IP 能开</td><td><code>dig +short</code></td><td>DNS 未生效、记录错误、TTL 未过期</td></tr>
+            <tr><td>全站 502</td><td>Nginx error.log、上游进程</td><td>应用未启动、端口错、崩溃</td></tr>
+            <tr><td>样式全丢</td><td>Network 中 CSS 状态</td><td>路径错误、MIME、CSP 拦截</td></tr>
+            <tr><td>证书警告</td><td><code>openssl s_client</code></td><td>过期、域名不匹配、链不完整</td></tr>
+            <tr><td>表单收不到</td><td>Network 请求与响应、服务端日志</td><td>缺 name、接口地址错、邮件进垃圾箱</td></tr>
+            <tr><td>更新后仍旧内容</td><td>响应头 <code>age</code>、CDN 状态</td><td>HTML 缓存、CDN 未刷新</td></tr>
+            <tr><td>手机布局错乱</td><td>320px 下逐元素检查宽度</td><td>固定宽度、100vw、长单词</td></tr>
+            <tr><td>备份恢复失败</td><td>版本、字符集、权限</td><td>备份不完整、数据库版本不匹配</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout tip">
+        <p><strong>交付判断：</strong>如果半年后客户要换主机、改域名、加一个页面，另一个人能依据文档独立完成，这个项目才算真正结束。上线只是开始。</p>
+      </div>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

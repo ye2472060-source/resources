@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 后端、服务器程序与 API · 网站开发与技术基础</title>
+<meta name="description" content="Web 服务器与应用服务器的分工、反向代理、路由与中间件、REST 与 JSON、Cookie/Session 与 JWT、同源策略与 CORS。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/backend-api.html" data-title="后端、服务器程序与 API">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 09</p>
+      <h1>后端、服务器程序与 API</h1>
+      <p class="lede">表单提交之后，数据并没有「进入网站」，而是进入一段运行在服务器上的程序：它校验、鉴权、读写数据库、调用第三方，再决定返回 HTML 还是 JSON。理解这段程序的结构，才能读懂接口文档、定位 4xx/5xx，并与后端有效协作。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>5–6 小时</li>
+        <li><span>前置知识</span>模块 04、08</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>区分 Web 服务器、应用服务器与反向代理，说明各自在请求链路中的位置。</li>
+        <li>描述一个请求从 Nginx 到应用、再到数据库的处理流程。</li>
+        <li>按 REST 风格设计资源与端点，选择正确的方法与状态码。</li>
+        <li>解释 Cookie/Session 与 Token 两种登录方案的区别与风险。</li>
+        <li>说明同源策略与 CORS 的工作方式，能读懂预检请求。</li>
+        <li>用 <code>curl</code> 调用 API，判断问题出在请求、鉴权还是服务端。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 04 的 HTTP 方法与状态码、模块 08 的 <code>fetch</code> 与异步。你需要知道请求由方法、路径、首部与体组成，响应由状态码与体组成。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-Web-服务器应用服务器与反向代理">Web 服务器、应用服务器与反向代理</h3>
+      <p><strong>Web 服务器</strong>擅长处理连接与静态文件：接收 TCP/TLS、解析 HTTP、返回文件、压缩、限流。Nginx、Apache、Caddy 是常见实现。<strong>应用服务器</strong>执行你的业务代码：路由、鉴权、模板渲染、JSON 序列化。Node.js、PHP-FPM、Gunicorn、Tomcat 属于这一类。</p>
+      <p><strong>反向代理</strong>是站在应用前面的一层：客户端以为它在和源站说话，实际由它转发。它负责终止 TLS、按路径分流、缓存、压缩、限制请求体、隐藏内网结构。生产环境很少让应用直接监听 80/443，而是 Nginx 监听公网，应用监听 <code>127.0.0.1:3000</code> 之类的本地端口。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>表 9-1 三类程序的分工</caption>
+          <thead><tr><th>角色</th><th>擅长</th><th>不擅长</th><th>典型软件</th></tr></thead>
+          <tbody>
+            <tr><td>Web 服务器</td><td>高并发连接、静态文件、TLS、压缩</td><td>业务逻辑、数据库访问</td><td>Nginx、Apache、Caddy</td></tr>
+            <tr><td>应用服务器</td><td>业务规则、模板、API、会话</td><td>直接暴露公网、海量静态文件</td><td>Node、PHP-FPM、Gunicorn</td></tr>
+            <tr><td>反向代理</td><td>转发、缓存、限流、灰度、隐藏后端</td><td>替代业务处理</td><td>Nginx、HAProxy、云负载均衡</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-路由控制器与中间件">路由、控制器与中间件</h3>
+      <p><strong>路由</strong>把「方法 + 路径」映射到处理函数，例如 <code>GET /posts/:id</code>。控制器接收请求、调用服务、返回响应。<strong>中间件</strong>是包裹在路由前后的通用逻辑：日志、请求 ID、身份解析、权限校验、限流、错误处理、CORS 头。</p>
+      <p>分层的目的不是「显得专业」，而是让职责可测试、可复用：鉴权逻辑写一次，所有接口受益；业务逻辑不依赖 HTTP，便于单元测试；数据访问集中在仓储层，换数据库时影响范围可控。</p>
+
+      <h3 id="s-APIREST-与-JSON">API、REST 与 JSON</h3>
+      <p>API 是系统之间约定好的调用接口。Web API 通常通过 HTTP 提供，用 JSON 交换数据。REST 是一种以资源为中心的接口风格：用 URI 标识资源，用 HTTP 方法表达动作，无状态，响应可缓存。它不是协议，也不是唯一正确风格；GraphQL、gRPC、RPC 风格各有适用场景。</p>
+      <p>JSON 是文本格式，支持对象、数组、字符串、数字、布尔与 null。它不支持注释、日期类型与二进制；日期通常用 ISO 8601 字符串，二进制用 Base64 或单独的 URL。</p>
+
+      <h3 id="s-认证与会话">认证与会话</h3>
+      <p><strong>Session</strong>：登录成功后，服务器创建会话记录（内存、Redis 或数据库），把会话 ID 放进 Cookie。后续请求带 Cookie，服务器查到会话即识别用户。优点是可在服务端随时失效；缺点是服务端要存储，跨机房需要共享。</p>
+      <p><strong>Token（如 JWT）</strong>：服务器签发一个自包含的令牌，里面带用户 ID、过期时间与签名。客户端在 <code>Authorization: Bearer</code> 中携带，服务器验签即可，无需查询会话。优点是水平扩展方便；缺点是难以主动撤销，泄露后风险高，且令牌内容默认可见（只是签名，不是加密）。</p>
+      <p>选择取决于场景：后台管理系统、单体应用优先 Session；跨域、移动端、多服务可用 Token，但必须配合短期过期、刷新令牌与撤销名单。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-一个请求如何被处理">一个请求如何被处理</h3>
+      <ol>
+        <li>Nginx 接收连接，完成 TLS，按 <code>server_name</code> 选择站点。</li>
+        <li>静态路径（<code>/assets/</code>）直接返回文件；其他路径 <code>proxy_pass</code> 到应用端口。</li>
+        <li>应用中间件记录日志、解析 Cookie/Authorization、限制请求体大小与频率。</li>
+        <li>路由匹配到控制器；控制器校验参数（类型、必填、范围），不信任前端校验。</li>
+        <li>服务层执行业务规则：权限、状态机、库存、幂等；需要数据时调用仓储层。</li>
+        <li>数据库执行查询或事务，返回记录；应用序列化为 JSON 或渲染模板。</li>
+        <li>响应经过 Nginx 压缩、加安全首部，返回客户端；错误由统一错误处理转成合适的状态码。</li>
+      </ol>
+
+      <figure class="figure">
+        <svg viewBox="0 0 720 330" role="img" aria-label="后端请求处理：浏览器经 Nginx 反向代理进入应用中间件、路由、控制器与服务层，再访问数据库">
+          <defs>
+            <marker id="k1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path></marker>
+          </defs>
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <rect x="16" y="118" width="108" height="66" rx="7" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="70" y="146" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">浏览器</text>
+            <text x="70" y="164" font-size="10" fill="#64748b" text-anchor="middle">fetch / 表单</text>
+
+            <rect x="152" y="104" width="120" height="94" rx="7" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <text x="212" y="128" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">Nginx</text>
+            <text x="212" y="146" font-size="10" fill="#64748b" text-anchor="middle">TLS 终止</text>
+            <text x="212" y="162" font-size="10" fill="#64748b" text-anchor="middle">静态文件</text>
+            <text x="212" y="178" font-size="10" fill="#64748b" text-anchor="middle">proxy_pass</text>
+
+            <rect x="304" y="30" width="246" height="248" rx="9" fill="#f8fafc" stroke="#cbd5e1"></rect>
+            <text x="427" y="50" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="middle">应用服务器（业务代码）</text>
+
+            <g fill="#ffffff" stroke="#e2e8f0">
+              <rect x="322" y="62" width="210" height="34" rx="5"></rect>
+              <rect x="322" y="106" width="210" height="34" rx="5"></rect>
+              <rect x="322" y="150" width="210" height="34" rx="5"></rect>
+              <rect x="322" y="194" width="210" height="34" rx="5"></rect>
+            </g>
+            <g font-size="10.5" fill="#334155" text-anchor="middle">
+              <text x="427" y="84">中间件：日志 / 鉴权 / 限流</text>
+              <text x="427" y="128">路由：方法 + 路径匹配</text>
+              <text x="427" y="172">控制器：校验参数、组织响应</text>
+              <text x="427" y="216">服务层：业务规则 / 事务</text>
+            </g>
+            <text x="427" y="252" font-size="10" fill="#94a3b8" text-anchor="middle">数据访问（Repository / ORM）</text>
+
+            <rect x="596" y="118" width="108" height="66" rx="7" fill="#ecfdf5" stroke="#99f6e4"></rect>
+            <text x="650" y="146" font-size="12" fill="#172033" font-weight="600" text-anchor="middle">数据库</text>
+            <text x="650" y="164" font-size="10" fill="#64748b" text-anchor="middle">查询 / 事务</text>
+
+            <g stroke="#94a3b8" stroke-width="1.4" marker-end="url(#k1)">
+              <line x1="124" y1="151" x2="148" y2="151"></line>
+              <line x1="272" y1="151" x2="300" y2="151"></line>
+              <line x1="550" y1="151" x2="592" y2="151"></line>
+            </g>
+            <path d="M650 190 C650 240 427 250 427 246" fill="none" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#k1)"></path>
+            <text x="18" y="300" font-size="10.5" fill="#64748b">错误处理应在中间件统一兜底：参数错误 → 400/422，未登录 → 401，无权限 → 403，未找到 → 404，异常 → 500。</text>
+            <text x="18" y="318" font-size="10.5" fill="#94a3b8">应用只监听本地端口，公网流量必须经过反向代理，避免绕过 TLS、限流与安全首部。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 9-1</b> 请求穿过代理与应用分层的路径。分层越清楚，越容易定位「错在哪一层」。</figcaption>
+      </figure>
+
+      <h3 id="s-REST-端点设计以留言板为例">REST 端点设计：以留言板为例</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>路径</th><th>语义</th><th>成功状态</th></tr></thead>
+          <tbody>
+            <tr><td>GET</td><td><code>/api/v1/messages?page=2</code></td><td>分页列出留言</td><td>200</td></tr>
+            <tr><td>GET</td><td><code>/api/v1/messages/42</code></td><td>获取单条留言</td><td>200 / 404</td></tr>
+            <tr><td>POST</td><td><code>/api/v1/messages</code></td><td>创建留言</td><td>201 + Location</td></tr>
+            <tr><td>PATCH</td><td><code>/api/v1/messages/42</code></td><td>修改内容或状态</td><td>200 / 403 / 404</td></tr>
+            <tr><td>DELETE</td><td><code>/api/v1/messages/42</code></td><td>删除留言</td><td>204 / 403 / 404</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>设计要点：路径用名词复数，动作交给方法；过滤、排序、分页用查询参数；错误响应统一结构（<code>code</code>、<code>message</code>、可选 <code>details</code>）；版本放在路径或首部，避免破坏性变更影响旧客户端。</p>
+
+      <h3 id="s-登录流程Session-与-Token">登录流程：Session 与 Token</h3>
+      <p><strong>Session 流程：</strong>POST 账号密码 → 服务器验证 → 创建 session（随机 ID）→ <code>Set-Cookie: sid=...; HttpOnly; Secure; SameSite=Lax</code> → 后续请求自动带 Cookie → 服务器查 session 识别用户 → 退出时删除 session。CSRF 风险靠 SameSite 与 CSRF Token 缓解。</p>
+      <p><strong>Token 流程：</strong>POST 账号密码 → 服务器签发短期 access token 与长期 refresh token → 客户端存于内存或安全存储 → 请求带 <code>Authorization: Bearer ...</code> → 服务器验签与过期时间。刷新令牌要轮换、可撤销，不能长期放在 localStorage。</p>
+      <p>两者都不应把密码明文存储。密码哈希用 Argon2id、bcrypt 或 scrypt，加盐且成本参数可调；不要用 MD5/SHA-1，也不要自己发明加密方案。</p>
+
+      <h3 id="s-同源策略与-CORS">同源策略与 CORS</h3>
+      <p>同源指协议、主机、端口三者完全一致。<code>https://app.example.com</code> 与 <code>https://api.example.com</code> 不同源（主机不同），与 <code>http://app.example.com</code> 也不同源（协议不同）。浏览器默认阻止跨源读取响应，但请求可能已经发出——这就是「服务器日志有记录，前端却报 CORS 错误」的原因。</p>
+      <p>跨源的非简单请求会先发 <code>OPTIONS</code> 预检，服务器需返回 <code>Access-Control-Allow-Origin</code>、<code>Access-Control-Allow-Methods</code>、<code>Access-Control-Allow-Headers</code>，需要携带 Cookie 时还要 <code>Access-Control-Allow-Credentials: true</code>，且 Origin 不能是 <code>*</code>。</p>
+      <pre data-lang="nginx"><code>location /api/ {
+    add_header Access-Control-Allow-Origin "https://app.example.com" always;
+    add_header Access-Control-Allow-Methods "GET, POST, PATCH, DELETE, OPTIONS" always;
+    add_header Access-Control-Allow-Headers "Content-Type, Authorization" always;
+    add_header Access-Control-Allow-Credentials "true" always;
+    if ($request_method = OPTIONS) { return 204; }
+    proxy_pass http://127.0.0.1:3000;
+}</code></pre>
+      <p>生产环境不要把 <code>Access-Control-Allow-Origin</code> 动态回显任意 Origin 并同时允许凭据，这等于关闭同源保护。应使用白名单。</p>
+
+      <h3 id="s-幂等重试与限流">幂等、重试与限流</h3>
+      <p>网络会超时，客户端会重试。支付、下单这类操作必须幂等：客户端带唯一的幂等键，服务端记录「这个键已处理」，重复请求返回同一结果而不是再扣一次款。GET/PUT/DELETE 本身应幂等，POST 需要额外机制。</p>
+      <p>限流保护服务不被单个来源拖垮：按 IP、用户或 API Key 计数，超限返回 429 与 <code>Retry-After</code>。限流应放在代理层与应用层各一道，代理挡洪水，应用保业务。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>前端（模块 08）发请求，后端（本章）处理请求，数据库（模块 10）保存数据，部署（模块 12）把这三者放到同一台或不同机器上，安全（模块 14）保护接口不被越权与滥用。API 是前后端的契约：字段、状态码、错误结构一变，双方都要改。</p>
+      <p>一个常见边界问题：把业务规则写在前端。前端校验只能改善体验，攻击者可以绕过浏览器直接调接口；所有权限与数据校验必须在服务端再做一次。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1部署后全站-502">案例 1：部署后全站 502</h3>
+      <p>Nginx 返回 502 Bad Gateway，静态图片正常。说明 Nginx 本身活着，但它转发的上游应用没有响应。常见原因：应用进程没启动、监听端口与 <code>proxy_pass</code> 不一致、应用启动报错退出、SELinux/防火墙阻止本地回环、上游超时。</p>
+      <p>排查：<code>systemctl status myapp</code> 看进程；<code>ss -lntp | grep 3000</code> 看端口；<code>curl http://127.0.0.1:3000/health</code> 直连应用；<code>tail -n 50 /var/log/nginx/error.log</code> 看具体错误（connection refused 还是 timeout）。不要先改 Nginx 配置，先确认上游是否活着。</p>
+
+      <h3 id="s-案例-2本地正常上线后接口全部-CORS-报错">案例 2：本地正常，上线后接口全部 CORS 报错</h3>
+      <p>开发时前端与 API 同源（通过代理），上线后前端在 <code>www.example.com</code>，API 在 <code>api.example.com</code>，浏览器开始拦截。控制台显示 «No 'Access-Control-Allow-Origin' header»，但服务器日志显示请求已到达。</p>
+      <p>修复：在 API 侧配置精确的 Origin 白名单与允许的方法/首部；预检请求返回 204；带 Cookie 时设置 <code>Allow-Credentials</code> 且不能使用通配符。若用 CDN 或网关，注意它们可能覆盖或删除 CORS 头。验证时看预检请求的响应头，而不是只看 POST。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 9-1 · 用 curl 读懂一个 API</header>
+        <div>
+          <h4>目标</h4>
+          <p>不借助前端，直接调用接口，验证方法、状态码、鉴权与错误结构。</p>
+          <h4>准备</h4>
+          <ul>
+            <li>终端与 <code>curl</code>。</li>
+            <li>公开测试接口：<code>https://jsonplaceholder.typicode.com</code>。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li><code>curl -i https://jsonplaceholder.typicode.com/posts/1</code>，记录状态码与 <code>content-type</code>。</li>
+            <li><code>curl -i .../posts/99999</code>，观察 404 的响应体结构。</li>
+            <li><code>curl -i -X POST .../posts -H "Content-Type: application/json" -d '{"title":"t","body":"b","userId":1}'</code>，记录 201 与返回体。</li>
+            <li>故意发送非法 JSON（去掉引号），观察是否返回 4xx 以及错误信息。</li>
+            <li>请求 <code>OPTIONS</code> 并带 <code>Origin</code> 头，观察返回的 CORS 首部（该测试服务可能不返回，记录实际结果）。</li>
+            <li>为「留言板」写出 3 个端点的方法、路径、请求体与成功/失败状态码。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>能区分 2xx、4xx、5xx；能读懂 JSON 错误结构；能说明预检请求的作用。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>不看文档也能通过 <code>-i</code> 判断响应类型与缓存策略。</li>
+            <li>能解释为什么 404 不是「服务器坏了」。</li>
+            <li>设计的端点符合「名词 + 方法」而非「动词路径」。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>Windows 引号问题：</strong>Git Bash 用单引号包 JSON；PowerShell 需转义双引号。</li>
+            <li><strong>返回 415：</strong>缺少 <code>Content-Type: application/json</code>。</li>
+            <li><strong>看不到 CORS 头：</strong>测试服务未配置，属正常；用自己可控的服务验证。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>502 Bad Gateway</td><td>上游应用未启动或端口不对</td><td><code>ss -lntp</code>、直连应用、看 error.log</td><td>启动应用，修正 proxy_pass</td></tr>
+            <tr><td>504 Gateway Timeout</td><td>上游处理超时</td><td>看应用日志与慢查询</td><td>优化查询、异步任务、调整超时</td></tr>
+            <tr><td>CORS 报错但请求已到服务器</td><td>浏览器拦截响应，缺 Allow-Origin</td><td>看预检响应头</td><td>配置白名单与允许方法/首部</td></tr>
+            <tr><td>登录后接口 401</td><td>Cookie 未带、Token 过期、域名不匹配</td><td>DevTools 看请求头与 Cookie</td><td>修正 Domain/Path/SameSite，刷新令牌</td></tr>
+            <tr><td>重复下单</td><td>POST 不幂等，用户重复点击或客户端重试</td><td>查订单表重复记录</td><td>幂等键 + 唯一约束 + 按钮禁用</td></tr>
+            <tr><td>接口返回 200 但数据是旧的</td><td>缓存未失效或读从库延迟</td><td>看响应头与数据库时间</td><td>失效缓存、读主库、缩短复制延迟</td></tr>
+            <tr><td>把 API 当数据库</td><td>概念混淆</td><td>—</td><td>API 是访问契约，数据库是持久化；API 后面可以有多种数据源</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">Web 服务器与应用服务器有什么区别？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>Web 服务器处理连接、TLS 与静态文件，擅长高并发 I/O；应用服务器执行业务代码、路由、模板与 API。生产中常由 Nginx 在最前，应用在后面监听本地端口。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">Session 与 JWT 的核心差别是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>Session 把状态存在服务端，客户端只持有会话 ID，可随时失效但需要共享存储；JWT 把声明与签名放在令牌里，服务端无状态验签，扩展方便但难以主动撤销，且内容默认可见。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">什么是同源？举一个不同源的例子。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>协议、主机、端口完全一致才同源。<code>https://app.example.com</code> 与 <code>https://api.example.com</code> 主机不同，不同源；<code>http://</code> 与 <code>https://</code> 也不同源。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">为什么前端已经校验了邮箱，后端还要再校验？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>前端校验可被绕过：攻击者可直接构造 HTTP 请求，或用脚本修改页面。后端是信任边界，必须重新校验类型、格式、长度、权限与业务约束，否则会出现脏数据与安全漏洞。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">一个删除接口被设计成 <code>GET /delete?id=42</code>，有什么问题？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>GET 应是安全方法，不应改变状态。浏览器预取、爬虫、缓存、日志与链接预览都可能触发它，导致误删；同时无法利用幂等重试语义。应改为 <code>DELETE /messages/42</code>，并加权限校验与确认机制。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">前端调用 <code>POST /api/orders</code> 超时，用户再次点击，结果产生两笔订单。请给出三层修复方案。</p>
+        <details><summary>查看答案</summary><div class="answer"><p>① 前端：提交后禁用按钮、显示处理中，避免重复点击；② 接口：客户端生成幂等键随请求发送，服务端以唯一约束记录，重复请求返回原结果；③ 数据层：订单表对幂等键或业务单号加唯一索引，事务内校验库存。另可加请求去重与超时重试策略，确保重试安全。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>Web/应用服务器、反向代理、路由、中间件、REST、Session/JWT、CORS。</li>
+        <li><strong>必须记住：</strong>应用只监听本地端口；401 与 403 的区别；<code>fetch</code> 的 CORS 是浏览器行为。</li>
+        <li><strong>必须理解：</strong>服务端是信任边界；API 是契约；POST 需要幂等设计。</li>
+        <li><strong>必须能做：</strong>用 <code>curl</code> 调通接口，读懂 4xx/5xx 与错误结构。</li>
+        <li><strong>下一章：</strong>数据最终写到哪里——数据库、表结构、索引与事务。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm" target="_blank" rel="noopener">Fielding, Architectural Styles and the Design of Network-based Software Architectures</a>（UC Irvine，2000）——REST 的原始定义，第 5 章。</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener">RFC 9110: HTTP Semantics</a>（IETF，2022-06）——方法、状态码与首部语义。</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener">MDN: CORS</a>——同源策略、预检与响应头的完整说明。</li>
+        <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Authentication Cheat Sheet</a>——登录、密码存储与会话管理的实践清单。</li>
+        <li><a href="https://nodejs.org/en/learn" target="_blank" rel="noopener">Node.js Learn</a>——服务端运行时与 HTTP 模块的基础。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

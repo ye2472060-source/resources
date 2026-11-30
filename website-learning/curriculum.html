@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识体系与边界 · 网站开发与技术基础</title>
+<meta name="description" content="网站开发知识库的范围界定、核心关键词总表、必修与选修分类理由，以及细化到三级标题的完整目录。">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-root="" data-page="curriculum.html" data-title="知识体系与边界">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">规划 · 第一阶段</p>
+      <h1>知识体系与边界</h1>
+      <p class="lede">先画地图，再走路。这一页回答三个问题：这套知识库覆盖什么、不覆盖什么；涉及哪些核心概念；哪些必须学、哪些按需深入。正文从<a href="chapters/web-architecture.html">第 01 章</a>开始，本页只做全局约定。</p>
+      <ul class="meta-list">
+        <li><span>版本</span>v1.0.0</li>
+        <li><span>更新</span>2026-11-30</li>
+        <li><span>对应产出</span>范围 / 关键词 / 分类 / 目录</li>
+      </ul>
+    </header>
+
+    <section id="scope">
+      <h2 id="s-A-研究范围与边界">A. 研究范围与边界</h2>
+      <h3 id="s-四个容易混用的词">四个容易混用的词</h3>
+      <p><strong>网站（website）</strong>是一组通过超链接组织、在同一域名下发布的网页集合。<strong>网页（web page）</strong>是其中的一个文档，由 HTML 描述结构、CSS 描述表现、JavaScript 描述行为。<strong>Web 应用（web application）</strong>是网站的一种：它的页面不是预先写好的静态文件，而是由程序根据用户、数据和状态动态生成，用户能登录、提交、交易，界面随操作变化。<strong>互联网服务（internet service）</strong>范围更大，指运行在互联网上的任何服务，包括邮件、DNS、即时通讯、API、云存储——网站只是其中一种表现形式。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>表 1-1 四个概念的边界</caption>
+          <thead><tr><th>概念</th><th>核心特征</th><th>典型例子</th><th>本知识库的处理</th></tr></thead>
+          <tbody>
+            <tr><td>网页</td><td>单个文档，有 URL，可被浏览器渲染</td><td>关于我们、一篇文章</td><td>必修：HTML/CSS/JS 与渲染</td></tr>
+            <tr><td>网站</td><td>同一域名下的一组页面与资源</td><td>企业官网、博客</td><td>必修：架构、部署、维护</td></tr>
+            <tr><td>Web 应用</td><td>有状态、有账号、由程序动态响应</td><td>电商、后台系统、SaaS</td><td>必修：后端、API、数据库（原理层）</td></tr>
+            <tr><td>互联网服务</td><td>不一定有网页界面，通过协议提供服务</td><td>DNS、SMTP、对象存储 API</td><td>仅覆盖与网站运行相关的部分</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-与相邻领域的关系">与相邻领域的关系</h3>
+      <ul>
+        <li><strong>网站设计（web design）</strong>关注信息架构、视觉与交互。本库只覆盖实现设计所需的 CSS 布局、响应式与无障碍基础，不系统讲视觉设计方法论。</li>
+        <li><strong>网站运营（web operations）</strong>关注内容、增长、转化。本库覆盖技术 SEO、数据测量与内容发布系统，不展开营销策略。</li>
+        <li><strong>服务器运维（sysadmin / SRE）</strong>关注服务器、网络与可用性。本库覆盖单站点部署、证书、备份与监控入门，深入的集群与云原生放在选修。</li>
+        <li><strong>软件开发工程</strong>关注大型系统的设计方法。本库只要求理解前后端协作与数据流，不要求掌握分布式架构。</li>
+      </ul>
+
+      <h3 id="s-覆盖与不覆盖">覆盖与不覆盖</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>范围</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td><strong>覆盖（必修）</strong></td><td>互联网与网络分层、DNS、HTTP/HTTPS、浏览器渲染、HTML/CSS/JS、后端与 API 概念、数据库基础、Git、域名与主机、部署与证书、CMS 与 WordPress/Shopify、安全与备份、性能、无障碍与技术 SEO</td></tr>
+            <tr><td><strong>覆盖（选修）</strong></td><td>前端框架与工程化、后端架构与认证、数据库高级主题、Linux/容器/CI-CD、安全攻防</td></tr>
+            <tr><td><strong>不覆盖</strong></td><td>算法竞赛、操作系统内核、编译原理、机器学习、移动原生开发、游戏引擎、大型分布式系统设计、视觉设计与品牌策略</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <p><strong>边界原则：</strong>判断一个主题是否纳入，只问一句——「不理解它，学习者能否独立完成一个普通网站的理解、搭建与维护？」能，则放入选修；不能，才进必修。这条规则挡住了大量「看起来很专业」的内容。</p>
+      </div>
+
+      <h3 id="s-对原始范围的调整及理由">对原始范围的调整及理由</h3>
+      <ul>
+        <li><strong>合并：</strong>原范围中的「无障碍访问与兼容性」「技术 SEO 和数据测量」单独成章会碎片化，统一并入模块 16，用「让更多人能用、能被找到」这条主线串起来。</li>
+        <li><strong>合并：</strong>「HTML」「CSS」「JavaScript」保持独立，因为三者是三种不同职责，合并会掩盖边界；但把「现代 Web 开发与进阶技术」整体移入选修，避免必修膨胀。</li>
+        <li><strong>补充：</strong>增加「开发工具、终端与 Git」与「数据库」两个必修模块。前者是所有人绕不开的操作基础，后者是理解动态网站的前提。</li>
+        <li><strong>补充：</strong>把「维护」从安全章中拆出备份与恢复演练，把「性能」独立成章，因为二者的排查方法不同。</li>
+        <li><strong>降级：</strong>框架、TypeScript、容器、Kubernetes、微服务等不作为必修。它们是职业方向，不是理解网站运行的必要条件。</li>
+      </ul>
+    </section>
+
+    <section id="keywords">
+      <h2 id="s-B-核心关键词总表">B. 核心关键词总表</h2>
+      <p>下表按领域分组，共 52 个词条。选取标准：出现在多个模块、构成理解链条的关键节点，而不是工具名清单。「解释」一列强调它解决什么问题、与谁相邻，详细定义见<a href="glossary.html">术语词典</a>。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>表 1-2 核心关键词（中文 / 英文 / 领域 / 解释）</caption>
+          <thead><tr><th>领域</th><th>中文</th><th>英文</th><th>解释</th></tr></thead>
+          <tbody>
+            <tr><td>架构</td><td>客户端—服务器模型</td><td>Client–server model</td><td>浏览器发起请求、服务器返回响应；一切 Web 技术的分工起点。</td></tr>
+            <tr><td>架构</td><td>前端</td><td>Front end</td><td>运行在浏览器、负责界面与交互的部分。</td></tr>
+            <tr><td>架构</td><td>后端</td><td>Back end</td><td>运行在服务器、负责业务逻辑、数据与权限的部分。</td></tr>
+            <tr><td>架构</td><td>静态网站</td><td>Static site</td><td>服务器直接返回预先存在的文件，内容与用户无关。</td></tr>
+            <tr><td>架构</td><td>动态网站</td><td>Dynamic site</td><td>请求到达后由程序生成 HTML，可依赖登录状态与数据库。</td></tr>
+            <tr><td>网络</td><td>协议</td><td>Protocol</td><td>通信双方约定的格式与顺序；分层让每层只需关心自己的职责。</td></tr>
+            <tr><td>网络</td><td>IP 地址</td><td>IP address</td><td>网络中主机的逻辑地址，IPv4 为 32 位，IPv6 为 128 位。</td></tr>
+            <tr><td>网络</td><td>端口</td><td>Port</td><td>同一主机上区分服务的编号，HTTP 80、HTTPS 443、DNS 53。</td></tr>
+            <tr><td>网络</td><td>TCP</td><td>Transmission Control Protocol</td><td>面向连接、可靠有序的传输层协议，Web 的传统承载。</td></tr>
+            <tr><td>网络</td><td>UDP</td><td>User Datagram Protocol</td><td>无连接、不保证送达，QUIC/HTTP3 与实时通信使用。</td></tr>
+            <tr><td>网络</td><td>延迟</td><td>Latency</td><td>数据往返所需时间；受物理距离、路由、排队与握手次数影响。</td></tr>
+            <tr><td>DNS</td><td>域名</td><td>Domain name</td><td>便于人记忆的层级名称，通过 DNS 映射到 IP。</td></tr>
+            <tr><td>DNS</td><td>域名注册商</td><td>Registrar</td><td>向注册局代办域名登记、收取年费的机构；不等于 DNS 服务商。</td></tr>
+            <tr><td>DNS</td><td>权威 DNS</td><td>Authoritative DNS</td><td>保存某域名实际记录、对查询给出最终答案的服务器。</td></tr>
+            <tr><td>DNS</td><td>递归解析器</td><td>Recursive resolver</td><td>替客户端逐级查询并缓存结果的服务器，通常由 ISP 或公共 DNS 提供。</td></tr>
+            <tr><td>DNS</td><td>A / AAAA 记录</td><td>A / AAAA record</td><td>把域名指向 IPv4 / IPv6 地址。</td></tr>
+            <tr><td>DNS</td><td>CNAME 记录</td><td>Canonical name</td><td>把一个域名别名指向另一个域名，常用于接入 CDN 或托管平台。</td></tr>
+            <tr><td>DNS</td><td>TTL</td><td>Time to live</td><td>记录在缓存中的存活秒数；决定修改后多久生效。</td></tr>
+            <tr><td>HTTP</td><td>HTTP</td><td>Hypertext Transfer Protocol</td><td>应用层请求—响应协议，定义方法、首部、状态码与消息语义。</td></tr>
+            <tr><td>HTTP</td><td>HTTPS</td><td>HTTP over TLS</td><td>在 TLS 之上传输 HTTP，提供加密、完整性与身份验证。</td></tr>
+            <tr><td>HTTP</td><td>TLS</td><td>Transport Layer Security</td><td>加密与认证协议；TLS 1.3 将握手缩短到 1 个往返。</td></tr>
+            <tr><td>HTTP</td><td>数字证书</td><td>Certificate</td><td>由 CA 签发的绑定「域名—公钥」的凭证，浏览器据此验证身份。</td></tr>
+            <tr><td>HTTP</td><td>状态码</td><td>Status code</td><td>三位数字表示结果类别：2xx 成功、3xx 重定向、4xx 客户端错误、5xx 服务端错误。</td></tr>
+            <tr><td>HTTP</td><td>缓存控制</td><td>Cache-Control</td><td>用首部声明资源可缓存多久、由谁缓存、何时必须回源。</td></tr>
+            <tr><td>HTTP</td><td>Cookie</td><td>Cookie</td><td>服务器让浏览器保存并在后续请求中回传的小段状态数据。</td></tr>
+            <tr><td>浏览器</td><td>DOM</td><td>Document Object Model</td><td>HTML 解析后在内存中的树形文档模型，可被脚本读写。</td></tr>
+            <tr><td>浏览器</td><td>渲染流水线</td><td>Rendering pipeline</td><td>解析 → 样式 → 布局 → 绘制 → 合成，决定页面如何出现。</td></tr>
+            <tr><td>浏览器</td><td>关键渲染路径</td><td>Critical rendering path</td><td>首屏出现前必须完成的最小资源与步骤集合。</td></tr>
+            <tr><td>浏览器</td><td>事件循环</td><td>Event loop</td><td>JavaScript 单线程执行模型：调用栈、任务队列与微任务队列的调度规则。</td></tr>
+            <tr><td>构建</td><td>语义化 HTML</td><td>Semantic HTML</td><td>用元素表达内容含义，而非外观；利于无障碍、SEO 与维护。</td></tr>
+            <tr><td>构建</td><td>盒模型</td><td>Box model</td><td>每个元素由内容、内边距、边框、外边距构成，决定尺寸计算。</td></tr>
+            <tr><td>构建</td><td>层叠与特异性</td><td>Cascade &amp; specificity</td><td>多条样式冲突时的优先级算法，是 CSS 可预测性的基础。</td></tr>
+            <tr><td>构建</td><td>Flexbox</td><td>Flexible Box Layout</td><td>一维布局模型，擅长行或列内的对齐与空间分配。</td></tr>
+            <tr><td>构建</td><td>Grid</td><td>CSS Grid Layout</td><td>二维布局模型，用行与列同时组织内容。</td></tr>
+            <tr><td>构建</td><td>闭包</td><td>Closure</td><td>函数与其词法环境的组合，使内部状态在外部调用间保留。</td></tr>
+            <tr><td>构建</td><td>异步</td><td>Asynchronous</td><td>不阻塞主线程的编程方式，通过回调、Promise 与 async/await 表达。</td></tr>
+            <tr><td>系统</td><td>API</td><td>Application Programming Interface</td><td>系统之间约定好的调用接口，Web 中常指 HTTP + JSON 接口。</td></tr>
+            <tr><td>系统</td><td>REST</td><td>Representational State Transfer</td><td>一种以资源为中心的接口风格，强调无状态与统一接口。</td></tr>
+            <tr><td>系统</td><td>反向代理</td><td>Reverse proxy</td><td>位于服务器前，转发请求、终止 TLS、提供缓存与负载均衡。</td></tr>
+            <tr><td>系统</td><td>数据库</td><td>Database</td><td>持久化、结构化地保存数据并支持并发查询的系统。</td></tr>
+            <tr><td>系统</td><td>索引</td><td>Index</td><td>为加速查询建立的数据结构，代价是写入变慢与占用空间。</td></tr>
+            <tr><td>系统</td><td>事务</td><td>Transaction</td><td>一组要么全部成功、要么全部回滚的操作，满足 ACID。</td></tr>
+            <tr><td>系统</td><td>会话</td><td>Session</td><td>服务器保存的登录状态，浏览器用 Cookie 携带会话标识。</td></tr>
+            <tr><td>工具</td><td>Git</td><td>Git</td><td>分布式版本控制系统，按快照记录文件历史；GitHub 只是托管平台。</td></tr>
+            <tr><td>部署</td><td>CDN</td><td>Content Delivery Network</td><td>把内容缓存到离用户更近的节点，降低延迟并分担源站压力。</td></tr>
+            <tr><td>部署</td><td>ACME</td><td>Automatic Certificate Management Environment</td><td>自动申请与续期证书的协议，Let's Encrypt 使用它。</td></tr>
+            <tr><td>CMS</td><td>内容管理系统</td><td>CMS</td><td>把内容存库、用模板渲染页面，让非开发者也能发布内容。</td></tr>
+            <tr><td>CMS</td><td>SaaS 建站平台</td><td>SaaS website builder</td><td>厂商托管一切基础设施，用户只配置内容与主题，代价是控制权受限。</td></tr>
+            <tr><td>安全</td><td>XSS</td><td>Cross-site scripting</td><td>攻击者让恶意脚本在他人浏览器中执行，窃取会话或篡改页面。</td></tr>
+            <tr><td>性能</td><td>Core Web Vitals</td><td>Core Web Vitals</td><td>以真实用户数据衡量加载、交互与视觉稳定性的指标集。</td></tr>
+            <tr><td>无障碍</td><td>WCAG</td><td>Web Content Accessibility Guidelines</td><td>W3C 的无障碍标准，2.2 版于 2023 年成为正式推荐标准。</td></tr>
+            <tr><td>SEO</td><td>抓取与索引</td><td>Crawling &amp; indexing</td><td>搜索引擎发现页面、读取内容并纳入结果库的过程。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="priority">
+      <h2 id="s-C-必修与选修分类">C. 必修与选修分类</h2>
+      <h3 id="s-必修所有学习者都要建立的共同底座">必修：所有学习者都要建立的共同底座</h3>
+      <p>必修的判定标准不是「重要」，而是「缺了它，后面会理解错」。因此 16 个模块全部要求能解释机制、完成操作、读懂报错，但深度止于「独立建站与维护」，不要求写出生产级框架。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>表 1-3 必修模块与掌握标准</caption>
+          <thead><tr><th>模块</th><th>回答的问题</th><th>为什么必修</th><th>掌握标准</th></tr></thead>
+          <tbody>
+            <tr><td>01 网站架构</td><td>一个网站由哪些部分组成？</td><td>建立全局模型，后续所有章节都挂在这条链路上</td><td>能画出请求链路并指出各层职责</td></tr>
+            <tr><td>02 网络分层</td><td>数据如何从一台机器到另一台？</td><td>DNS、HTTP、TLS 都依赖对 IP、端口、TCP 的理解</td><td>能解释延迟来源与 TCP/UDP 取舍</td></tr>
+            <tr><td>03 域名与 DNS</td><td>域名如何变成服务器地址？</td><td>上线、迁移、CDN、邮箱都涉及 DNS</td><td>能独立配置常见记录并排查不生效</td></tr>
+            <tr><td>04 HTTP/HTTPS</td><td>浏览器和服务器到底说了什么？</td><td>状态码、缓存、证书问题的通用语言</td><td>能读报文、判断缓存与证书问题</td></tr>
+            <tr><td>05 浏览器渲染</td><td>HTML 如何变成屏幕上的页面？</td><td>解释白屏、闪烁、卡顿与性能优化的前提</td><td>能描述渲染流水线并定位阻塞点</td></tr>
+            <tr><td>06 HTML</td><td>网页内容如何被结构化表达？</td><td>所有页面的骨架，也是无障碍与 SEO 的基础</td><td>能写语义化页面与可用表单</td></tr>
+            <tr><td>07 CSS</td><td>页面如何布局与适配屏幕？</td><td>响应式错乱是最常见的建站问题</td><td>能完成桌面/移动两套布局</td></tr>
+            <tr><td>08 JavaScript</td><td>交互如何实现？</td><td>表单校验、请求、动态界面都依赖它</td><td>能写事件处理与 fetch 交互</td></tr>
+            <tr><td>09 后端与 API</td><td>表单数据去了哪里？</td><td>理解前后端边界与登录、跨域问题</td><td>能读懂接口文档并排查 4xx/5xx</td></tr>
+            <tr><td>10 数据库</td><td>数据如何长期保存？</td><td>动态网站的核心，备份与迁移的对象</td><td>能设计简单表结构并写基础 SQL</td></tr>
+            <tr><td>11 终端与 Git</td><td>如何高效操作与协作？</td><td>部署、改配置、回滚都离不开命令行与版本控制</td><td>能完成提交、分支、合并与恢复</td></tr>
+            <tr><td>12 部署</td><td>网站如何让全世界访问？</td><td>建站的最后一公里，问题最集中</td><td>能配置域名、主机、HTTPS 并上线</td></tr>
+            <tr><td>13 CMS 平台</td><td>不写代码如何建站？</td><td>大部分真实站点由 WordPress/SaaS 完成</td><td>能安装配置并判断平台边界</td></tr>
+            <tr><td>14 安全与备份</td><td>如何不被打穿、丢了能恢复？</td><td>一次入侵或误删足以毁掉项目</td><td>能执行加固清单并完成恢复演练</td></tr>
+            <tr><td>15 性能</td><td>为什么慢，怎么变快？</td><td>速度直接影响转化与搜索表现</td><td>能读懂 CWV 并完成三项优化</td></tr>
+            <tr><td>16 无障碍与 SEO</td><td>如何让更多人用得上、找得到？</td><td>合规要求，也是内容价值的前提</td><td>能通过基础无障碍与索引检查</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-选修按职业方向深入">选修：按职业方向深入</h3>
+      <p>选修不是「更高级的必修」，而是不同角色的专业路径。没有明确目标时不必全读；每个方向都标注了前置模块与适用人群。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>表 1-4 选修方向</caption>
+          <thead><tr><th>方向</th><th>适合谁</th><th>前置</th><th>学完能做什么</th></tr></thead>
+          <tbody>
+            <tr><td><a href="electives/frontend-advanced.html">前端进阶</a></td><td>要做复杂界面与单页应用</td><td>06–08</td><td>用组件化框架与构建工具开发中型前端</td></tr>
+            <tr><td><a href="electives/backend-advanced.html">后端进阶</a></td><td>要写业务接口与服务</td><td>09–10</td><td>设计分层 API、接入认证与缓存</td></tr>
+            <tr><td><a href="electives/database-advanced.html">数据库进阶</a></td><td>面对数据量与并发问题</td><td>10</td><td>读懂执行计划、做复制与容量规划</td></tr>
+            <tr><td><a href="electives/devops.html">Linux / DevOps</a></td><td>要自己管服务器与发布</td><td>11–12</td><td>容器化部署、CI/CD 与基础监控</td></tr>
+            <tr><td><a href="electives/web-security.html">安全进阶</a></td><td>负责站点安全与合规</td><td>04、14</td><td>做威胁建模、加固与事件响应</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>分类理由：必修解决「共同理解」，选修解决「分工深度」。把框架、容器、渗透测试放进必修，会让零基础学习者在理解 HTTP 之前先被工具链劝退，也不符合「能独立建站」这一主线目标。</p>
+    </section>
+
+    <section id="catalog">
+      <h2 id="s-D-完整知识目录">D. 完整知识目录</h2>
+      <p>下列目录细化到每章的二级、三级标题，共 16 章。实际页面会在正文中继续拆分小节，但知识骨架以这里为准。</p>
+
+      <h3 id="s-原理层网站为什么能运行">原理层：网站为什么能运行</h3>
+      <div class="card-grid">
+        <div class="card"><span class="tag blue">01</span><h3 id="s-网站Web-与互联网服务"><a href="chapters/web-architecture.html">网站、Web 与互联网服务</a></h3><ul><li>网站 / 网页 / Web 应用 / 互联网服务</li><li>客户端—服务器模型与三层架构</li><li>静态与动态网站的差别</li><li>一次访问的完整链路</li><li>现代架构：CDN、反向代理、缓存、队列</li><li>与设计、运营、运维的边界</li></ul></div>
+        <div class="card"><span class="tag blue">02</span><h3 id="s-网络分层与数据传输"><a href="chapters/networking.html">网络分层与数据传输</a></h3><ul><li>为什么要分层：OSI 与 TCP/IP</li><li>IP 地址、子网与路由</li><li>端口与常见服务</li><li>TCP 三次握手与可靠传输</li><li>UDP 与 QUIC 的取舍</li><li>延迟、带宽与吞吐</li></ul></div>
+        <div class="card"><span class="tag blue">03</span><h3 id="s-域名IP-与-DNS"><a href="chapters/dns-domain.html">域名、IP 与 DNS</a></h3><ul><li>域名的层级结构</li><li>注册商、注册局与 DNS 服务商</li><li>递归查询与迭代查询</li><li>A/AAAA/CNAME/MX/TXT/NS</li><li>缓存、TTL 与「不生效」</li><li>DNSSEC、DoH 与安全</li></ul></div>
+        <div class="card"><span class="tag blue">04</span><h3 id="s-HTTPHTTPS-与-TLS"><a href="chapters/http-https.html">HTTP、HTTPS 与 TLS</a></h3><ul><li>请求行、首部与消息体</li><li>方法、状态码与语义</li><li>连接复用与 HTTP/2、HTTP/3</li><li>缓存首部与验证</li><li>TLS 1.3 握手与证书链</li><li>HSTS、SNI 与混合内容</li></ul></div>
+        <div class="card"><span class="tag blue">05</span><h3 id="s-浏览器如何加载与渲染网页"><a href="chapters/browser.html">浏览器如何加载与渲染网页</a></h3><ul><li>多进程架构与导航流程</li><li>HTML 解析与 DOM 构建</li><li>CSSOM、渲染树与布局绘制</li><li>主线程、合成与 JavaScript 阻塞</li><li>defer / async 与资源优先级</li><li>存储机制与渲染性能</li></ul></div>
+      </div>
+
+      <h3 id="s-构建层网页如何被写出来">构建层：网页如何被写出来</h3>
+      <div class="card-grid">
+        <div class="card"><span class="tag teal">06</span><h3 id="s-HTML-与文档结构"><a href="chapters/html.html">HTML 与文档结构</a></h3><ul><li>标记语言与文档树</li><li>文档骨架与元信息</li><li>语义元素与标题层级</li><li>链接、图片与资源路径</li><li>表单与输入类型</li><li>可访问性属性基础</li></ul></div>
+        <div class="card"><span class="tag teal">07</span><h3 id="s-CSS-与页面布局"><a href="chapters/css.html">CSS 与页面布局</a></h3><ul><li>层叠、继承与特异性</li><li>盒模型与尺寸计算</li><li>正常流、display 与定位</li><li>Flexbox 一维布局</li><li>Grid 二维布局</li><li>响应式、单位与容器查询</li></ul></div>
+        <div class="card"><span class="tag teal">08</span><h3 id="s-JavaScript-与浏览器交互"><a href="chapters/javascript.html">JavaScript 与浏览器交互</a></h3><ul><li>类型、作用域与闭包</li><li>对象、原型与数组方法</li><li>DOM 查询与修改</li><li>事件、冒泡与委托</li><li>fetch、Promise 与 async</li><li>事件循环与常见错误</li></ul></div>
+      </div>
+
+      <h3 id="s-系统层数据如何流动与保存">系统层：数据如何流动与保存</h3>
+      <div class="card-grid">
+        <div class="card"><span class="tag">09</span><h3 id="s-后端服务器程序与-API"><a href="chapters/backend-api.html">后端、服务器程序与 API</a></h3><ul><li>Web 服务器 vs 应用服务器</li><li>反向代理与请求转发</li><li>路由、控制器与中间件</li><li>REST 与 JSON 接口设计</li><li>Cookie/Session 与 Token</li><li>同源策略与 CORS</li></ul></div>
+        <div class="card"><span class="tag">10</span><h3 id="s-数据库与数据建模"><a href="chapters/database.html">数据库与数据建模</a></h3><ul><li>为什么不用文件存数据</li><li>表、主键、外键与约束</li><li>SQL 增删改查与 JOIN</li><li>索引的代价与收益</li><li>事务与隔离级别</li><li>备份、恢复与迁移</li></ul></div>
+        <div class="card"><span class="tag">11</span><h3 id="s-终端编辑器与-Git"><a href="chapters/development-tools.html">终端、编辑器与 Git</a></h3><ul><li>Shell、路径与环境变量</li><li>包管理器与运行时</li><li>浏览器开发者工具</li><li>Git 快照模型与分支</li><li>提交、合并、冲突与回滚</li><li>远程仓库与协作流程</li></ul></div>
+      </div>
+
+      <h3 id="s-上线与运营层如何让别人用上">上线与运营层：如何让别人用上</h3>
+      <div class="card-grid">
+        <div class="card"><span class="tag amber">12</span><h3 id="s-域名主机服务器与部署"><a href="chapters/deployment.html">域名、主机、服务器与部署</a></h3><ul><li>共享主机、VPS、PaaS、Serverless</li><li>DNS 指向与生效验证</li><li>Nginx 静态站点与反向代理</li><li>Let's Encrypt 与证书续期</li><li>发布、回滚与环境变量</li><li>上线检查清单</li></ul></div>
+        <div class="card"><span class="tag amber">13</span><h3 id="s-CMSWordPress-与-Shopify"><a href="chapters/cms-platforms.html">CMS、WordPress 与 Shopify</a></h3><ul><li>CMS 的内容与模板分离</li><li>WordPress 架构与数据表</li><li>主题、插件与钩子</li><li>Shopify 多租户与 Liquid</li><li>域名、SSL 与结账</li><li>三种建站方案对比</li></ul></div>
+        <div class="card"><span class="tag amber">14</span><h3 id="s-网站安全备份与维护"><a href="chapters/security.html">网站安全、备份与维护</a></h3><ul><li>威胁模型与攻击面</li><li>XSS、CSRF、SQL 注入</li><li>认证、会话与权限</li><li>HTTPS、CSP 与安全首部</li><li>备份 3-2-1 与恢复演练</li><li>日志、监控与事件响应</li></ul></div>
+        <div class="card"><span class="tag amber">15</span><h3 id="s-性能速度与可靠性"><a href="chapters/performance.html">性能、速度与可靠性</a></h3><ul><li>Core Web Vitals 与测量</li><li>关键渲染路径优化</li><li>图片、字体与资源提示</li><li>浏览器缓存与 CDN</li><li>后端与数据库性能</li><li>可用性、监控与容量</li></ul></div>
+        <div class="card"><span class="tag amber">16</span><h3 id="s-无障碍兼容性与技术-SEO"><a href="chapters/accessibility-seo.html">无障碍、兼容性与技术 SEO</a></h3><ul><li>WCAG 2.2 与 POUR 原则</li><li>键盘、对比度与 ARIA</li><li>渐进增强与特性检测</li><li>抓取、索引与渲染</li><li>robots、sitemap、canonical</li><li>结构化数据与数据测量</li></ul></div>
+      </div>
+    </section>
+
+    <section id="next">
+      <h2 id="s-EF-依赖关系与学习顺序">E–F. 依赖关系与学习顺序</h2>
+      <p>知识依赖不是线性的目录，而是一张有向图：域名依赖 IP，HTTP 依赖 TCP/TLS，浏览器渲染依赖 HTTP 与 HTML/CSS/JS，动态网站依赖后端与数据库。完整依赖图、六个阶段的能力目标与建议投入，见<a href="roadmap.html">学习路线</a>。</p>
+      <div class="callout tip">
+        <p><strong>一句话顺序：</strong>先理解「请求怎么走」（02–05），再学「页面怎么写」（06–08），然后理解「数据怎么存」（09–11），最后做「站点怎么上线与维护」（12–16）。不要从框架开始，也不要在没理解 DNS 之前去买服务器。</p>
+      </div>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="assets/js/nav-data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

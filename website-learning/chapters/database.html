@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 数据库与数据建模 · 网站开发与技术基础</title>
+<meta name="description" content="关系模型、表与主外键、SQL 增删改查与 JOIN、B+ 树索引、事务 ACID 与隔离级别、备份恢复与 NoSQL 选型。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="chapters/database.html" data-title="数据库与数据建模">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">必修 · 模块 10</p>
+      <h1>数据库与数据建模</h1>
+      <p class="lede">动态网站的真正资产不是页面，而是数据。数据库要同时解决四件事：记得住、查得快、算得对、丢不了。本章从表结构讲到索引与事务，最后落到可执行的备份与恢复。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>6–8 小时</li>
+        <li><span>前置知识</span>模块 09</li>
+        <li><span>最后复核</span>2026-11-30</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>解释为什么不能用普通文件保存网站数据，数据库额外提供了什么。</li>
+        <li>为一个小型业务设计 3–4 张表，定义主键、外键与必要约束。</li>
+        <li>写出增删改查与多表 JOIN，理解 NULL 与聚合的影响。</li>
+        <li>说明索引为什么能加速查询、为什么会让写入变慢，避免无效索引。</li>
+        <li>用事务保证一组操作的一致性，解释四种隔离级别与常见异常。</li>
+        <li>制定可验证的备份策略，并完成一次恢复演练。</li>
+      </ul>
+    </section>
+
+    <section id="prereq">
+      <h2 id="s-前置知识">前置知识</h2>
+      <p>模块 09 的后端请求处理流程。你需要知道应用会在处理请求时读写数据，并返回 JSON 或 HTML。</p>
+    </section>
+
+    <section id="concepts">
+      <h2 id="s-核心概念">核心概念</h2>
+
+      <h3 id="s-数据库管理系统DBMS">数据库管理系统（DBMS）</h3>
+      <p>数据库是按一定结构组织的数据集合；DBMS 是管理这些数据的软件。关系型数据库用表、行、列组织数据，用 SQL 查询；常见实现有 PostgreSQL、MySQL/MariaDB、SQLite、SQL Server。NoSQL 包括文档、键值、列族与图数据库。</p>
+      <p>与「把数据写进 JSON 文件」相比，数据库多提供了：并发控制（多个请求同时写不出错）、事务（一组操作要么全成要么全败）、约束（类型、唯一、外键）、索引（快速检索）、备份与恢复、权限控制。文件方案在数据量小、单用户时可行，一旦并发或需要一致性就会崩溃。</p>
+
+      <h3 id="s-表行列与键">表、行、列与键</h3>
+      <p>表（table）是一组同类记录；行（row）是一条记录；列（column）是字段，有类型与约束。<strong>主键</strong>唯一标识一行，常用自增整数或 UUID；<strong>外键</strong>引用另一表的主键，保证「评论所属的文章确实存在」；<strong>唯一约束</strong>防止重复邮箱；<strong>非空约束</strong>防止漏填关键字段。</p>
+      <p>主键不只是「唯一」，还决定聚簇索引的物理顺序（在 InnoDB 等引擎中）。用随机 UUID 做主键会导致插入分散、页分裂增多；用自增整数写入更集中，但会暴露记录数量。取舍取决于场景。</p>
+
+      <h3 id="s-SQL-与查询">SQL 与查询</h3>
+      <p>SQL 分四类：DDL（建表、改表）、DML（增删改）、DQL（查询）、DCL（权限）。日常最常用的是 <code>SELECT</code>、<code>INSERT</code>、<code>UPDATE</code>、<code>DELETE</code>。SQL 是声明式语言：你描述「要什么」，数据库决定「怎么取」，这个决定过程叫查询计划。</p>
+
+      <h3 id="s-索引Index">索引（Index）</h3>
+      <p>索引是额外的数据结构，用空间与写入成本换取查询速度。关系型数据库最常用 B+ 树：所有值按顺序组织在叶子节点，叶子之间用链表连接，因此既能等值查找，也能范围扫描与排序。没有索引时，查询只能全表扫描。</p>
+      <p>索引不是越多越好：每次 INSERT/UPDATE/DELETE 都要维护索引；索引占用磁盘与内存；优化器还可能选错索引。原则是「为高频且高选择性的查询条件建索引」，而不是给每一列都建。</p>
+
+      <h3 id="s-事务与-ACID">事务与 ACID</h3>
+      <p>事务是一组逻辑操作，满足原子性（Atomicity，全成或全败）、一致性（Consistency，约束不被破坏）、隔离性（Isolation，并发事务互不干扰到约定程度）、持久性（Durability，提交后即使断电也不丢）。</p>
+      <p>经典例子是转账：A 扣 100、B 加 100 必须同时成功。若中途失败，回滚到之前状态；若并发执行，隔离级别决定彼此能否看到未提交的中间状态。</p>
+    </section>
+
+    <section id="mechanics">
+      <h2 id="s-底层原理与运行机制">底层原理与运行机制</h2>
+
+      <h3 id="s-一个最小可用的数据模型">一个最小可用的数据模型</h3>
+      <figure class="figure">
+        <svg viewBox="0 0 720 300" role="img" aria-label="留言板数据模型：users、posts、comments 三张表通过主外键关联">
+          <g font-family="Inter, Microsoft YaHei, sans-serif">
+            <rect x="24" y="34" width="196" height="150" rx="7" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <rect x="24" y="34" width="196" height="30" rx="7" fill="#eff6ff" stroke="#bfdbfe"></rect>
+            <text x="122" y="54" font-size="12" fill="#1e40af" font-weight="600" text-anchor="middle">users</text>
+            <g font-size="10.5" fill="#334155">
+              <text x="38" y="82">id  INTEGER  PK</text>
+              <text x="38" y="102">email  TEXT  UNIQUE</text>
+              <text x="38" y="122">name  TEXT  NOT NULL</text>
+              <text x="38" y="142">created_at  TEXT</text>
+            </g>
+
+            <rect x="262" y="34" width="196" height="170" rx="7" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <rect x="262" y="34" width="196" height="30" rx="7" fill="#ecfdf5" stroke="#99f6e4"></rect>
+            <text x="360" y="54" font-size="12" fill="#0f766e" font-weight="600" text-anchor="middle">posts</text>
+            <g font-size="10.5" fill="#334155">
+              <text x="276" y="82">id  INTEGER  PK</text>
+              <text x="276" y="102">user_id  → users.id</text>
+              <text x="276" y="122">title  TEXT</text>
+              <text x="276" y="142">body  TEXT</text>
+              <text x="276" y="162">published_at  TEXT</text>
+            </g>
+
+            <rect x="500" y="34" width="196" height="170" rx="7" fill="#ffffff" stroke="#cbd5e1"></rect>
+            <rect x="500" y="34" width="196" height="30" rx="7" fill="#fffbeb" stroke="#fde68a"></rect>
+            <text x="598" y="54" font-size="12" fill="#b45309" font-weight="600" text-anchor="middle">comments</text>
+            <g font-size="10.5" fill="#334155">
+              <text x="514" y="82">id  INTEGER  PK</text>
+              <text x="514" y="102">post_id  → posts.id</text>
+              <text x="514" y="122">user_id  → users.id</text>
+              <text x="514" y="142">body  TEXT</text>
+              <text x="514" y="162">created_at  TEXT</text>
+            </g>
+
+            <path d="M220 104 L258 104" stroke="#94a3b8" stroke-width="1.4"></path>
+            <text x="239" y="96" font-size="9.5" fill="#64748b" text-anchor="middle">1:N</text>
+            <path d="M458 104 L496 104" stroke="#94a3b8" stroke-width="1.4"></path>
+            <text x="477" y="96" font-size="9.5" fill="#64748b" text-anchor="middle">1:N</text>
+            <path d="M500 150 C470 190 250 190 230 150" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"></path>
+
+            <text x="24" y="232" font-size="10.5" fill="#64748b">一个用户可发多篇文章、写多条评论；一篇文章有多条评论。外键保证评论不会指向不存在的文章。</text>
+            <text x="24" y="254" font-size="10.5" fill="#94a3b8">索引建议：posts(user_id, published_at) 支持「某人的文章按时间排序」；comments(post_id) 支持按文章取评论。</text>
+          </g>
+        </svg>
+        <figcaption><b>图 10-1</b> 三张表的最小模型。实际项目还会加状态、软删除、更新时间与审计字段。</figcaption>
+      </figure>
+
+      <pre data-lang="sql"><code>CREATE TABLE users (
+  id         INTEGER PRIMARY KEY,
+  email      TEXT NOT NULL UNIQUE,
+  name       TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE posts (
+  id           INTEGER PRIMARY KEY,
+  user_id      INTEGER NOT NULL REFERENCES users(id),
+  title        TEXT NOT NULL,
+  body         TEXT NOT NULL,
+  published_at TEXT
+);
+
+CREATE TABLE comments (
+  id         INTEGER PRIMARY KEY,
+  post_id    INTEGER NOT NULL REFERENCES posts(id),
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  body       TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_posts_user ON posts(user_id, published_at);
+CREATE INDEX idx_comments_post ON comments(post_id);</code></pre>
+      <p>这段 DDL 定义了三张表、两个外键、一个唯一约束与两个索引。SQLite 默认不强制外键，需要执行 <code>PRAGMA foreign_keys = ON;</code>；PostgreSQL 与 MySQL 的 InnoDB 默认会强制。迁移到生产数据库时，类型与默认值语法要按目标数据库调整。</p>
+
+      <h3 id="s-查询JOIN-与聚合">查询：JOIN 与聚合</h3>
+      <pre data-lang="sql"><code>SELECT p.title,
+       u.name AS author,
+       COUNT(c.id) AS comment_count
+FROM posts p
+JOIN users u ON u.id = p.user_id
+LEFT JOIN comments c ON c.post_id = p.id
+WHERE p.published_at IS NOT NULL
+GROUP BY p.id, u.name
+ORDER BY p.published_at DESC
+LIMIT 10;</code></pre>
+      <p><code>JOIN</code> 只保留两表都匹配的行；<code>LEFT JOIN</code> 保留左表全部行，右表无匹配时补 NULL。这里用 <code>LEFT JOIN</code> 是为了让「没有评论的文章」也出现，<code>COUNT(c.id)</code> 会计为 0；若写 <code>COUNT(*)</code>，无评论时会计为 1（因为有一行 NULL 组合）。</p>
+      <p><code>WHERE</code> 在分组前过滤，<code>HAVING</code> 在分组后过滤。<code>NULL</code> 不参与常规比较，<code>NULL = NULL</code> 结果是未知，必须用 <code>IS NULL</code>。这些细节决定了查询结果是否正确，而不是「能不能跑」。</p>
+
+      <h3 id="s-索引为什么有效什么时候失效">索引为什么有效，什么时候失效</h3>
+      <p>B+ 树的高度通常只有 3–4 层，即使上亿行，查找也只需几次磁盘/内存访问。叶子节点按顺序排列，因此 <code>WHERE published_at &gt; '2026-01-01' ORDER BY published_at</code> 可以直接沿叶子扫描，避免排序。</p>
+      <p><strong>复合索引</strong>遵循最左前缀：<code>(user_id, published_at)</code> 能支持「按 user_id 查」与「按 user_id + 时间排序」，但不能单独支持「按 published_at 查」。把选择性高的列放前面通常更有效，但也要考虑排序与范围条件。</p>
+      <p>以下写法容易让索引失效：对列使用函数（<code>WHERE YEAR(created_at) = 2026</code>）、隐式类型转换（字符串列传数字）、前导通配符 <code>LIKE '%abc'</code>、在索引列上做运算。优化器也可能因为返回行数太多而放弃索引，此时全表扫描反而更快。</p>
+
+      <h3 id="s-事务隔离级别与并发异常">事务、隔离级别与并发异常</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>表 10-1 隔离级别与异常</caption>
+          <thead><tr><th>级别</th><th>脏读</th><th>不可重复读</th><th>幻读</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>读未提交</td><td>可能</td><td>可能</td><td>可能</td><td>几乎不用</td></tr>
+            <tr><td>读已提交</td><td>否</td><td>可能</td><td>可能</td><td>PostgreSQL 默认</td></tr>
+            <tr><td>可重复读</td><td>否</td><td>否</td><td>可能（实现可规避）</td><td>MySQL InnoDB 默认，用 MVCC + 间隙锁</td></tr>
+            <tr><td>串行化</td><td>否</td><td>否</td><td>否</td><td>并发最低，冲突时回滚或等待</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>「不可重复读」是同一事务内两次读同一行得到不同值；「幻读」是同一范围两次查询出现新行。提高隔离级别能减少异常，但会增加锁等待与回滚。多数 Web 业务用「读已提交」或「可重复读」，再对关键路径加显式锁或唯一约束。</p>
+      <pre data-lang="sql"><code>BEGIN;
+UPDATE products SET stock = stock - 1
+ WHERE id = 42 AND stock &gt;= 1;
+-- 检查受影响行数；若为 0，说明库存不足，回滚
+INSERT INTO orders (user_id, product_id, qty) VALUES (7, 42, 1);
+COMMIT;</code></pre>
+      <p>这段代码用「条件更新 + 检查影响行数」避免超卖，比「先查库存再更新」可靠，因为后者在并发下会读到同样的旧值。也可以使用 <code>SELECT ... FOR UPDATE</code> 锁行，但要注意锁顺序与死锁。</p>
+
+      <h3 id="s-规范化与反规范化">规范化与反规范化</h3>
+      <p>第一范式要求字段原子（不把多个值塞进一个字段）；第二范式消除对复合主键的部分依赖；第三范式消除非主属性对主键的传递依赖。规范化的目标是减少冗余与更新异常。</p>
+      <p>但报表与高频列表页可能需要反规范化：把评论数缓存在文章表、把作者名冗余到订单快照。代价是要维护一致性。判断标准不是「范式越高越好」，而是「读写比例与一致性要求」。订单里的商品价格必须快照，因为商品改价不能改变历史订单。</p>
+
+      <h3 id="s-连接池迁移与备份">连接池、迁移与备份</h3>
+      <p>建立数据库连接成本高，应用通常用连接池复用。池太小会导致请求排队，池太大会拖垮数据库；要结合数据库最大连接数与实例规格设置。连接泄漏（借出未归还）会在高峰时表现为「突然全部超时」。</p>
+      <p>表结构变更用迁移脚本管理：每个变更一个文件，有版本号、可重复执行、能在测试环境验证。不要手动改生产表结构，否则新环境无法复现。破坏性变更采用「扩展—迁移—收缩」：先加新列并双写，再迁数据，最后删旧列。</p>
+      <p>备份要区分逻辑备份（导出 SQL，体积小、跨版本恢复方便）与物理备份（复制数据文件，恢复快、依赖版本）。无论哪种，都必须定期做恢复演练：备份文件存在不等于能恢复，权限、字符集、版本不匹配都可能让恢复失败。</p>
+    </section>
+
+    <section id="relations">
+      <h2 id="s-技术之间的关系">技术之间的关系</h2>
+      <p>数据库由后端程序访问（模块 09），后端由部署流程运行在服务器上（模块 12），数据库的端口不应直接暴露公网（模块 14）。性能问题往往同时涉及三者：慢查询可能缺索引，也可能被缓存穿透，或连接池耗尽。</p>
+      <p>备份与恢复属于「维护」而不是「上线」：模块 14 会把备份策略、恢复演练与安全加固放在同一条运维主线里。</p>
+    </section>
+
+    <section id="cases">
+      <h2 id="s-实际案例">实际案例</h2>
+
+      <h3 id="s-案例-1秒杀超卖库存变成负数">案例 1：秒杀超卖，库存变成负数</h3>
+      <p>代码先 <code>SELECT stock</code>，在应用里判断大于 0，再 <code>UPDATE stock = stock - 1</code>。并发下多个请求同时读到 10，都判断通过，最后卖出 20 件。原因是「读」与「写」之间没有原子性。</p>
+      <p>修复：把判断放进 SQL 的 <code>WHERE stock &gt;= 1</code>，检查受影响行数；或用事务 + <code>SELECT ... FOR UPDATE</code> 锁行；或在 Redis 中预扣减再异步落库。无论哪种，都要有数据库层的最终校验与唯一约束，不能只靠应用层。</p>
+
+      <h3 id="s-案例-2列表页越来越慢加索引后恢复">案例 2：列表页越来越慢，加索引后恢复</h3>
+      <p>文章列表按 <code>user_id</code> 过滤、按 <code>published_at</code> 排序，数据到 50 万行后响应从 80ms 涨到 2s。执行计划显示全表扫描 + 文件排序。建立复合索引 <code>(user_id, published_at)</code> 后，查询变为索引范围扫描，耗时降到 20ms。</p>
+      <p>但如果查询是「所有用户的最新文章」，这个索引就帮不上忙，需要 <code>(published_at)</code> 索引或改变分页策略。索引必须匹配查询模式，不能照搬别人的配置。上线前用 <code>EXPLAIN</code> 验证，而不是凭感觉。</p>
+    </section>
+
+    <section id="practice">
+      <h2 id="s-实际操作练习">实际操作练习</h2>
+      <div class="exercise">
+        <header>练习 10-1 · 用 SQLite 建一个留言板数据库</header>
+        <div>
+          <h4>目标</h4>
+          <p>从建表到查询、索引与执行计划，完整体验一次数据建模。</p>
+          <h4>准备</h4>
+          <ul>
+            <li><code>sqlite3</code> 命令行（macOS/Linux 自带；Windows 可从 sqlite.org 下载），或 DB Browser for SQLite。</li>
+            <li>一个空目录，创建 <code>board.db</code>。</li>
+          </ul>
+          <h4>步骤</h4>
+          <ol>
+            <li>执行 <code>sqlite3 board.db</code> 进入交互界面，粘贴本章的三段建表语句。</li>
+            <li>执行 <code>PRAGMA foreign_keys = ON;</code>，插入 2 个用户、3 篇文章、5 条评论。</li>
+            <li>运行本章的 JOIN 查询，确认没有评论的文章显示 0。</li>
+            <li>执行 <code>EXPLAIN QUERY PLAN SELECT * FROM posts WHERE user_id = 1 ORDER BY published_at DESC;</code>，记录是否使用索引。</li>
+            <li>删除索引后再次执行，比较计划差异与耗时（可用 <code>.timer on</code>）。</li>
+            <li>开两个终端，模拟并发更新同一行库存，观察锁等待与结果。</li>
+            <li>执行 <code>.backup backup.db</code>，删除原库，再用备份恢复并查询验证。</li>
+          </ol>
+          <h4>预期结果</h4>
+          <p>查询结果正确；有索引时计划显示 «USING INDEX»；删除后变为全表扫描；备份能完整恢复数据。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>能解释每个索引对应哪条查询。</li>
+            <li>能说出 <code>LEFT JOIN</code> 与 <code>JOIN</code> 在本例中的结果差异。</li>
+            <li>恢复后的数据条数与备份前一致。</li>
+          </ul>
+          <h4>常见错误与解决</h4>
+          <ul>
+            <li><strong>外键插入失败：</strong>先插 users，再插 posts，最后插 comments；或确认已开启外键。</li>
+            <li><strong><code>database is locked</code>：</strong>SQLite 并发写有限制，关闭其他连接或改用 PostgreSQL/MySQL 练习。</li>
+            <li><strong>时间字段为空：</strong>默认值只在省略该列时生效，显式插入 NULL 会覆盖默认值。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-易错点与故障排查">易错点与故障排查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>现象</th><th>可能原因</th><th>验证方式</th><th>解决办法</th></tr></thead>
+          <tbody>
+            <tr><td>查询突然变慢</td><td>数据量增长导致全表扫描、索引失效</td><td><code>EXPLAIN</code> 看执行计划</td><td>补索引、改写查询、分页优化</td></tr>
+            <tr><td>写入变慢</td><td>索引过多、事务过大、锁竞争</td><td>看慢日志与锁等待</td><td>精简索引、拆分事务、批量写入</td></tr>
+            <tr><td>数据重复</td><td>缺少唯一约束，重复提交</td><td>查重复记录</td><td>加唯一索引，接口做幂等</td></tr>
+            <tr><td>删除用户后文章还在</td><td>外键未设级联或未校验</td><td>查 <code>ON DELETE</code> 行为</td><td>按业务选择 CASCADE / SET NULL / 禁止删除</td></tr>
+            <tr><td>备份无法恢复</td><td>版本/字符集/权限不匹配，备份不完整</td><td>在独立环境试恢复</td><td>定期演练，记录恢复步骤与耗时</td></tr>
+            <tr><td>连接数暴涨</td><td>连接池泄漏或未关闭</td><td>看数据库连接列表</td><td>修复泄漏，设置超时与最大连接数</td></tr>
+            <tr><td>把 NULL 当空字符串</td><td>语义混淆</td><td><code>IS NULL</code> 查询</td><td>统一约定，必要时设默认值与非空约束</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz">
+      <h2 id="s-知识检查">知识检查</h2>
+
+      <div class="qa">
+        <p class="q-label">基础 1</p>
+        <p class="q-text">主键与外键分别保证什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>主键唯一标识一行且不可为空；外键保证引用完整性，使子表记录只能指向父表已存在的记录。外键还可定义删除/更新时的行为（级联、置空、拒绝）。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 2</p>
+        <p class="q-text">索引为什么能加速查询？代价是什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>索引（如 B+ 树）按值有序组织数据，把全表扫描变成少量节点访问，并支持范围与排序。代价是占用空间、增加写入维护成本，并可能让优化器做出次优选择。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">基础 3</p>
+        <p class="q-text">ACID 分别指什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>原子性（全成或全败）、一致性（约束与业务规则不被破坏）、隔离性（并发事务按隔离级别互不干扰）、持久性（提交后不因故障丢失）。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 1</p>
+        <p class="q-text">查询 <code>WHERE user_id = 1 ORDER BY published_at DESC</code> 很慢，应该建什么索引？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>建复合索引 <code>(user_id, published_at)</code>。它先按 user_id 定位，再在叶子节点按 published_at 有序排列，可同时满足过滤与排序，避免额外排序步骤。单独建 published_at 索引对本查询帮助有限。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">应用 2</p>
+        <p class="q-text">为什么「先查库存再更新」在并发下会超卖？如何改？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>两个请求可能同时读到相同库存，都判断充足，再分别扣减。改为条件更新 <code>UPDATE ... SET stock = stock - 1 WHERE id = ? AND stock &gt;= 1</code>，检查受影响行数；或用事务加行锁，确保判断与扣减原子化。</p></div></details>
+      </div>
+
+      <div class="qa">
+        <p class="q-label">综合</p>
+        <p class="q-text">订单表要保存商品名称与价格，但商品表会改价。应该冗余这些字段吗？为什么？</p>
+        <details><summary>查看答案</summary><div class="answer"><p>应该。订单是历史凭证，必须保存下单时的快照（名称、单价、优惠），否则商品改价会让历史订单金额变化，导致对账与法律问题。这属于有意的反规范化，代价是数据冗余，收益是历史不可变。</p></div></details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="s-本章总结">本章总结</h2>
+      <ul>
+        <li><strong>核心概念：</strong>表/键/约束、SQL、B+ 树索引、事务与 ACID、隔离级别、迁移与备份。</li>
+        <li><strong>必须记住：</strong>最左前缀、<code>LEFT JOIN</code> 与 <code>JOIN</code> 的差异、条件更新防超卖、备份必须演练。</li>
+        <li><strong>必须理解：</strong>索引用空间与写入换读取；隔离级别是并发与一致性的权衡。</li>
+        <li><strong>必须能做：</strong>设计三张关联表，写 JOIN 查询，用 <code>EXPLAIN</code> 验证索引。</li>
+        <li><strong>下一章：</strong>把这些文件、配置与数据库变更纳入版本控制与终端操作。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://www.postgresql.org/docs/current/" target="_blank" rel="noopener">PostgreSQL Documentation</a>——SQL 语法、索引类型、事务隔离与备份恢复。</li>
+        <li><a href="https://dev.mysql.com/doc/refman/8.4/en/" target="_blank" rel="noopener">MySQL Reference Manual</a>——InnoDB、索引、锁与复制。</li>
+        <li><a href="https://www.sqlite.org/docs.html" target="_blank" rel="noopener">SQLite Documentation</a>——适合本地练习与轻量应用，注意其并发模型与生产数据库不同。</li>
+        <li><a href="https://dataintensive.net/" target="_blank" rel="noopener">Designing Data-Intensive Applications</a>（Kleppmann，2017）——第 2–3 章数据模型与存储引擎，第 7 章事务。</li>
+        <li><a href="https://use-the-index-luke.com/" target="_blank" rel="noopener">Use The Index, Luke!</a>——面向开发者的索引与执行计划讲解；属社区资料，示例需按所用数据库验证。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

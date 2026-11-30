@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 后端进阶：架构、认证与缓存 · 网站开发与技术基础</title>
+<meta name="description" content="分层架构、DTO 校验、OAuth 2.0 与 OIDC、JWT 陷阱、Redis 缓存模式、消息队列、幂等重试、可观测性与限流。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="electives/backend-advanced.html" data-title="后端进阶：架构、认证与缓存">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">选修 · E2 · 后端方向</p>
+      <h1>后端进阶：架构、认证与缓存</h1>
+      <p class="lede">能写接口不等于能维护接口。这一方向关注三件事：代码如何分层才能改得动；身份如何验证才不会被绕过；流量上来后如何用缓存、队列与限流保持稳定。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>50–70 小时</li>
+        <li><span>前置</span>模块 09–10、14</li>
+        <li><span>产出</span>一个有认证、缓存与队列的 API</li>
+      </ul>
+    </header>
+
+    <section id="goals">
+      <h2 id="s-学习目标">学习目标</h2>
+      <ul>
+        <li>用控制器—服务—仓储分层组织代码，隔离 HTTP、业务与数据细节。</li>
+        <li>在边界处校验输入，设计统一的错误结构与状态码。</li>
+        <li>实现 OAuth 2.0 授权码 + PKCE 登录，理解 ID Token 与 Access Token 的区别。</li>
+        <li>识别 JWT 的常见错误：算法混淆、未校验 audience、无法撤销、存放位置不当。</li>
+        <li>用 cache-aside 与短 TTL 缓存热点数据，处理穿透、击穿与雪崩。</li>
+        <li>用队列异步化耗时任务，设计幂等消费与死信处理。</li>
+        <li>用日志、指标、追踪定位一次慢请求。</li>
+      </ul>
+    </section>
+
+    <section id="layers">
+      <h2 id="s-分层让变更只影响一处">分层：让变更只影响一处</h2>
+      <p>一个可维护的后端通常分四层：<strong>接口层</strong>（路由、参数解析、HTTP 状态码）、<strong>应用/服务层</strong>（用例编排、事务边界）、<strong>领域层</strong>（业务规则、状态机）、<strong>基础设施层</strong>（数据库、缓存、邮件、支付）。依赖方向应指向内层：业务不直接依赖某个数据库驱动，而是依赖接口。</p>
+      <p>分层不是为了画图，而是为了隔离变化：换数据库只改仓储实现；加一个入口（CLI、定时任务）复用同一服务；测试业务逻辑不需要启动 HTTP。小项目可以合并领域与服务工作，但不要把 SQL 写进控制器。</p>
+      <pre data-lang="javascript"><code>// 控制器：只处理 HTTP
+app.post("/orders", async (req, res) =&gt; {
+  const input = createOrderSchema.parse(req.body);   // 校验
+  const order = await orderService.create(input, req.user); // 业务
+  res.status(201).json({ id: order.id });
+});
+
+// 服务：事务与规则
+async function create(input, user) {
+  return db.transaction(async (tx) =&gt; {
+    const stock = await tx.stock.lock(input.productId);
+    if (stock.available &lt; input.qty) throw new DomainError("OUT_OF_STOCK");
+    await tx.orders.insert({ ...input, userId: user.id });
+    await tx.stock.decrement(input.productId, input.qty);
+    return tx.orders.findByUser(user.id);
+  });
+}</code></pre>
+      <p>输入校验放在边界，业务规则放在服务层，数据库约束作为最后一道防线。三者不是重复，而是不同层次的保证：前端校验体验、服务端校验信任边界、数据库约束防脏数据。</p>
+    </section>
+
+    <section id="auth">
+      <h2 id="s-认证与授权OAuth-20-与-OIDC">认证与授权：OAuth 2.0 与 OIDC</h2>
+      <p>OAuth 2.0 是「委托授权」框架：用户允许应用访问自己在另一个服务上的资源，而不必把密码交给应用。授权码模式 + PKCE 是 Web 与移动端的推荐流程：应用生成 <code>code_verifier</code> 与 <code>code_challenge</code>，跳转授权服务器，用户登录同意后回调带 <code>code</code>，应用再用 code + verifier 换 token。</p>
+      <p>OIDC 在 OAuth 2.0 上加了身份层：返回 <code>id_token</code>（JWT），包含用户标识与认证信息。不要把 access token 当作用户信息，也不要把 id token 当作 API 访问凭证——用途不同，受众（audience）不同。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>令牌</th><th>用途</th><th>校验重点</th><th>存放建议</th></tr></thead>
+          <tbody>
+            <tr><td>Access Token</td><td>调用资源 API</td><td>签名、过期、scope、audience</td><td>内存或安全存储，短有效期</td></tr>
+            <tr><td>Refresh Token</td><td>换取新 access token</td><td>绑定客户端、轮换、撤销</td><td>HttpOnly Cookie 或系统安全存储</td></tr>
+            <tr><td>ID Token</td><td>证明用户身份</td><td>签名、iss、aud、nonce、过期</td><td>不用于 API 鉴权</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>JWT 的常见坑：接受 <code>alg: none</code> 或信任 token 头里的算法；不校验 <code>aud</code> 与 <code>iss</code>，导致其他服务的 token 可用；把敏感信息明文放进 payload（只是 Base64，不是加密）；有效期过长且无撤销机制；把 token 存进 localStorage 后被 XSS 读取。解决：固定算法、校验声明、短过期 + 刷新轮换、服务端维护撤销名单或使用不透明 token。</p>
+      <p>授权（authorization）常被忽略：认证只回答「你是谁」，授权回答「你能做什么」。每个资源访问都要校验归属与角色，不能只靠前端隐藏按钮。越权漏洞（A01）往往就出在这里。</p>
+    </section>
+
+    <section id="cache">
+      <h2 id="s-缓存三种失效与三种故障">缓存：三种失效与三种故障</h2>
+      <p>最常用的是 cache-aside：读时先查缓存，未命中查数据库并回填；写时更新数据库并删除缓存（而不是直接改缓存）。删除比更新安全，因为并发更新缓存可能写入旧值。若业务能容忍短暂不一致，也可以延迟双删。</p>
+      <pre data-lang="javascript"><code>async function getProduct(id) {
+  const key = `product:${id}`;
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);
+
+  const row = await db.products.findById(id);
+  if (!row) {
+    await redis.set(key, "null", "EX", 60); // 防穿透：缓存空值
+    return null;
+  }
+  await redis.set(key, JSON.stringify(row), "EX", 300);
+  return row;
+}</code></pre>
+      <p>三类故障：<strong>穿透</strong>（查询不存在的数据，每次都打到数据库）用空值缓存或布隆过滤器；<strong>击穿</strong>（热点 key 过期瞬间大量请求回源）用互斥锁或逻辑过期；<strong>雪崩</strong>（大量 key 同时过期或缓存宕机）用随机 TTL、多级缓存与降级。缓存不是「加上就快」，键设计、TTL、失效与降级都要设计。</p>
+    </section>
+
+    <section id="queue">
+      <h2 id="s-队列把必须现在做与可以稍后做分开">队列：把「必须现在做」与「可以稍后做」分开</h2>
+      <p>发邮件、生成缩略图、同步搜索索引、写审计日志都适合异步。生产者把消息放入队列，消费者按自己的速度处理。好处是请求快速返回、削峰填谷；代价是最终一致性、重复消费与运维复杂度。</p>
+      <p>多数队列提供「至少一次」投递，意味着消费者可能收到重复消息。消费逻辑必须幂等：用业务唯一键或消息 ID 去重，数据库加唯一约束。失败重试要指数退避，超过次数进入死信队列并告警，避免无限重试拖垮系统。</p>
+      <p>不要在事务未提交时发消息：数据库回滚了，消息却已发出，消费者读到不存在的数据。可靠做法是事务内写「待发送」表（outbox），提交后由后台任务投递，或使用支持事务消息的中间件。</p>
+    </section>
+
+    <section id="observability">
+      <h2 id="s-可观测性日志指标追踪">可观测性：日志、指标、追踪</h2>
+      <p>日志回答「发生了什么」，指标回答「整体是否健康」，追踪回答「这次请求慢在哪」。三者用同一个请求 ID 串起来，才能在分布式系统中定位问题。日志要结构化（JSON），包含时间、级别、请求 ID、用户 ID（脱敏）、路由、耗时、状态码。</p>
+      <p>指标关注 RED：Rate（请求速率）、Errors（错误率）、Duration（延迟分位数）。资源关注 USE：Utilization、Saturation、Errors。告警基于症状（错误率、P95 延迟、可用性），而不是每个内部指标；否则告警疲劳会让人忽略真正的问题。</p>
+      <p>限流保护系统：令牌桶允许突发、漏桶平滑输出、滑动窗口统计更精确。按 IP、用户、API Key 或租户限流，返回 429 与 <code>Retry-After</code>。限流阈值要通过压测确定，不能凭感觉。</p>
+    </section>
+
+    <section id="api">
+      <h2 id="s-API-演进版本分页与幂等">API 演进：版本、分页与幂等</h2>
+      <p>破坏性变更（删字段、改类型、改语义）必须通过版本隔离：URL <code>/v2/</code>、媒体类型或首部。新增可选字段通常兼容，但客户端要忽略未知字段。分页优先用游标（cursor）而不是大偏移量，避免深分页扫描。</p>
+      <p>写接口设计幂等键：客户端生成唯一键，服务端记录并返回同一结果。配合唯一约束与事务，能安全处理超时重试。错误结构统一：机器可读的 <code>code</code>、人类可读的 <code>message</code>、可选字段级 <code>details</code>，并避免泄露堆栈与 SQL。</p>
+    </section>
+
+    <section id="project">
+      <h2 id="s-练习项目订单-API">练习项目：订单 API</h2>
+      <div class="exercise">
+        <header>项目 E2 · 认证、库存、缓存与异步通知</header>
+        <div>
+          <h4>需求</h4>
+          <p>实现 <code>POST /orders</code>、<code>GET /orders/:id</code>、<code>GET /products/:id</code>；登录用户才能下单；库存不足返回 409；下单成功后异步发通知；商品详情走缓存。</p>
+          <h4>验收标准</h4>
+          <ul class="checklist">
+            <li>未登录 401、越权访问他人订单 403、库存不足 409、参数错误 422。</li>
+            <li>并发下单不会超卖（条件更新或行锁），并有测试证明。</li>
+            <li>重复提交同一幂等键只产生一笔订单。</li>
+            <li>缓存命中率可观测，缓存宕机时接口仍可用（降级到数据库）。</li>
+            <li>通知失败进入重试队列，超过次数进入死信并告警。</li>
+            <li>日志含请求 ID，能追踪一次下单的完整链路。</li>
+          </ul>
+          <h4>排查提示</h4>
+          <p>先看状态码与错误结构，再看数据库事务与锁等待；缓存问题用命中率与 key 列表；异步问题看队列积压与消费者日志。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2 id="s-常见误区">常见误区</h2>
+      <ul>
+        <li><strong>把认证当授权：</strong>登录成功不代表能访问任意资源。</li>
+        <li><strong>JWT 有效期过长：</strong>泄露后长期有效，且难以撤销。</li>
+        <li><strong>写操作后直接改缓存：</strong>并发下可能写入旧值，优先删除。</li>
+        <li><strong>在事务提交前发消息：</strong>回滚后消息已发出，数据不一致。</li>
+        <li><strong>重试没有幂等：</strong>超时重试导致重复扣款/下单。</li>
+        <li><strong>只监控 CPU：</strong>用户感知的是错误率与延迟，不是机器指标。</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://oauth.net/2/" target="_blank" rel="noopener">OAuth 2.0</a>——规范索引与授权码 + PKCE 说明。</li>
+        <li><a href="https://openid.net/connect/" target="_blank" rel="noopener">OpenID Connect</a>——身份层规范。</li>
+        <li><a href="https://redis.io/docs/latest/develop/use/patterns/" target="_blank" rel="noopener">Redis Docs: Patterns</a>——缓存、分布式锁与限流模式。</li>
+        <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP JWT Cheat Sheet</a>——JWT 的校验与存储风险。</li>
+        <li><a href="https://sre.google/sre-book/table-of-contents/" target="_blank" rel="noopener">Google SRE Book</a>——SLO、监控与容量规划。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

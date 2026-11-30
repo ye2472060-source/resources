@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参考资料库 · 网站开发与技术基础</title>
+<meta name="description" content="按权威等级整理的网站开发参考资料：IETF RFC、W3C/WHATWG 标准、MDN 与平台官方文档、学术论文与教材，以及版本与更新记录。">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-root="" data-page="sources.html" data-title="参考资料库">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">工具 · 来源管理</p>
+      <h1>参考资料库</h1>
+      <p class="lede">本库的结论优先追溯到标准与官方文档，其次才是解释性资料。每一条都记录机构、类型、版本与对应章节，便于复核。检索日期统一为 2026-11-30；未注明更新时间的标为「未注明」，不做推测。</p>
+      <ul class="meta-list">
+        <li><span>来源</span>标准 / 官方文档 / 学术 / 教材</li>
+        <li><span>检索</span>2026-11-30</li>
+        <li><span>复核</span>每 6 个月</li>
+      </ul>
+    </header>
+
+    <section id="how">
+      <h2 id="s-来源分级与使用方式">来源分级与使用方式</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>等级</th><th>类型</th><th>用途</th><th>局限</th></tr></thead>
+          <tbody>
+            <tr><td>一级</td><td>IETF RFC、W3C / WHATWG 规范、Ecma 标准</td><td>定义协议、语言与语义的最终依据</td><td>文本抽象，缺少操作示例；部分规范有多个版本并存</td></tr>
+            <tr><td>二级</td><td>MDN、web.dev、Chrome Developers、平台官方文档</td><td>解释机制、给出可执行配置与示例</td><td>平台文档只对自身产品成立；MDN 为社区协作，虽经审阅仍需与规范交叉验证</td></tr>
+            <tr><td>三级</td><td>学术论文、大学教材、厂商技术白皮书</td><td>解释设计动机、性能模型与规模化实践</td><td>论文可能早于现行实现；白皮书带有商业立场</td></tr>
+            <tr><td>四级</td><td>有作者与版次的技术书</td><td>建立系统认知与学习顺序</td><td>版本易过时，必须用现行官方文档核对</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <p><strong>排除标准：</strong>不将自媒体洗稿、SEO 内容农场、无作者与日期的教程、论坛回答作为技术原理的唯一依据。社区讨论只用于发现「实际会遇到什么问题」，结论仍回到标准与官方文档验证。</p>
+      </div>
+    </section>
+
+    <section id="standards">
+      <h2 id="s-一标准与技术规范">一、标准与技术规范</h2>
+      <div class="table-wrap">
+        <table class="source-table">
+          <thead><tr><th>资料</th><th>机构 / 作者</th><th>类型</th><th>版本 / 更新</th><th>用于</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc1034.html" target="_blank" rel="noopener">RFC 1034: Domain Names — Concepts and Facilities</a></td><td>IETF（Mockapetris）</td><td>标准</td><td>1987-11</td><td>03 DNS 原理</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc1035.html" target="_blank" rel="noopener">RFC 1035: Domain Names — Implementation and Specification</a></td><td>IETF</td><td>标准</td><td>1987-11</td><td>03 记录类型与报文</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc8499.html" target="_blank" rel="noopener">RFC 8499: DNS Terminology</a></td><td>IETF</td><td>标准</td><td>2018-01</td><td>03 术语辨析</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener">RFC 9110: HTTP Semantics</a></td><td>IETF</td><td>标准</td><td>2022-06</td><td>04 方法、状态码、首部</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9111.html" target="_blank" rel="noopener">RFC 9111: HTTP Caching</a></td><td>IETF</td><td>标准</td><td>2022-06</td><td>04 / 15 缓存</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9112.html" target="_blank" rel="noopener">RFC 9112: HTTP/1.1</a></td><td>IETF</td><td>标准</td><td>2022-06</td><td>04 连接与报文分帧</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9113.html" target="_blank" rel="noopener">RFC 9113: HTTP/2</a></td><td>IETF</td><td>标准</td><td>2022-06</td><td>04 / 15 多路复用</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9114.html" target="_blank" rel="noopener">RFC 9114: HTTP/3</a></td><td>IETF</td><td>标准</td><td>2022-06</td><td>04 基于 QUIC 的传输</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc8446.html" target="_blank" rel="noopener">RFC 8446: TLS 1.3</a></td><td>IETF</td><td>标准</td><td>2018-08</td><td>04 握手与密钥协商</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc6797.html" target="_blank" rel="noopener">RFC 6797: HTTP Strict Transport Security</a></td><td>IETF</td><td>标准</td><td>2012-11</td><td>04 / 14 HSTS</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc6265.html" target="_blank" rel="noopener">RFC 6265: HTTP State Management Mechanism</a></td><td>IETF</td><td>标准</td><td>2011-04</td><td>04 / 09 Cookie</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc8555.html" target="_blank" rel="noopener">RFC 8555: ACME</a></td><td>IETF</td><td>标准</td><td>2019-03</td><td>12 证书自动化</td></tr>
+            <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9000.html" target="_blank" rel="noopener">RFC 9000: QUIC</a></td><td>IETF</td><td>标准</td><td>2021-05</td><td>02 / 04 传输演进</td></tr>
+            <tr><td><a href="https://html.spec.whatwg.org/multipage/" target="_blank" rel="noopener">HTML Living Standard</a></td><td>WHATWG</td><td>持续标准</td><td>持续更新（检索 2026-11-30）</td><td>05 / 06 解析与元素语义</td></tr>
+            <tr><td><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a></td><td>W3C</td><td>正式推荐标准</td><td>2023-10-05</td><td>16 无障碍</td></tr>
+            <tr><td><a href="https://www.w3.org/TR/wai-aria-1.2/" target="_blank" rel="noopener">WAI-ARIA 1.2</a></td><td>W3C</td><td>正式推荐标准</td><td>2023-06-06</td><td>16 ARIA</td></tr>
+            <tr><td><a href="https://tc39.es/ecma262/" target="_blank" rel="noopener">ECMA-262: ECMAScript Language Specification</a></td><td>Ecma International / TC39</td><td>标准</td><td>第 16 版（2025-06）</td><td>08 语言核心</td></tr>
+            <tr><td><a href="https://www.w3.org/Style/CSS/current-work" target="_blank" rel="noopener">CSS 规范与当前工作</a></td><td>W3C CSS WG</td><td>标准集合</td><td>各模块独立演进</td><td>07 布局与选择器</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><small>说明：RFC 9110–9114 取代了此前的 RFC 7230–7235 系列；旧教程引用 7230 并不算错，但语义应以 9110 系列为准。CSS 由多个模块组成，不存在单一「CSS4」规范。</small></p>
+    </section>
+
+    <section id="official">
+      <h2 id="s-二官方开发文档">二、官方开发文档</h2>
+      <div class="table-wrap">
+        <table class="source-table">
+          <thead><tr><th>资料</th><th>机构</th><th>类型</th><th>版本 / 更新</th><th>用于</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP" target="_blank" rel="noopener">MDN Web Docs — HTTP</a></td><td>Mozilla 及社区</td><td>解释性文档</td><td>持续更新</td><td>04 / 09 概念与示例</td></tr>
+            <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" target="_blank" rel="noopener">MDN — Cross-Origin Resource Sharing (CORS)</a></td><td>Mozilla 及社区</td><td>解释性文档</td><td>持续更新</td><td>09 跨域</td></tr>
+            <tr><td><a href="https://web.dev/articles/vitals" target="_blank" rel="noopener">web.dev — Web Vitals</a></td><td>Google</td><td>官方指南</td><td>持续更新</td><td>15 指标定义</td></tr>
+            <tr><td><a href="https://web.dev/articles/critical-rendering-path" target="_blank" rel="noopener">web.dev — Critical Rendering Path</a></td><td>Google</td><td>官方指南</td><td>未注明</td><td>05 渲染流程</td></tr>
+            <tr><td><a href="https://developer.chrome.com/docs/performance" target="_blank" rel="noopener">Chrome Developers — Performance</a></td><td>Google Chrome 团队</td><td>官方文档</td><td>持续更新</td><td>05 / 15 调试</td></tr>
+            <tr><td><a href="https://developers.google.com/search/docs/essentials" target="_blank" rel="noopener">Google Search Essentials</a></td><td>Google Search Central</td><td>官方文档</td><td>持续更新</td><td>16 SEO</td></tr>
+            <tr><td><a href="https://wordpress.org/about/requirements/" target="_blank" rel="noopener">WordPress Requirements</a></td><td>WordPress.org</td><td>官方文档</td><td>检索 2026-11-30</td><td>13 环境要求</td></tr>
+            <tr><td><a href="https://developer.wordpress.org/themes/" target="_blank" rel="noopener">WordPress Theme Handbook</a></td><td>WordPress Developer Resources</td><td>官方文档</td><td>持续更新</td><td>13 主题机制</td></tr>
+            <tr><td><a href="https://developer.wordpress.org/plugins/hooks/" target="_blank" rel="noopener">WordPress Hooks</a></td><td>WordPress Developer Resources</td><td>官方文档</td><td>持续更新</td><td>13 插件与钩子</td></tr>
+            <tr><td><a href="https://shopify.dev/docs/themes" target="_blank" rel="noopener">Shopify Themes</a></td><td>Shopify</td><td>官方文档</td><td>未注明</td><td>13 主题体系</td></tr>
+            <tr><td><a href="https://shopify.dev/docs/api/liquid" target="_blank" rel="noopener">Shopify Liquid Reference</a></td><td>Shopify</td><td>官方文档</td><td>未注明</td><td>13 模板语言</td></tr>
+            <tr><td><a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git（第 2 版）</a></td><td>Chacon &amp; Straub</td><td>官方书籍</td><td>2014，持续修订</td><td>11 Git</td></tr>
+            <tr><td><a href="https://docs.github.com/en" target="_blank" rel="noopener">GitHub Docs</a></td><td>GitHub</td><td>官方文档</td><td>持续更新</td><td>11 协作流程</td></tr>
+            <tr><td><a href="https://nginx.org/en/docs/" target="_blank" rel="noopener">nginx documentation</a></td><td>Nginx</td><td>官方文档</td><td>按版本更新</td><td>12 静态站点与反代</td></tr>
+            <tr><td><a href="https://letsencrypt.org/docs/" target="_blank" rel="noopener">Let's Encrypt Documentation</a></td><td>ISRG</td><td>官方文档</td><td>持续更新</td><td>12 证书签发与续期</td></tr>
+            <tr><td><a href="https://letsencrypt.org/docs/challenge-types/" target="_blank" rel="noopener">Let's Encrypt — Challenge Types</a></td><td>ISRG</td><td>官方文档</td><td>持续更新</td><td>12 HTTP-01 / DNS-01</td></tr>
+            <tr><td><a href="https://curl.se/docs/" target="_blank" rel="noopener">curl Documentation</a></td><td>curl 项目</td><td>官方文档</td><td>持续更新</td><td>03 / 04 命令行验证</td></tr>
+            <tr><td><a href="https://nodejs.org/en/learn" target="_blank" rel="noopener">Node.js Learn</a></td><td>OpenJS Foundation</td><td>官方文档</td><td>按 LTS 更新</td><td>09 服务端运行</td></tr>
+            <tr><td><a href="https://www.postgresql.org/docs/" target="_blank" rel="noopener">PostgreSQL Documentation</a></td><td>PostgreSQL Global Development Group</td><td>官方文档</td><td>按主版本更新</td><td>10 数据库</td></tr>
+            <tr><td><a href="https://dev.mysql.com/doc/" target="_blank" rel="noopener">MySQL Reference Manual</a></td><td>Oracle</td><td>官方文档</td><td>按版本更新</td><td>10 / 13 数据库</td></tr>
+            <tr><td><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">OWASP Top 10</a></td><td>OWASP</td><td>行业标准（事实标准）</td><td>2021 版</td><td>14 / E5 安全</td></tr>
+            <tr><td><a href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener">OWASP Cheat Sheet Series</a></td><td>OWASP</td><td>实践指南</td><td>持续更新</td><td>14 加固清单</td></tr>
+            <tr><td><a href="https://www.w3.org/WAI/tutorials/" target="_blank" rel="noopener">W3C WAI Tutorials</a></td><td>W3C WAI</td><td>官方教程</td><td>持续更新</td><td>16 无障碍实践</td></tr>
+            <tr><td><a href="https://schema.org/" target="_blank" rel="noopener">schema.org</a></td><td>Google / Microsoft / Yahoo / Yandex</td><td>共享词汇表</td><td>持续更新</td><td>16 结构化数据</td></tr>
+            <tr><td><a href="https://almanac.httparchive.org/" target="_blank" rel="noopener">Web Almanac</a></td><td>HTTP Archive</td><td>年度数据报告</td><td>年度更新</td><td>15 / 16 现状数据</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info">
+        <p><strong>使用提醒：</strong>MDN 与 web.dev 是解释性资料，适合学习机制与查示例；当它们与 RFC 冲突时，以 RFC 为准。厂商文档（WordPress、Shopify、Cloudflare）描述的是平台行为，不能直接推广为「Web 标准」。</p>
+      </div>
+    </section>
+
+    <section id="academic">
+      <h2 id="s-三学术资源与教材">三、学术资源与教材</h2>
+      <div class="table-wrap">
+        <table class="source-table">
+          <thead><tr><th>资料</th><th>作者 / 机构</th><th>类型</th><th>版本 / 更新</th><th>用于</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm" target="_blank" rel="noopener">Architectural Styles and the Design of Network-based Software Architectures</a></td><td>Roy T. Fielding，UC Irvine</td><td>博士论文</td><td>2000</td><td>09 REST 的原始定义</td></tr>
+            <tr><td><a href="https://doi.org/10.1145/3098822.3098842" target="_blank" rel="noopener">The QUIC Transport Protocol: Design and Internet-Scale Deployment</a></td><td>Langley 等，Google</td><td>会议论文（SIGCOMM 2017）</td><td>2017-08</td><td>02 / 04 传输层演进</td></tr>
+            <tr><td><a href="https://hpbn.co/" target="_blank" rel="noopener">High Performance Browser Networking</a></td><td>Ilya Grigorik，O'Reilly</td><td>技术书（在线免费）</td><td>2013</td><td>02 / 04 / 15 延迟与协议</td></tr>
+            <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/index.php" target="_blank" rel="noopener">Computer Networking: A Top-Down Approach（第 8 版）</a></td><td>Kurose &amp; Ross，Pearson</td><td>大学教材</td><td>2021</td><td>02 网络分层</td></tr>
+            <tr><td><a href="https://dataintensive.net/" target="_blank" rel="noopener">Designing Data-Intensive Applications</a></td><td>Martin Kleppmann，O'Reilly</td><td>技术书</td><td>2017</td><td>E3 数据系统</td></tr>
+            <tr><td><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2 理解文档（Understanding Docs）</a></td><td>W3C WAI</td><td>标准配套说明</td><td>2023</td><td>16 准则解释</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><small>学术资料的使用边界：论文解释「为什么这样设计」与规模化数据，不直接给出今天某个平台的配置方法。引用预印本时会明确标注，且不作为唯一依据。</small></p>
+    </section>
+
+    <section id="conflicts">
+      <h2 id="s-四资料冲突与处理示例">四、资料冲突与处理示例</h2>
+      <p>检索中会遇到互相矛盾的说法。处理原则：先判断是「标准差异」「版本差异」还是「平台差异」，再决定采用哪一种，并在正文中说明。</p>
+
+      <h3 id="s-案例-1SSL-还是-TLS">案例 1：SSL 还是 TLS</h3>
+      <p>行业习惯说「SSL 证书」，标准与协议文档说 TLS。SSL 3.0 早已被弃用，今天实际运行的是 TLS 1.2 / 1.3。本库统一写「TLS 证书」，但在产品名与搜索关键词中保留 SSL，避免读者找不到资料。</p>
+
+      <h3 id="s-案例-2裸域能不能用-CNAME">案例 2：裸域能不能用 CNAME</h3>
+      <p>RFC 1034 允许 CNAME 出现在任意节点，但要求同一名称不能同时存在其他记录；而裸域必须同时拥有 SOA 与 NS 记录，因此标准意义上的裸域 CNAME 不可行。部分 DNS 服务商提供 ALIAS / ANAME / CNAME flattening 作为私有扩展，行为接近 CNAME，但这是平台实现，不是通用标准。本库在正文中明确区分两者。</p>
+
+      <h3 id="s-案例-3WordPress-的-PHP-版本要求">案例 3：WordPress 的 PHP 版本要求</h3>
+      <p>旧教程常写「PHP 7.4 即可」，官方要求页当前建议 PHP 8.3+、MariaDB 10.11+ 或 MySQL 8.4+，同时说明旧版本仍可运行但已停止安全支持。差异来自「最低可运行」与「推荐安全基线」。本库采用后者，并标注这是 2026-11 的官方建议，部署前应再次核对。</p>
+
+      <h3 id="s-案例-4FID-还是-INP">案例 4：FID 还是 INP</h3>
+      <p>2024 年 3 月之前，Core Web Vitals 的响应性指标是 FID；之后由 INP 取代。大量 2022–2023 年的文章仍在讲 FID。本库只使用 INP，并在性能章节说明这次替换的原因：FID 只测首次输入的延迟，无法反映页面运行中的整体响应性。</p>
+
+      <div class="callout tip">
+        <p><strong>通用判断法：</strong>看到「必须」「永远」「唯一」这类绝对表述时，先查发布日期与适用版本；看到平台文档时，先问「这是标准行为，还是该平台为了易用性做的封装」。</p>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2 id="s-五版本与更新记录">五、版本与更新记录</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>版本</th><th>日期</th><th>变更</th><th>影响范围</th></tr></thead>
+          <tbody>
+            <tr><td>v1.0.0</td><td>2026-11-30</td><td>首次发布：16 个必修模块、5 个选修方向、综合项目、术语词典、资料库与全站交互</td><td>全站</td></tr>
+            <tr><td>v1.1（计划）</td><td>2027 年上半年</td><td>补充真实站点截图与更多故障案例；增加每章「5 分钟速览」</td><td>正文与图示</td></tr>
+            <tr><td>v2.0（计划）</td><td>2027 年下半年</td><td>按当时浏览器与平台版本全面复核；更新 CWV 与 WordPress 要求</td><td>04、05、13、15、16</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s-需要定期复核的知识点">需要定期复核的知识点</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>内容</th><th>易变程度</th><th>复核周期</th><th>依据</th></tr></thead>
+          <tbody>
+            <tr><td>HTML 元素语义、HTTP 方法语义</td><td>低（长期稳定）</td><td>2 年</td><td>WHATWG / RFC 9110</td></tr>
+            <tr><td>浏览器渲染细节与性能指标</td><td>中</td><td>6–12 个月</td><td>web.dev / Chrome Developers</td></tr>
+            <tr><td>WordPress 环境要求与推荐版本</td><td>高</td><td>6 个月</td><td>wordpress.org/about/requirements</td></tr>
+            <tr><td>Shopify 主题与应用能力</td><td>高</td><td>6 个月</td><td>shopify.dev</td></tr>
+            <tr><td>Let's Encrypt 的速率限制与验证方式</td><td>中</td><td>6 个月</td><td>letsencrypt.org/docs</td></tr>
+            <tr><td>Core Web Vitals 阈值与指标集</td><td>中</td><td>6 个月</td><td>web.dev/articles/vitals</td></tr>
+            <tr><td>Nginx 配置指令</td><td>低</td><td>12 个月</td><td>nginx.org/en/docs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>维护流程：先在 <code>CHANGELOG.md</code> 记录改动原因，再更新对应章节与「最后复核」日期，最后重跑 <code>tools/check-links.js</code> 与 <code>tools/build-index.js</code>。不要只改正文不记录来源，否则下一次复核无法判断依据。</p>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="assets/js/nav-data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E5 网站安全进阶与攻防 · 网站开发与技术基础</title>
+<meta name="description" content="授权前提下的安全测试流程、越权与业务逻辑漏洞、CSP 进阶、供应链安全、密钥管理、事件响应演练与合规边界。">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-root="../" data-page="electives/web-security.html" data-title="网站安全进阶与攻防">
+<a class="skip-link" href="#main">跳到正文</a>
+<div id="app-shell">
+  <aside id="sidebar" aria-label="全站导航"></aside>
+  <main id="main" class="article">
+    <header class="page-head">
+      <p class="eyebrow">选修 · E5 · 安全方向</p>
+      <h1>网站安全进阶与攻防</h1>
+      <p class="lede">从「知道 XSS 是什么」到「能系统评估一个站点」，需要方法、工具与边界。本章只讨论获得明确授权后的安全测试，重点在越权、业务逻辑、供应链与响应能力。</p>
+      <ul class="meta-list">
+        <li><span>建议投入</span>60–80 小时</li>
+        <li><span>前置</span>模块 04、09、14</li>
+        <li><span>产出</span>一份威胁模型与加固报告</li>
+      </ul>
+    </header>
+
+    <section id="ethics">
+      <h2 id="s-前提授权范围与法律">前提：授权、范围与法律</h2>
+      <p>任何针对真实站点的扫描、爆破、漏洞利用，都必须获得资产所有者的书面授权，并明确范围（域名、IP、时间窗）、允许的手法（是否可提权、是否可读取数据）、禁止事项（拒绝服务、修改数据、触碰第三方）与报告方式。未经授权的测试在很多司法辖区属于违法行为，不属于「学习」。</p>
+      <p>练习应使用自己搭建的靶场或明确允许测试的平台（如 PortSwigger Web Security Academy、OWASP Juice Shop、DVWA）。发现真实漏洞时，按负责任披露流程联系厂商，不公开利用细节，不访问与漏洞无关的数据。</p>
+    </section>
+
+    <section id="workflow">
+      <h2 id="s-安全测试的基本流程">安全测试的基本流程</h2>
+      <ol>
+        <li><strong>范围与规则：</strong>确认资产清单、账号权限、时间窗、联系人、应急停止方式。</li>
+        <li><strong>信息收集：</strong>子域、端口、技术栈、公开文档、历史泄露、GitHub 中的配置。被动收集优先，减少对目标的影响。</li>
+        <li><strong>威胁建模：</strong>按角色与资产列出「谁能做什么」，标记高价值路径（登录、支付、上传、导出、邀请）。</li>
+        <li><strong>漏洞验证：</strong>从低风险的手工测试开始，逐步验证越权、注入、逻辑缺陷；每一步保留请求与响应证据。</li>
+        <li><strong>影响评估：</strong>说明能读到什么、能改什么、是否需要特定条件，不夸大也不轻描淡写。</li>
+        <li><strong>报告与复测：</strong>给出复现步骤、影响、修复建议与优先级；修复后复测并记录。</li>
+      </ol>
+      <p>工具（Burp Suite、nuclei、ffuf、sqlmap）只是加速器。没有清晰的威胁模型，扫描结果会变成一堆无法排序的告警。</p>
+    </section>
+
+    <section id="access">
+      <h2 id="s-越权最常见的真实漏洞">越权：最常见的真实漏洞</h2>
+      <p>越权分水平与垂直：水平越权是同级用户互相访问资源（改订单 ID 看别人的订单），垂直越权是低权限用户执行管理员操作（普通用户调用后台接口）。根因是「只在前端隐藏，不在服务端校验」。</p>
+      <p>测试方法：用两个账号，记录 A 的资源 ID，替换到 B 的请求中；检查接口是否校验资源归属与角色。修复原则：每个请求都从会话中取用户身份，在服务端查询资源归属；不要信任客户端传来的 <code>userId</code>、<code>role</code>、<code>price</code>。</p>
+      <pre data-lang="javascript"><code>// 错误：信任客户端传来的 userId
+const orders = await db.query(
+  "SELECT * FROM orders WHERE user_id = ?", [req.query.userId]
+);
+
+// 正确：从会话取身份，并校验资源归属
+const orders = await db.query(
+  "SELECT * FROM orders WHERE user_id = ?", [req.user.id]
+);</code></pre>
+    </section>
+
+    <section id="logic">
+      <h2 id="s-业务逻辑与并发缺陷">业务逻辑与并发缺陷</h2>
+      <p>逻辑漏洞不违反语法，却违反业务规则：优惠券可叠加、负数数量可退款、试用期可无限重置、邀请奖励可自我邀请、支付金额由客户端决定。这类问题扫描器很难发现，需要理解业务流程并尝试「正常操作之外的组合」。</p>
+      <p>并发缺陷也常被忽略：同一张优惠券被两个请求同时核销、库存扣成负数、重复提现。测试时可用并发工具同时发送请求，观察是否突破限制。修复需要数据库唯一约束、条件更新、幂等键或分布式锁，而不是前端按钮禁用。</p>
+      <p>文件上传要校验扩展名、MIME、文件头与大小，重命名后存到 Web 根之外；图片处理库要限制尺寸与超时，防止解压炸弹。反序列化、模板注入、原型污染等漏洞，根因都是「把不可信输入当代码或结构执行」。</p>
+    </section>
+
+    <section id="csp">
+      <h2 id="s-CSP-进阶从加上到有效">CSP 进阶：从「加上」到「有效」</h2>
+      <p>严格的 CSP 应避免 <code>'unsafe-inline'</code> 与 <code>'unsafe-eval'</code>。对脚本使用 nonce 或 hash：每次响应生成随机 nonce，只有带该 nonce 的脚本可执行；<code>'strict-dynamic'</code> 允许受信脚本动态加载的脚本，减少对域名白名单的依赖。</p>
+      <pre data-lang="http"><code>Content-Security-Policy:
+  default-src 'self';
+  script-src 'nonce-{random}' 'strict-dynamic' https:;
+  object-src 'none';
+  base-uri 'self';
+  frame-ancestors 'none';
+  report-uri /csp-report</code></pre>
+      <p>部署顺序：先 Report-Only 收集，修掉内联脚本与第三方依赖，再强制；保留报告端点并限流，避免报告本身成为攻击面。CSP 不能修复服务端漏洞，也不能阻止 DOM XSS 的所有变体——它降低利用成功率，不替代输出编码。</p>
+      <p>Trusted Types 能在支持它的浏览器中强制「危险 DOM API 只接受可信类型」，对大型前端应用是有效补充，但需要改造代码与兼容旧浏览器。</p>
+    </section>
+
+    <section id="supply">
+      <h2 id="s-供应链与密钥管理">供应链与密钥管理</h2>
+      <p>现代应用的代码大部分来自依赖。风险包括：依赖漏洞、 typosquatting（近似包名）、依赖混淆（内部包名被公开注册）、维护者账号被盗、构建产物被篡改。措施：锁定版本与来源、审查新增依赖、启用 Dependabot/Renovate、生成 SBOM、对关键产物签名、限制 CI 令牌权限。</p>
+      <p>密钥管理：集中存储（Vault、云 secret manager）、按环境隔离、最小权限、定期轮换、审计访问。不要把密钥写进镜像、前端 bundle、日志或工单。扫描仓库历史中的密钥，发现即吊销，而不是只删文件。</p>
+      <p>CI/CD 是高风险资产：能改流水线的人几乎能发布任意代码。保护主分支、要求评审、限制 secret 使用、隔离生产环境审批、记录部署审计。</p>
+    </section>
+
+    <section id="response">
+      <h2 id="s-事件响应与桌面演练">事件响应与桌面演练</h2>
+      <p>安全事件的处理顺序在模块 14 已给出：遏制、取证、清除、恢复、复盘。进阶之处在于「提前演练」：假设「管理员账号被盗」「数据库被拖库」「站点被植入 webshell」三种场景，团队在桌面演练中走一遍谁通知谁、多久能下线、从哪份备份恢复、如何对外沟通。</p>
+      <p>准备清单：联系人树、取证工具与镜像流程、干净备份的存放位置、密钥轮换清单、法务与公关口径、监管报送要求。演练后把缺口写进改进项，设定负责人和截止时间。</p>
+    </section>
+
+    <section id="compliance">
+      <h2 id="s-合规边界只做必要的事">合规边界：只做必要的事</h2>
+      <p>处理个人信息时，遵循最小必要、目的限制、保存期限与访问控制；提供隐私政策与同意机制；支持删除与导出请求。涉及支付时，优先使用托管收银台（如 Stripe、PayPal、微信支付/支付宝的托管页），把卡数据留在服务商侧，显著缩小 PCI DSS 范围。</p>
+      <p>合规不是「买证书」，而是流程与证据：数据清单、权限矩阵、日志留存、供应商评估、事件响应记录。技术措施要能证明，而不是只在文档里写「已加密」。</p>
+    </section>
+
+    <section id="project">
+      <h2 id="s-练习项目一次完整的加固评估">练习项目：一次完整的加固评估</h2>
+      <div class="exercise">
+        <header>项目 E5 · 威胁模型 + 测试 + 修复</header>
+        <div>
+          <h4>对象</h4>
+          <p>自己搭建的 Juice Shop / DVWA，或获得书面授权的测试环境。</p>
+          <h4>交付物</h4>
+          <ul class="checklist">
+            <li>一页威胁模型：资产、角色、入口、信任边界、前三风险。</li>
+            <li>至少 5 个已验证问题，含请求/响应证据、影响与修复建议。</li>
+            <li>修复其中 3 个（越权、XSS、CSP 缺失），并复测通过。</li>
+            <li>一份依赖与密钥审计：过期依赖、泄露密钥、CI 权限。</li>
+            <li>一次 60 分钟桌面演练记录：时间线、决策、缺口。</li>
+          </ul>
+          <h4>边界</h4>
+          <p>不进行拒绝服务、不读取与漏洞无关的真实数据、不测试第三方系统。报告中的敏感信息要脱敏。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="refs" class="refs">
+      <h2 id="s-参考资料">参考资料</h2>
+      <ul>
+        <li><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">OWASP Top 10</a>——风险分类与案例。</li>
+        <li><a href="https://portswigger.net/web-security" target="_blank" rel="noopener">PortSwigger Web Security Academy</a>——免费靶场与系统课程，适合在授权环境中练习。</li>
+        <li><a href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener">OWASP Cheat Sheets</a>——具体防御实现。</li>
+        <li><a href="https://www.cisa.gov/resources-tools/resources/secure-by-design" target="_blank" rel="noopener">CISA Secure by Design</a>——产品与工程侧的安全原则。</li>
+        <li><a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST Cybersecurity Framework</a>——识别、保护、检测、响应、恢复。</li>
+      </ul>
+    </section>
+  </main>
+  <aside id="toc-panel" aria-label="本页辅助导航"></aside>
+</div>
+<script src="../assets/js/nav-data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
