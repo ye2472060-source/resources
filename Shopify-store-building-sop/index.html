@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopify 独立站搭建 SOP · 运营手册</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --ink: #1f2328;
+    --ink-2: #57606a;
+    --ink-3: #8b949e;
+    --line: #e5e2dc;
+    --accent: #5b3a8c;
+    --accent-soft: #f0eaf8;
+    --gold: #b8860b;
+    --official: #0b6bcb;
+    --official-bg: #e7f1fb;
+    --experience: #1a7f37;
+    --experience-bg: #e6f4ea;
+    --confirm: #bc4c00;
+    --confirm-bg: #fff1e5;
+    --warn: #b35900;
+    --warn-bg: #fff8e1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  /* 顶栏 */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; padding: 0 24px; z-index: 100;
+  }
+  .topbar .brand { font-weight: 700; font-size: 15px; color: var(--accent); }
+  .topbar .meta { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+  /* 布局 */
+  .layout { display: flex; margin-top: 56px; }
+  /* 侧边栏 */
+  .sidebar {
+    width: 280px; flex-shrink: 0; position: fixed; top: 56px; bottom: 0; left: 0;
+    background: var(--surface); border-right: 1px solid var(--line);
+    overflow-y: auto; padding: 20px 0;
+  }
+  .sidebar h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--ink-3); padding: 8px 20px; margin: 16px 0 4px;
+  }
+  .sidebar a {
+    display: block; padding: 7px 20px; color: var(--ink-2); text-decoration: none;
+    font-size: 13.5px; border-left: 3px solid transparent;
+  }
+  .sidebar a:hover { background: var(--bg); color: var(--ink); }
+  .sidebar a.active { border-left-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  /* 正文 */
+  .main {
+    margin-left: 280px; flex: 1; padding: 40px 48px 120px; max-width: 920px;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+  h1 { font-size: 28px; margin: 0 0 8px; line-height: 1.3; }
+  h2 { font-size: 22px; margin: 40px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 17px; margin: 28px 0 10px; color: var(--ink); }
+  h4 { font-size: 15px; margin: 20px 0 8px; color: var(--ink-2); }
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code { background: var(--bg); padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: "SF Mono", Menlo, Consolas, monospace; color: var(--accent); }
+  pre { background: #1f2328; color: #e6edf3; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; background: var(--surface); }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  /* 标签 */
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 600; vertical-align: middle; }
+  .tag.official { background: var(--official-bg); color: var(--official); }
+  .tag.experience { background: var(--experience-bg); color: var(--experience); }
+  .tag.confirm { background: var(--confirm-bg); color: var(--confirm); }
+  .callout { border-left: 4px solid; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; background: var(--surface); }
+  .callout.warn { border-color: var(--warn); background: var(--warn-bg); }
+  .callout.info { border-color: var(--official); background: var(--official-bg); }
+  .callout.tip { border-color: var(--experience); background: var(--experience-bg); }
+  /* 步骤卡 */
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+  .step-title { font-weight: 700; font-size: 16px; color: var(--accent); margin-bottom: 8px; }
+  .field-label { font-weight: 600; color: var(--ink-2); font-size: 13px; margin-top: 10px; }
+  /* checklist */
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { padding: 4px 0 4px 28px; position: relative; }
+  .checklist li::before {
+    content: ""; position: absolute; left: 0; top: 8px; width: 16px; height: 16px;
+    border: 1.5px solid var(--ink-3); border-radius: 3px; background: var(--surface);
+  }
+  .doc-link { font-size: 12px; color: var(--ink-3); }
+  .doc-link a { color: var(--official); text-decoration: none; }
+  .doc-link a:hover { text-decoration: underline; }
+  /* 封面 */
+  .cover { padding: 40px 0; }
+  .cover h1 { font-size: 36px; }
+  .cover .sub { font-size: 16px; color: var(--ink-2); margin-top: 8px; }
+  .cover .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
+  .cover .meta-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .cover .meta-card .k { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 1px; }
+  .cover .meta-card .v { font-size: 14px; margin-top: 4px; font-weight: 500; }
+  /* 响应式 */
+  .menu-btn { display: none; }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); transition: transform .2s; z-index: 200; width: 280px; }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; padding: 24px 18px 80px; }
+    .menu-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 6px;
+      background: var(--surface); cursor: pointer; margin-right: 12px; font-size: 18px;
+    }
+    .cover .meta-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">≡</button>
+  <div class="brand">Shopify 独立站搭建 SOP</div>
+  <div class="meta">v1.0 · 核对日期 2026-09-30</div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h3>概览</h3>
+    <a href="#cover" data-page="cover" class="active">封面</a>
+    <a href="#legend" data-page="legend">标注说明</a>
+    <h3>阶段</h3>
+    <a href="#p0" data-page="p0">阶段 0 · 关键约束</a>
+    <a href="#p1" data-page="p1">阶段 1 · 前期准备</a>
+    <a href="#p2" data-page="p2">阶段 2 · 店铺基础设置</a>
+    <a href="#p3" data-page="p3">阶段 3 · 支付与结账</a>
+    <a href="#p4" data-page="p4">阶段 4 · 主题搭建</a>
+    <a href="#p5" data-page="p5">阶段 5 · 商品上架</a>
+    <a href="#p6" data-page="p6">阶段 6 · 合规页面</a>
+    <a href="#p7" data-page="p7">阶段 7 · 必要应用</a>
+    <a href="#p8" data-page="p8">阶段 8 · 数据追踪</a>
+    <a href="#p9" data-page="p9">阶段 9 · SEO 与性能</a>
+    <a href="#p10" data-page="p10">阶段 10 · 上线前测试</a>
+    <a href="#p11" data-page="p11">阶段 11 · 上线与监控</a>
+    <h3>附录</h3>
+    <a href="#a1" data-page="a1">A · 上线总检查表</a>
+    <a href="#a2" data-page="a2">B · 可复用变量</a>
+    <a href="#a3" data-page="a3">C · 常见坑</a>
+    <a href="#a4" data-page="a4">D · 文档来源</a>
+  </nav>
+
+  <main class="main">
+<!-- 内容由下方 JS 切换，每个 page 一个 section -->
+<section class="page active" id="cover">
+  <div class="cover">
+    <h1>从零搭建 Shopify 独立站 SOP</h1>
+    <div class="sub">概念系水晶手串 · DTC · 美国 / 欧盟 / 英国 · Dawn 主题</div>
+    <div class="meta-grid">
+      <div class="meta-card"><div class="k">目标市场</div><div class="v">美国 + 欧盟 27 国 + 英国</div></div>
+      <div class="meta-card"><div class="k">套餐 / 主题</div><div class="v">Shopify Basic / Dawn</div></div>
+      <div class="meta-card"><div class="k">履约</div><div class="v">前期代发 → 起量后自发</div></div>
+      <div class="meta-card"><div class="k">语言 / 币种</div><div class="v">英德法意西五语 · USD 主结算</div></div>
+      <div class="meta-card"><div class="k">收款</div><div class="v">PayPal（Stripe 待后续开通）</div></div>
+      <div class="meta-card"><div class="k">执行人</div><div class="v">个人独立操作（无公司主体）</div></div>
+    </div>
+    <div class="callout info" style="margin-top:32px">
+      本手册按阶段组织，每个步骤含目的、前置条件、操作路径、设置值、验收标准、常见错误、官方文档链接。
+      左侧目录可快速跳转到任意阶段。
+    </div>
+  </div>
+</section>
+
+<section class="page" id="legend">
+  <h1>标注说明</h1>
+  <p>每一条设置项后会用方括号标注信息来源类型：</p>
+  <p><span class="tag official">官方明确</span> 直接来自 Shopify 官方文档（help.shopify.com / shopify.dev），路径与命名以官方为准。</p>
+  <p><span class="tag experience">行业经验</span> 跨境运营社区 / 实操沉淀的推荐做法，非 Shopify 规定，可按自身情况调整。</p>
+  <p><span class="tag confirm">需我现场确认</span> 依赖你本人账户、品牌、供应商等私有信息，本文档不替你填值。</p>
+  <div class="callout warn">
+    凡涉及具体费率、阈值、政策窗口，若官方文档在写作时未给出稳定数字，一律标 <strong>「待核实」</strong>，不编造。
+  </div>
+</section>
+
+<section class="page" id="p0">
+  <h1>阶段 0 · 关键约束前置</h1>
+  <p>本阶段不做任何后台操作，只把后续会反复踩的"硬约束"讲清楚。</p>
+
+  <h2>0.1 个人无公司主体的支付现实 <span class="tag experience">行业经验</span></h2>
+  <p>Shopify Payments（Shopify 官方收单）仅向公司注册地在支持国家/地区的商家开放，中国大陆个人身份<strong>无法开通</strong>。这意味着：</p>
+  <ul>
+    <li><strong>不能用 Shopify Payments</strong>——后台 Settings &gt; Payments 里 Shopify Payments 卡片会显示不可用。</li>
+    <li><strong>PayPal 是前期唯一可独立跑通的通道</strong>：用 PayPal 个人账户升级为 Business Account。</li>
+    <li><strong>Stripe 对中国大陆个人同样不开放</strong>。要接 Stripe 前期只有三条路：香港公司 / 美国 LLC / 第三方聚合（不推荐）。</li>
+    <li>本 SOP 阶段 3 先按"仅 PayPal + Bogus Gateway 测试"做出最小可上线版本。</li>
+  </ul>
+  <div class="callout warn"><strong>需现场确认</strong>：你目前是否已有 PayPal Business 账户？是否已有香港/美国公司计划？</div>
+
+  <h2>0.2 税务现实 <span class="tag official">官方明确</span> + <span class="tag experience">行业经验</span></h2>
+  <ul>
+    <li><strong>美国 Sales Tax</strong>：Shopify Tax 可自动计算，但前提是你在某州有 nexus 并注册税号。个人跨境卖家未注册前不收。</li>
+    <li><strong>欧盟 VAT / IOSS</strong>：单票 ≤ €150 可通过 IOSS 代征；&gt; €150 收件人补缴。个人无 EORI/VAT 号时，让代发平台用他们的 IOSS 代征。</li>
+    <li><strong>英国 VAT</strong>：£135 以下由卖家代收，&gt; £135 收件人补缴，需要英国 VAT 号。</li>
+    <li><strong>重要政策变动</strong>：Shopify 自 <strong>2026-05-13</strong> 起对 EU/UK/CA 新店停止 Basic Tax，新店只能用 Shopify Tax（Basic 套餐 EU/UK 抽成 0.25%）或手动税率。</li>
+  </ul>
+
+  <h2>0.3 域名接入 <span class="tag official">官方明确</span></h2>
+  <p>你已有域名。接入方式：</p>
+  <ul>
+    <li>操作路径：<code>Settings &gt; Domains &gt; Connect existing domain</code></li>
+    <li>在域名注册商改 A 记录与 CNAME（具体 IP 以后台提示为准，本文档不写死）。</li>
+    <li>点 <strong>Verify connection</strong>，SSL 通常 24h 内自动签发。</li>
+  </ul>
+  <p class="doc-link">官方文档：<a href="https://help.shopify.com/en/manual/domains/connect-existing-domain">connect-existing-domain</a></p>
+
+  <h2>0.4 本 SOP 不做的事</h2>
+  <ul>
+    <li>不写广告投放开户与策略。</li>
+    <li>不写客服话术、邮件营销深水区。</li>
+    <li>不写品牌命名、Logo 设计、产品摄影创意指导——只列技术规格。</li>
+  </ul>
+</section>
+
+<section class="page" id="p1">
+  <h1>阶段 1 · 前期准备（清单）</h1>
+  <p>预计总耗时 2–3 天（主要等 DNS、PayPal 审核、素材准备）。</p>
+
+  <h3>1.1 账号与主体资料</h3>
+  <table><colgroup><col style="width:8%"><col style="width:32%"><col style="width:60%"></colgroup>
+    <tr><th>#</th><th>项目</th><th>说明</th></tr>
+    <tr><td>1.1.1</td><td>Shopify 账号</td><td>用业务邮箱注册，不要用 QQ/163 个人邮箱</td></tr>
+    <tr><td>1.1.2</td><td>Basic 套餐</td><td>先用 3 天免费试用，月费待核实</td></tr>
+    <tr><td>1.1.3</td><td>店铺地址</td><td><span class="tag confirm">需现场确认</span> 能长期收信的地址</td></tr>
+    <tr><td>1.1.4</td><td>双币信用卡</td><td>扣月费用，Visa/Mastercard</td></tr>
+    <tr><td>1.1.5</td><td>PayPal Business</td><td>提前注册并完成身份认证</td></tr>
+    <tr><td>1.1.6</td><td>2FA</td><td>Settings &gt; User and ownership 开 TOTP</td></tr>
+  </table>
+
+  <h3>1.2 域名接入准备</h3>
+  <ul>
+    <li>域名注册商后台登录权限在手</li>
+    <li>WHOIS 隐私保护已开启</li>
+    <li>改 DNS 前把 TTL 临时调为 300s</li>
+  </ul>
+
+  <h3>1.3 品牌素材技术规格</h3>
+  <table><colgroup><col style="width:25%"><col style="width:45%"><col style="width:30%"></colgroup>
+    <tr><th>素材</th><th>规格</th><th>用途</th></tr>
+    <tr><td>主 Logo</td><td>横版 PNG 透明底，高 ≥100px，宽 ≤600px</td><td>导航栏</td></tr>
+    <tr><td>方形 Logo</td><td>1024×1024 PNG 透明底</td><td>favicon / 社媒</td></tr>
+    <tr><td>Favicon</td><td>32×32 .ico / PNG</td><td>浏览器标签</td></tr>
+    <tr><td>产品主图</td><td>2048×2048 JPG，白底，≤500KB</td><td>商品列表</td></tr>
+    <tr><td>场景图</td><td>1500×2000，3–5 张/SKU</td><td>详情页</td></tr>
+    <tr><td>首页 Banner</td><td>桌面 ≥1920×800，移动 ≥750×1000</td><td>首屏</td></tr>
+  </table>
+
+  <h3>1.4 商品数据（首期 15–20 SKU）</h3>
+  <ul>
+    <li>产品命名表：水晶种类 + 颜色 + 尺寸 + 链长 + 能量主题</li>
+    <li>成本表：采购成本（¥）+ 代发运费（¥/单）</li>
+    <li>重量尺寸：手串单条约 20–40g</li>
+  </ul>
+
+  <h3>1.5 代发伙伴选型对比</h3>
+  <table><colgroup><col style="width:20%"><col style="width:27%"><col style="width:27%"><col style="width:26%"></colgroup>
+    <tr><th>维度</th><th>CJ Dropshipping 类</th><th>自供应商一件代发</th><th>海外仓 3PL</th></tr>
+    <tr><td>适合阶段</td><td>0–100 单/月冷启动</td><td>已有合作工厂</td><td>月 500+ 单</td></tr>
+    <tr><td>发货地</td><td>中国</td><td>中国</td><td>美/欧本地</td></tr>
+    <tr><td>对接</td><td>官方 App 一键导单</td><td>手动或 DSers</td><td>API/CSV</td></tr>
+    <tr><td>时效</td><td>7–20 天</td><td>7–20 天</td><td>2–5 天</td></tr>
+    <tr><td>IOSS 代征</td><td>平台可代征</td><td>通常不代征</td><td>需本地税号</td></tr>
+  </table>
+  <div class="callout tip"><strong>推荐</strong>：冷启动期用 CJ 类平台；爆品起量后备货到海外仓。</div>
+
+  <h3>1.6 邮箱与社媒</h3>
+  <ul>
+    <li>业务邮箱 ops@你的域名（Google Workspace / Zoho Mail）</li>
+    <li>Instagram 商业号、Facebook Page、Google 账号、Pinterest 商业号</li>
+  </ul>
+
+  <h2>阶段 1 Checklist</h2>
+  <ul class="checklist">
+    <li>Shopify 账号注册完成，2FA 已开</li>
+    <li>双币信用卡已绑定</li>
+    <li>PayPal Business 完成认证</li>
+    <li>域名注册商后台权限在手</li>
+    <li>横版 / 方形 Logo / Favicon 备齐</li>
+    <li>品牌主色 HEX 已确定</li>
+    <li>每个 SKU 至少 1 张白底主图 + 3 张场景图</li>
+    <li>首页 Banner 桌面/移动两版</li>
+    <li>15–20 SKU 成本与重量表已整理</li>
+    <li>代发伙伴已拍板</li>
+  </ul>
+</section>
+<section class="page" id="p2">
+  <h1>阶段 2 · 店铺基础设置</h1>
+  <p>预计 2–3 小时。前置：阶段 1 全部勾完。</p>
+
+  <div class="step">
+    <div class="step-title">2.1 店铺法定信息</div>
+    <div class="field-label">操作路径</div><p><code>Settings &gt; General</code></p>
+    <div class="field-label">设置值</div>
+    <table>
+      <tr><th>字段</th><th>值</th></tr>
+      <tr><td>Store currency</td><td><strong>USD</strong>（一旦有订单永久锁死，务必选对）</td></tr>
+      <tr><td>Time zone</td><td>Asia/Shanghai 或你所在时区</td></tr>
+      <tr><td>Unit system</td><td>Metric</td></tr>
+      <tr><td>Weight unit</td><td>g</td></tr>
+      <tr><td>Email / Sender</td><td>ops@你的域名</td></tr>
+    </table>
+    <div class="field-label">验收</div><p>保存后刷新无报错；店铺货币显示 USD 且出现"不能更改"提示。</p>
+    <div class="field-label">常见错误</div><ul><li>把货币设成 CNY/EUR——有单后永久锁死。</li><li>Sender email 用未验证域名——邮件进垃圾箱。</li></ul>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/your-store/general-settings">general-settings</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">2.2 Markets 三市场 <span class="tag official">官方明确</span></div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Markets</code></p>
+    <table>
+      <tr><th>市场名（内部）</th><th>包含国家</th><th>域名后缀</th><th>默认语言</th></tr>
+      <tr><td>United States（主市场）</td><td>美国</td><td>无（根域 /）</td><td>English</td></tr>
+      <tr><td>European Union</td><td>欧盟 27 国</td><td>/eu</td><td>English</td></tr>
+      <tr><td>United Kingdom</td><td>英国</td><td>/uk</td><td>English</td></tr>
+    </table>
+    <p>把英国单独拆出是因为脱欧后税务物流独立。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/markets/getting-started/managing-markets">managing-markets</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">2.3 多语言（英德法意西）</div>
+    <div class="field-label">路径</div><p>先 <code>Settings &gt; Languages &gt; Add language</code>，再 <code>Markets &gt; 欧盟市场 &gt; Languages and domains</code> 绑定。</p>
+    <table>
+      <tr><th>语言</th><th>市场</th><th>URL 后缀</th></tr>
+      <tr><td>English（默认）</td><td>全部</td><td>/</td></tr>
+      <tr><td>Deutsch</td><td>欧盟</td><td>/de</td></tr>
+      <tr><td>Français</td><td>欧盟</td><td>/fr</td></tr>
+      <tr><td>Italiano</td><td>欧盟</td><td>/it</td></tr>
+      <tr><td>Español</td><td>欧盟</td><td>/es</td></tr>
+    </table>
+    <p>用官方免费 App <strong>Translate &amp; Adapt</strong> 机翻，再人工校对。水晶/脉轮等玄学词汇机翻常错。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/international/languages">languages</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">2.4 多币种（USD 主结算 + EUR/GBP 展示）</div>
+    <div class="callout warn"><strong>必读</strong>：只有 Shopify Payments / Adyen 能真正本币收款。你用 PayPal，客户前台看 EUR/GBP，结账仍按 USD 扣款，PayPal 另收 2.5–4% 转换费。</div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Markets &gt; 欧盟市场 &gt; Currency</code></p>
+    <table>
+      <tr><th>市场</th><th>展示货币</th><th>策略</th></tr>
+      <tr><td>美国</td><td>USD（基准）</td><td>—</td></tr>
+      <tr><td>欧盟</td><td>EUR</td><td>自动汇率 + 加价 5%，向上取整到 .99</td></tr>
+      <tr><td>英国</td><td>GBP</td><td>自动汇率 + 加价 5%，向上取整到 .99</td></tr>
+    </table>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/international/payments">payments</a> · <a href="https://help.shopify.com/en/manual/international/pricing/exchange-rates">exchange-rates</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">2.5 税费</div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Taxes and duties</code></p>
+    <p>个人无税号阶段：美国/欧盟/英国都<strong>不开启 Collect tax</strong>，不填任何税号。价格已含税。</p>
+    <div class="callout warn">起量后触发点：美国某州月销超阈值 → 注册销售税号；欧盟月销超 €10,000 → 注册 IOSS；英国批量发 → 注册 VAT。</div>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/taxes/eu/eu-tax-setup">eu-tax-setup</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">2.6 运费与配送</div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Shipping and delivery &gt; Shipping profiles</code></p>
+    <table>
+      <tr><th>分区</th><th>国家</th><th>标准运费</th><th>免邮门槛</th></tr>
+      <tr><td>USA Domestic</td><td>美国</td><td>$4.99</td><td>$59</td></tr>
+      <tr><td>EU Standard</td><td>欧盟 27 国</td><td>€5.99</td><td>€79</td></tr>
+      <tr><td>UK Standard</td><td>英国</td><td>£5.99</td><td>£79</td></tr>
+    </table>
+    <p>运费名称写 <code>Standard shipping (7-15 business days)</code>，不要吹"3-5 days"。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/setting-up-shipping-rates">shipping-rates</a></p>
+  </div>
+
+  <h2>阶段 2 Checklist</h2>
+  <ul class="checklist">
+    <li>店铺货币已锁定 USD</li>
+    <li>Markets 三个卡片就位</li>
+    <li>五语已加并绑定到市场</li>
+    <li>Translate &amp; Adapt 已装机翻跑过</li>
+    <li>EUR/GBP 展示货币已开，加价 5% + .99 取整</li>
+    <li>三个区域均未收税</li>
+    <li>三个运费分区建好，美/德/英测试地址数字正确</li>
+  </ul>
+</section>
+
+<section class="page" id="p3">
+  <h1>阶段 3 · 支付与结账</h1>
+  <p>预计 1–2 小时（不含 PayPal 审核）。</p>
+
+  <div class="step">
+    <div class="step-title">3.1 最小可上线配置</div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Payments</code></p>
+    <table>
+      <tr><th>方式</th><th>状态</th></tr>
+      <tr><td>Shopify Payments</td><td>不可用，跳过</td></tr>
+      <tr><td>PayPal Express</td><td>配置好，待审核</td></tr>
+      <tr><td>Bogus Gateway</td><td>临时启用做测试（上线前删）</td></tr>
+      <tr><td>Manual payment</td><td>关闭</td></tr>
+    </table>
+    <p>测试卡：<code>4242 4242 4242 4242</code> 成功；<code>4000 0000 0000 0002</code> 拒卡。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">3.2 PayPal Express 对接 <span class="tag official">官方明确</span></div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Payments &gt; Additional payment methods &gt; PayPal &gt; Complete setup</code></p>
+    <ul>
+      <li>输入 PayPal Business 邮箱 → 登录 → 填 business type 为 Individual / Sole proprietorship</li>
+      <li>Product category 选 Apparel / Jewelry / Accessories</li>
+      <li>回 Shopify 状态变 Active</li>
+    </ul>
+    <p>PayPal 侧：Account Settings &gt; Website payments，确认 IPN 已开。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/payments/paypal/set-up-paypal">set-up-paypal</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">3.3 Stripe 路径（前期不做）</div>
+    <table>
+      <tr><th>路径</th><th>成本</th><th>周期</th></tr>
+      <tr><td>香港公司 → Stripe HK</td><td>¥5,000–8,000/年</td><td>2–4 周</td></tr>
+      <tr><td>美国 LLC + EIN → Stripe US</td><td>$500–1,000/年</td><td>4–6 周</td></tr>
+      <tr><td>第三方聚合支付</td><td>费率 3.5%+</td><td>1 周，不推荐</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title">3.4 结账字段</div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Checkout</code></p>
+    <table>
+      <tr><th>字段</th><th>值</th></tr>
+      <tr><td>Customer accounts</td><td>Accounts are optional（不要强制注册）</td></tr>
+      <tr><td>Email marketing checkbox</td><td>默认不勾选（GDPR）</td></tr>
+      <tr><td>Shipping phone</td><td>Required</td></tr>
+      <tr><td>Address autocompletion</td><td>开启</td></tr>
+      <tr><td>Billing address</td><td>默认与 shipping 一致</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title">3.5 弃单挽回</div>
+    <div class="field-label">路径</div><p><code>Apps &gt; Messaging &gt; Automations &gt; Abandoned checkout</code></p>
+    <p>Send after 设为 1 小时；第一封不要打折，先情感召回。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/promoting-marketing/create-marketing/abandoned-checkouts">abandoned-checkouts</a></p>
+  </div>
+
+  <h2>阶段 3 Checklist</h2>
+  <ul class="checklist">
+    <li>Bogus Gateway 已启用（记着上线前删）</li>
+    <li>Manual payment 已关</li>
+    <li>PayPal Active</li>
+    <li>客户账户 optional / 电话必填 / 地址补全开</li>
+    <li>营销订阅默认不勾选</li>
+    <li>弃单挽回已激活</li>
+  </ul>
+</section>
+
+<section class="page" id="p4">
+  <h1>阶段 4 · 主题与页面搭建（Dawn）</h1>
+  <p>预计 4–6 小时。</p>
+
+  <div class="step">
+    <div class="step-title">4.1 Dawn 安装</div>
+    <div class="field-label">路径</div><p><code>Online Store &gt; Themes</code>，默认已装；若没有从 Theme library 添加。</p>
+    <p>上线前 ⋮ &gt; Update 到最新版。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">4.2 全站设置</div>
+    <div class="field-label">路径</div><p>Customize &gt; 左下角 Theme settings</p>
+    <table>
+      <tr><th>项</th><th>值</th></tr>
+      <tr><td>主色</td><td>水晶品牌建议深紫 #1A1A2E <span class="tag confirm">需现场确认</span></td></tr>
+      <tr><td>辅色</td><td>金色 #C9A96E</td></tr>
+      <tr><td>背景</td><td>米白 #FAF7F2</td></tr>
+      <tr><td>Heading 字体</td><td>Playfair Display / Cormorant</td></tr>
+      <tr><td>Body 字体</td><td>Inter / Jost</td></tr>
+      <tr><td>Cart type</td><td>Drawer（侧滑抽屉）</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title">4.4 首页模块顺序</div>
+    <table>
+      <tr><th>#</th><th>Dawn 模块</th><th>内容</th></tr>
+      <tr><td>1</td><td>Image banner</td><td>首屏 Banner + CTA Shop Bestsellers</td></tr>
+      <tr><td>2</td><td>Marquee</td><td>Natural Crystal / Handmade / Worldwide / 30-Day Returns</td></tr>
+      <tr><td>3</td><td>Collage</td><td>80 字品牌故事</td></tr>
+      <tr><td>4</td><td>Collection list</td><td>By Crystal / By Intention / New In</td></tr>
+      <tr><td>5</td><td>Featured product</td><td>1 个主推 SKU</td></tr>
+      <tr><td>6</td><td>Multicolumn</td><td>4 列价值主张</td></tr>
+      <tr><td>7</td><td>Quotation</td><td>3 条评价</td></tr>
+      <tr><td>8</td><td>Email subscribe</td><td>Get 10% off</td></tr>
+      <tr><td>9</td><td>Rich text</td><td>支付图标 + SSL</td></tr>
+    </table>
+    <p>不要超过 9 屏。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">4.5 导航菜单</div>
+    <div class="field-label">路径</div><p><code>Online Store &gt; Navigation &gt; Main menu</code></p>
+    <pre>Home
+├── Shop
+│   ├── By Crystal
+│   ├── By Intention
+│   └── New Arrivals
+├── About
+├── Journal
+└── Contact</pre>
+  </div>
+
+  <div class="step">
+    <div class="step-title">4.6 Footer</div>
+    <p>四列：Brand / Shop / Help / Company + Newsletter。必挂货币切换器、语言切换器、支付图标。</p>
+  </div>
+
+  <h2>阶段 4 Checklist</h2>
+  <ul class="checklist">
+    <li>Dawn 最新版</li>
+    <li>Logo / Favicon / 颜色 / 字体全局生效</li>
+    <li>首页 9 模块无空白</li>
+    <li>导航二级下拉工作</li>
+    <li>Footer 货币/语言切换器可见</li>
+    <li>商品页 sticky add to cart / 图片放大开启</li>
+    <li>购物车抽屉免邮进度条开启</li>
+    <li>手机端走查无错位</li>
+  </ul>
+</section>
+<section class="page" id="p5">
+  <h1>阶段 5 · 商品上架规范</h1>
+  <p>预计 1–2 天（15–20 SKU）。</p>
+
+  <div class="step">
+    <div class="step-title">5.1 集合设计</div>
+    <p><code>Products &gt; Collections</code></p>
+    <table>
+      <tr><th>集合</th><th>类型</th><th>规则</th></tr>
+      <tr><td>All Bracelets</td><td>Manual</td><td>全部 SKU</td></tr>
+      <tr><td>By Crystal</td><td>Automated</td><td>tag crystal_type 不为空</td></tr>
+      <tr><td>By Intention</td><td>Automated</td><td>tag intention 不为空</td></tr>
+      <tr><td>New Arrivals</td><td>Automated</td><td>发布日期近 30 天</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title">5.2 标题与描述</div>
+    <p><strong>标题公式</strong>：<code>[水晶种类] + [产品形态] + [尺寸/卖点]</code></p>
+    <p>示例：<code>Rose Quartz Beaded Bracelet – Love &amp; Compassion, 8mm</code></p>
+    <p>≤ 60 字符。描述固定 5 段：Hook / Product details / Benefits / How to use / Package。</p>
+    <div class="callout warn">不要写医疗承诺。用 "known to support calm"，不要 "cures anxiety"。</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">5.3 图片规范</div>
+    <table>
+      <tr><th>图位</th><th>规格</th></tr>
+      <tr><td>主图</td><td>2048×2048 JPG 白底 ≤500KB</td></tr>
+      <tr><td>图 2</td><td>珠子特写</td></tr>
+      <tr><td>图 3</td><td>手腕佩戴 1500×2000</td></tr>
+      <tr><td>图 4</td><td>礼盒/meaning card 合影</td></tr>
+      <tr><td>图 5</td><td>尺寸参照</td></tr>
+    </table>
+    <p>每张图填 Alt：<code>Rose quartz bracelet – top view</code>。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">5.4 变体与 SKU</div>
+    <p>变体维度：Size（8mm / 10mm）。</p>
+    <p>SKU 规则：<code>[水晶缩写]-[尺寸]-[序号]</code>，例：<code>RQ-8MM-001</code>。</p>
+    <p>代发场景库存填 999，不要填真实库存。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">5.5 定价公式</div>
+    <pre>售价 = (采购成本 + 代发运费) × 倍率 / (1 - 支付费率 - 退款率)</pre>
+    <p>目标毛利率 ≥ 60%。价格以 .99 结尾。</p>
+    <p>参考区间：入门款 $19.99–29.99；中端 $29.99–49.99；高端 $49.99–89.99。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">5.6 SEO 字段</div>
+    <p><code>商品编辑页 &gt; Search engine listing &gt; Edit</code></p>
+    <table>
+      <tr><th>字段</th><th>规范</th></tr>
+      <tr><td>URL handle</td><td>rose-quartz-bracelet（全小写连字符）</td></tr>
+      <tr><td>Meta title</td><td>≤60 字符，含关键词+品牌</td></tr>
+      <tr><td>Meta description</td><td>≤160 字符，含 CTA</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title">5.7 CSV 批量导入</div>
+    <p><code>Products &gt; 导入 &gt; 下载示例 CSV</code>。同款多变体共享同一 handle。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/products/import-export/using-csv">using-csv</a></p>
+  </div>
+
+  <h2>阶段 5 Checklist</h2>
+  <ul class="checklist">
+    <li>五个集合建好</li>
+    <li>每 SKU 标题 ≤60 字符，描述 5 段</li>
+    <li>无医疗承诺用语</li>
+    <li>每 SKU ≥5 图，主图白底，Alt 已填</li>
+    <li>8mm/10mm 变体建好，SKU 按规则</li>
+    <li>毛利率 ≥60%，价格 .99 结尾</li>
+    <li>URL handle / Meta title / Description 已填</li>
+    <li>商品总数 15–20</li>
+  </ul>
+</section>
+
+<section class="page" id="p6">
+  <h1>阶段 6 · 合规与信任页面</h1>
+  <p>预计 2–3 小时。</p>
+
+  <div class="step">
+    <div class="step-title">6.1 四大政策页 <span class="tag official">官方明确</span></div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Policies</code>，点 Create from template。</p>
+    <table>
+      <tr><th>政策</th><th>本项目推荐条款</th></tr>
+      <tr><td>Privacy Policy</td><td>模板，替换占位符，保留 GDPR 条款</td></tr>
+      <tr><td>Refund Policy</td><td>30 天可退；客户承担退货运费；不换货，直接退款重下</td></tr>
+      <tr><td>Terms of Service</td><td>加水晶功效免责声明</td></tr>
+      <tr><td>Shipping Policy</td><td>处理 2–5 工作日；美国 7–15；欧/英 10–20；关税客户承担</td></tr>
+    </table>
+    <p>URL 自动为 /policies/refund-policy 等，结账页底部自动挂载。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/checkout-settings/refund-privacy-tos">refund-privacy-tos</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">6.2 关于 / 联系 / FAQ</div>
+    <p><code>Online Store &gt; Pages &gt; Add page</code>。</p>
+    <ul>
+      <li>Our Story：300–500 词，讲个人故事，不要虚构公司成立年份</li>
+      <li>Contact：用 Dawn 自带 contact form + support@邮箱</li>
+      <li>FAQ：How to choose crystal / How to cleanse / Shipping time / Worldwide</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title">6.3 Cookie 横幅（GDPR 强制）</div>
+    <div class="field-label">路径</div><p><code>Settings &gt; Customer privacy &gt; Cookie banner</code></p>
+    <p>开启 Use automated settings；按钮 Accept all / Manage preferences。拒绝后 Meta/GA 不加载。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/privacy-and-security/privacy/gdpr/comply-with-gdpr">comply-with-gdpr</a></p>
+  </div>
+
+  <h2>阶段 6 Checklist</h2>
+  <ul class="checklist">
+    <li>四个政策页无 {store_name} 占位符</li>
+    <li>退换货条款写明客户承担退货运费</li>
+    <li>配送政策写明关税客户承担</li>
+    <li>About / Contact / FAQ 已发</li>
+    <li>Cookie 横幅对欧洲 IP 可见</li>
+    <li>Footer 六个链接全部 200</li>
+  </ul>
+</section>
+
+<section class="page" id="p7">
+  <h1>阶段 7 · 必要应用</h1>
+  <p>原则：App 总数 ≤ 5。每个 App 都拖慢速度。</p>
+
+  <table>
+    <tr><th>App</th><th>用途</th><th>免费额度</th><th>必须？</th></tr>
+    <tr><td>Translate &amp; Adapt（官方）</td><td>多语言翻译</td><td>免费</td><td>必须</td></tr>
+    <tr><td>Judge.me</td><td>商品评价带图</td><td>免费版无限评价</td><td>必须</td></tr>
+    <tr><td>CJ Dropshipping</td><td>代发导单、跟踪号回传</td><td>免费</td><td>按选型</td></tr>
+    <tr><td>Shopify Email</td><td>邮件营销</td><td>每月 10,000 封免费</td><td>推荐</td></tr>
+    <tr><td>Search &amp; Discovery</td><td>站内搜索筛选</td><td>免费（默认装）</td><td>必须</td></tr>
+  </table>
+
+  <div class="callout warn"><strong>不要装</strong>：倒计时弹窗、社交证明弹窗、上浮客服按钮、超过 1 个评论 App。</div>
+
+  <h3>7.4 首单折扣码</h3>
+  <p><code>Discounts &gt; Create discount code</code>：<code>WELCOME10</code>，10% off，每人限用 1 次。</p>
+
+  <h2>阶段 7 Checklist</h2>
+  <ul class="checklist">
+    <li>App 总数 ≤5</li>
+    <li>Judge.me 自动邀评开启</li>
+    <li>代发 App 测试单自动流转</li>
+    <li>WELCOME10 折扣码可用</li>
+  </ul>
+</section>
+
+<section class="page" id="p8">
+  <h1>阶段 8 · 数据与追踪</h1>
+  <p>预计 2 小时。</p>
+
+  <div class="step">
+    <div class="step-title">8.1 GA4</div>
+    <div class="field-label">路径</div><p><code>Sales channels &gt; Google &amp; YouTube</code></p>
+    <p>先在 analytics.google.com 建 Web 数据流，复制 G-XXX ID；再回 Shopify 连接。</p>
+    <p>用 DebugView 实测 PageView / Purchase 事件。</p>
+    <p class="doc-link">官方：<a href="https://help.shopify.com/en/manual/reports-and-analytics/google-analytics/google-analytics-setup">ga4-setup</a></p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">8.2 Meta Pixel + CAPI</div>
+    <div class="field-label">路径</div><p><code>Sales channels &gt; Facebook &amp; Instagram</code>（官方 App）</p>
+    <p>连接 Business Manager → 选 Pixel → 授权。Shopify 自动加载 Pixel 并开 CAPI。</p>
+    <p>五大事件自动推送：PageView / ViewContent / AddToCart / InitiateCheckout / Purchase。</p>
+    <div class="callout warn">不要手动在 theme.liquid 塞 Pixel 代码——会和官方 App 重复。</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">8.3 Google Search Console</div>
+    <p>search.google.com/search-console 添加网址前缀，复制 meta tag 贴到 <code>Layout &gt; theme.liquid</code> 的 &lt;head&gt;。提交 sitemap.xml。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">8.4 五大事件验证清单</div>
+    <table>
+      <tr><th>事件</th><th>GA4</th><th>Meta Events Manager</th></tr>
+      <tr><td>PageView</td><td>✓</td><td>✓</td></tr>
+      <tr><td>ViewContent</td><td>✓</td><td>✓</td></tr>
+      <tr><td>AddToCart</td><td>✓</td><td>✓</td></tr>
+      <tr><td>InitiateCheckout</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Purchase（带金额）</td><td>✓</td><td>✓</td></tr>
+    </table>
+  </div>
+
+  <h2>阶段 8 Checklist</h2>
+  <ul class="checklist">
+    <li>GA4 DebugView 有事件</li>
+    <li>Meta Pixel + CAPI Connected</li>
+    <li>Search Console 已验证，sitemap 已提交</li>
+    <li>五大事件实测通过</li>
+  </ul>
+</section>
+<section class="page" id="p9">
+  <h1>阶段 9 · SEO 与性能</h1>
+  <p>预计 1.5 小时。Dawn 本身已轻量，本阶段只做"不犯低级错误"。</p>
+
+  <div class="step">
+    <div class="step-title">9.1 首页 Title / Description</div>
+    <p>Customize &gt; Settings &gt; Preferences。首页 Title ≤60 字符，Description ≤160 字符。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">9.2 URL Handle 规范</div>
+    <ul>
+      <li>全小写，连字符 - 分词</li>
+      <li>不要日期、数字、参数</li>
+      <li>集合 URL 简短：/collections/best-sellers</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title">9.3 Sitemap</div>
+    <p>Shopify 自动生成 /sitemap.xml。在 Search Console 提交。不要 disallow products/。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">9.4 性能优化</div>
+    <table>
+      <tr><th>项</th><th>做法</th></tr>
+      <tr><td>图片压缩</td><td>每张 ≤300KB（TinyPNG / Squoosh）</td></tr>
+      <tr><td>图片尺寸</td><td>主图 2048×2048，不要 4000×4000</td></tr>
+      <tr><td>字体</td><td>只用 Dawn 默认 2 种</td></tr>
+      <tr><td>App 数量</td><td>&lt;5 个</td></tr>
+      <tr><td>首页 Banner</td><td>桌面 ≤200KB，移动 ≤150KB</td></tr>
+    </table>
+    <p>PageSpeed Insights 目标：移动 ≥70，桌面 ≥90。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">9.5 Product Schema</div>
+    <p>Dawn 默认输出 JSON-LD，无需装 App。用 Google Rich Results Test 验证。</p>
+  </div>
+
+  <h2>阶段 9 Checklist</h2>
+  <ul class="checklist">
+    <li>首页 Title / Description 已填</li>
+    <li>所有 URL handle 干净</li>
+    <li>sitemap.xml 可访问，已提交</li>
+    <li>图片 ≤300KB</li>
+    <li>PageSpeed 移动分 ≥70</li>
+    <li>Rich Results Test 通过</li>
+  </ul>
+</section>
+
+<section class="page" id="p10">
+  <h1>阶段 10 · 上线前测试</h1>
+  <p>预计半天。每一项都要点一遍，不要凭"应该没问题"跳过。</p>
+
+  <div class="step">
+    <div class="step-title">10.1 测试订单矩阵（Bogus Gateway）</div>
+    <table>
+      <tr><th>#</th><th>场景</th><th>预期</th></tr>
+      <tr><td>T1</td><td>美国加州，$29.99 商品</td><td>运费 $4.99</td></tr>
+      <tr><td>T2</td><td>美国加州，凑到 $60+</td><td>运费 $0</td></tr>
+      <tr><td>T3</td><td>德国柏林</td><td>运费 €5.99，EUR 展示 USD 结算</td></tr>
+      <tr><td>T4</td><td>英国伦敦</td><td>运费 £5.99</td></tr>
+      <tr><td>T5</td><td>卡 4242 4242 4242 4242</td><td>下单成功</td></tr>
+      <tr><td>T6</td><td>卡 4000 0000 0000 0002</td><td>卡被拒</td></tr>
+    </table>
+    <p>测完在 Orders 里归档/删除测试单。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">10.2 多设备走查</div>
+    <p>iPhone Safari / Android Chrome / Mac Chrome / Windows Chrome&Edge。每台都点：Banner、汉堡菜单、图片放大、加购抽屉、结账地址补全、PayPal 按钮。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">10.3 多语言多币种</div>
+    <table>
+      <tr><th>URL</th><th>预期</th></tr>
+      <tr><td>/</td><td>英文 / USD</td></tr>
+      <tr><td>/de</td><td>德语 / EUR</td></tr>
+      <tr><td>/fr</td><td>法语 / EUR</td></tr>
+      <tr><td>/it</td><td>意语 / EUR</td></tr>
+      <tr><td>/es</td><td>西语 / EUR</td></tr>
+      <tr><td>/uk</td><td>英语 / GBP</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title">10.4 邮件通知</div>
+    <p>发一封 Order confirmation 测试信，检查：发件人是 ops@域名、Logo/CTA 正常、<strong>进垃圾箱看一次</strong>（新域名邮箱要配 SPF/DKIM）。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">10.6 最后一项：删 Bogus Gateway</div>
+    <p><code>Settings &gt; Payments</code> → Bogus Gateway → 删除。结账页只剩 PayPal。</p>
+  </div>
+
+  <h2>阶段 10 Checklist</h2>
+  <ul class="checklist">
+    <li>6 个测试订单结果正确</li>
+    <li>测试订单已归档</li>
+    <li>4 个设备无错位</li>
+    <li>五语三国切换正常</li>
+    <li>邮件不进垃圾箱</li>
+    <li>运费/税/支付数字与设计一致</li>
+    <li>Bogus Gateway 已删</li>
+    <li>密码保护还没关（上线那一刻才关）</li>
+  </ul>
+</section>
+
+<section class="page" id="p11">
+  <h1>阶段 11 · 上线与 7 天监控</h1>
+
+  <div class="step">
+    <div class="step-title">11.1 正式发布</div>
+    <p><code>Online Store &gt; Preferences &gt; Password protection</code> → 取消勾选 → Save。</p>
+    <p>上线前 30 分钟：删 Bogus、确认 PayPal Active、SSL 小锁、发信给自己、测 WELCOME10。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-title">11.2 24 小时监控表</div>
+    <table>
+      <tr><th>时间</th><th>检查项</th></tr>
+      <tr><td>T+2h</td><td>真实订单 / 支付失败 / 退信</td></tr>
+      <tr><td>T+6h</td><td>GA4 Realtime / Meta Pixel 事件</td></tr>
+      <tr><td>T+12h</td><td>客户来信</td></tr>
+      <tr><td>T+24h</td><td>死链走查</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title">11.3 72 小时监控</div>
+    <ul>
+      <li>PayPal dispute 48h 内响应</li>
+      <li>Analytics &gt; Errors，5xx 错误应为 0</li>
+      <li>弃单挽回邮件发送数与回收订单数</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title">11.4 第 7 天复盘</div>
+    <ul>
+      <li>访客 / 加购 / 订单数</li>
+      <li>哪个商品看的人最多？</li>
+      <li>哪个国家来的访客最多？</li>
+      <li>客户重复问的问题 → 补 FAQ</li>
+      <li>手机 vs 桌面转化差距</li>
+    </ul>
+  </div>
+</section>
+
+<section class="page" id="a1">
+  <h1>附录 A · 上线前总检查表</h1>
+  <p>任何一项没勾，都不要点"取消密码保护"。</p>
+
+  <h3>基础</h3>
+  <ul class="checklist">
+    <li>店铺货币 USD 不能改</li>
+    <li>域名 SSL 正常</li>
+    <li>域名邮箱 SPF/DKIM 已配</li>
+    <li>Dawn 最新版</li>
+    <li>2FA 已开</li>
+  </ul>
+  <h3>市场与语言</h3>
+  <ul class="checklist">
+    <li>Markets 三市场就位</li>
+    <li>五语可切换</li>
+    <li>EUR/GBP 展示货币 +5%</li>
+  </ul>
+  <h3>支付</h3>
+  <ul class="checklist">
+    <li>PayPal Active</li>
+    <li>Bogus Gateway 已删</li>
+    <li>Manual payment 已关</li>
+    <li>客户账户 optional / 电话必填</li>
+    <li>弃单挽回已激活</li>
+  </ul>
+  <h3>运费税</h3>
+  <ul class="checklist">
+    <li>三分区建好</li>
+    <li>美国 $4.99 / 满$59 免邮</li>
+    <li>欧盟 €5.99 / 满€79 免邮</li>
+    <li>英国 £5.99 / 满£79 免邮</li>
+    <li>三区域均未收税</li>
+  </ul>
+  <h3>商品</h3>
+  <ul class="checklist">
+    <li>15–20 SKU 全部上架</li>
+    <li>每 SKU ≥5 图白底</li>
+    <li>变体/SKU/价格/SEO 齐全</li>
+    <li>库存填 999</li>
+  </ul>
+  <h3>页面</h3>
+  <ul class="checklist">
+    <li>首页 9 模块无空白</li>
+    <li>导航/Footer 所有链接 200</li>
+    <li>四大政策页无占位符</li>
+    <li>About/Contact/FAQ 已发</li>
+    <li>Cookie 横幅对欧洲 IP 可见</li>
+  </ul>
+  <h3>数据追踪</h3>
+  <ul class="checklist">
+    <li>GA4 DebugView 有事件</li>
+    <li>Meta Pixel + CAPI Connected</li>
+    <li>Search Console 已验证</li>
+    <li>五大事件实测通过</li>
+  </ul>
+  <h3>测试与性能</h3>
+  <ul class="checklist">
+    <li>6 个测试订单跑完</li>
+    <li>4 设备走查无错位</li>
+    <li>五语三国切换正常</li>
+    <li>邮件不进垃圾箱</li>
+    <li>图片 ≤300KB，PageSpeed ≥70</li>
+  </ul>
+</section>
+
+<section class="page" id="a2">
+  <h1>附录 B · 可复用变量清单</h1>
+  <p>下次新站只改这张表，其他 SOP 步骤原样复制。</p>
+
+  <h3>品牌与身份</h3>
+  <table>
+    <tr><th>变量</th><th>本项目值</th></tr>
+    <tr><td>品牌英文名</td><td><span class="tag confirm">需现场确认</span></td></tr>
+    <tr><td>域名</td><td>已有</td></tr>
+    <tr><td>业务邮箱</td><td>ops@域名</td></tr>
+    <tr><td>支持邮箱</td><td>support@域名</td></tr>
+    <tr><td>品牌主色 / 辅色</td><td>待确认</td></tr>
+  </table>
+
+  <h3>市场</h3>
+  <table>
+    <tr><th>变量</th><th>本项目值</th></tr>
+    <tr><td>主市场</td><td>United States</td></tr>
+    <tr><td>其他市场</td><td>EU 27 / UK</td></tr>
+    <tr><td>语言</td><td>英德法意西</td></tr>
+    <tr><td>基准货币</td><td>USD</td></tr>
+    <tr><td>展示货币加价</td><td>+5%</td></tr>
+  </table>
+
+  <h3>商品与定价</h3>
+  <table>
+    <tr><th>变量</th><th>本项目值</th></tr>
+    <tr><td>品类</td><td>水晶手串</td></tr>
+    <tr><td>SKU 数量</td><td>15–20</td></tr>
+    <tr><td>客单价</td><td>$19.99–$89.99</td></tr>
+    <tr><td>目标毛利率</td><td>≥60%</td></tr>
+    <tr><td>美国免邮门槛</td><td>$59</td></tr>
+    <tr><td>欧盟免邮门槛</td><td>€79</td></tr>
+    <tr><td>英国免邮门槛</td><td>£79</td></tr>
+  </table>
+
+  <h3>政策</h3>
+  <table>
+    <tr><th>变量</th><th>本项目值</th></tr>
+    <tr><td>退换货窗口</td><td>30 天</td></tr>
+    <tr><td>退货运费承担</td><td>客户</td></tr>
+    <tr><td>处理时间</td><td>2–5 工作日</td></tr>
+    <tr><td>美国配送时效</td><td>7–15 business days</td></tr>
+    <tr><td>欧洲配送时效</td><td>10–20 business days</td></tr>
+    <tr><td>关税承担</td><td>客户</td></tr>
+  </table>
+</section>
+
+<section class="page" id="a3">
+  <h1>附录 C · 常见坑汇总</h1>
+
+  <h3>支付类</h3>
+  <ol>
+    <li>个人主体开不了 Shopify Payments / Stripe——别浪费时间，先 PayPal。</li>
+    <li>多币种只是"展示"——客户看到欧元扣的是美元。</li>
+    <li>PayPal 不绑 IPN——订单不同步，重复发货。</li>
+    <li>上线前忘删 Bogus Gateway——客户看到 Test payment。</li>
+  </ol>
+
+  <h3>税务与合规</h3>
+  <ol start="5">
+    <li>店铺货币选错——有单后永久锁死。</li>
+    <li>没 Cookie 横幅就投广告——GDPR 风险。</li>
+    <li>政策页留 {store_name} 占位符——广告审核拒。</li>
+    <li>水晶功效写成医疗承诺——FDA 风险。</li>
+    <li>没写关税客户承担——德国客户被税会 dispute。</li>
+  </ol>
+
+  <h3>运营类</h3>
+  <ol start="10">
+    <li>运费时效写 3–5 天——代发从中国发不可能。</li>
+    <li>强制注册账户结账——转化掉 20–40%。</li>
+    <li>营销订阅默认勾选——GDPR 违法。</li>
+    <li>App 装一堆——性能掉到 30 分。</li>
+    <li>图片 &gt;1MB——移动加载 5 秒。</li>
+    <li>上线前不测 Purchase 事件——投广告白烧钱。</li>
+  </ol>
+
+  <h3>主题内容类</h3>
+  <ol start="16">
+    <li>首屏 Banner 堆满字。</li>
+    <li>菜单超过 7 项。</li>
+    <li>每个尺寸单独建商品——SEO 权重分散。</li>
+    <li>机翻不校对。</li>
+    <li>Featured product 选了测试商品。</li>
+  </ol>
+
+  <h3>数据类</h3>
+  <ol start="21">
+    <li>手动塞 Pixel 代码——和官方 App 重复，事件双倍。</li>
+    <li>测试订单不删——GA4 混假数据。</li>
+    <li>域名邮箱没配 SPF/DKIM——订单邮件进垃圾箱。</li>
+  </ol>
+</section>
+
+<section class="page" id="a4">
+  <h1>附录 D · 文档来源与核对</h1>
+  <p><strong>资料核对日期</strong>：2026-09-30</p>
+  <p><strong>核对范围</strong>：Shopify 后台菜单层级、2026-05-13 后 Basic Tax 政策变动、多币种在非 Shopify Payments 下行为、Cookie 横幅 GDPR 要求、Dawn 模块结构。</p>
+
+  <h3>官方文档索引</h3>
+  <table>
+    <tr><th>主题</th><th>URL</th></tr>
+    <tr><td>开店起步</td><td>help.shopify.com/en/manual/starting</td></tr>
+    <tr><td>连接已有域名</td><td>help.shopify.com/en/manual/domains/connect-existing-domain</td></tr>
+    <tr><td>Markets 管理</td><td>help.shopify.com/en/manual/markets/getting-started/managing-markets</td></tr>
+    <tr><td>多语言</td><td>help.shopify.com/en/manual/international/languages</td></tr>
+    <tr><td>多币种限制</td><td>help.shopify.com/en/manual/international/payments</td></tr>
+    <tr><td>汇率与加价</td><td>help.shopify.com/en/manual/international/pricing/exchange-rates</td></tr>
+    <tr><td>运费区域</td><td>help.shopify.com/en/manual/fulfillment/setup/shipping-rates/setting-up-shipping-rates</td></tr>
+    <tr><td>税务服务选择</td><td>help.shopify.com/en/manual/taxes/shopify-tax/choose-tax-service</td></tr>
+    <tr><td>EU 税务</td><td>help.shopify.com/en/manual/taxes/eu/eu-tax-setup</td></tr>
+    <tr><td>PayPal 对接</td><td>help.shopify.com/en/manual/payments/paypal/set-up-paypal</td></tr>
+    <tr><td>Bogus 测试</td><td>help.shopify.com/en/partners/dashboard/managing-stores/test-orders-in-dev-stores</td></tr>
+    <tr><td>地址自动补全</td><td>help.shopify.com/en/manual/checkout-settings/address-collection-preferences</td></tr>
+    <tr><td>弃单挽回</td><td>help.shopify.com/en/manual/promoting-marketing/create-marketing/abandoned-checkouts</td></tr>
+    <tr><td>Dawn 主题</td><td>help.shopify.com/en/manual/online-store/themes/free-themes/dawn</td></tr>
+    <tr><td>政策页</td><td>help.shopify.com/en/manual/checkout-settings/refund-privacy-tos</td></tr>
+    <tr><td>GDPR/Cookie</td><td>help.shopify.com/en/manual/privacy-and-security/privacy/gdpr/comply-with-gdpr</td></tr>
+    <tr><td>GA4 设置</td><td>help.shopify.com/en/manual/reports-and-analytics/google-analytics/google-analytics-setup</td></tr>
+    <tr><td>Meta Pixels</td><td>help.shopify.com/en/manual/promoting-marketing/pixels</td></tr>
+    <tr><td>CSV 导入</td><td>help.shopify.com/en/manual/products/import-export/using-csv</td></tr>
+  </table>
+
+  <h3>需你现场确认的项</h3>
+  <ul class="checklist">
+    <li>品牌英文名、Logo、品牌色</li>
+    <li>PayPal Business 是否已注册并认证</li>
+    <li>代发伙伴最终选哪家</li>
+    <li>店铺法定地址</li>
+    <li>水晶采购成本与代发运费报价</li>
+    <li>是否后续注册香港/美国公司开 Stripe</li>
+    <li>起量后是否注册 IOSS / 美国销售税号</li>
+  </ul>
+</section>
+  </main>
+</div>
+
+<script>
+  const links = document.querySelectorAll('.sidebar a');
+  const pages = document.querySelectorAll('.page');
+  function show(id) {
+    pages.forEach(p => p.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+    links.forEach(a => a.classList.toggle('active', a.dataset.page === id));
+    document.querySelector('.sidebar').classList.remove('open');
+    window.scrollTo(0, 0);
+  }
+  links.forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    show(a.dataset.page);
+    history.replaceState(null, '', '#' + a.dataset.page);
+  }));
+  // 初始 hash
+  const initial = location.hash.replace('#','') || 'cover';
+  show(initial);
+</script>
+</body>
+</html>

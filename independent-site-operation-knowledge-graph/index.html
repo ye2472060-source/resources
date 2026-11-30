@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>独立站运营知识图谱 · 跨境电商系统性学习导航</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E1B2C'/%3E%3Cpath d='M14 22l18-10 18 10v20L32 52 14 42V22z' fill='none' stroke='%2312A5A0' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23E0A100'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --navy-950:#0A1626; --navy-900:#0E1B2C; --navy-800:#14273D; --navy-700:#1B3350; --navy-600:#2C4C72;
+  --ink:#16283A; --ink-2:#33485C; --muted:#5E7285; --faint:#8A9BA9;
+  --line:#DCE4EC; --line-2:#EAF0F5; --bg:#F4F7FA; --card:#FFFFFF;
+  --teal:#0E8F8B; --teal-2:#12A5A0; --teal-soft:#E2F4F3; --teal-deep:#0B6E6B;
+  --amber:#C98A00; --amber-2:#E0A100; --amber-soft:#FBF1DC;
+  --brown:#8C6239; --brown-soft:#F4EBE0;
+  --shadow:0 1px 2px rgba(14,27,44,.04),0 4px 14px rgba(14,27,44,.05);
+  --shadow-lg:0 2px 4px rgba(14,27,44,.06),0 14px 34px rgba(14,27,44,.09);
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.tnum{font-variant-numeric:tabular-nums}
+a{color:var(--teal-deep);text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1080px;margin:0 auto;padding:0 28px}
+section{scroll-margin-top:74px}
+
+/* ===== 顶部移动导航 ===== */
+.topnav{position:sticky;top:0;z-index:60;display:none;background:rgba(14,27,44,.97);backdrop-filter:blur(8px);padding:10px 14px;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{color:#C7D3DE;font-size:13px;padding:11px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);flex:none;display:inline-flex;align-items:center;min-height:44px}
+.topnav a:hover{color:#fff;background:rgba(255,255,255,.08);text-decoration:none}
+.topnav a.on{color:#fff;background:var(--teal);border-color:var(--teal)}
+
+/* ===== 左侧目录 ===== */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:236px;background:var(--navy-950);color:#C7D3DE;padding:26px 18px 30px;display:flex;flex-direction:column;z-index:50;overflow-y:auto}
+.sidebar .brand{display:flex;align-items:center;gap:10px;padding:0 6px 18px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:14px}
+.sidebar .brand .logo{width:36px;height:36px;flex:none}
+.sidebar .brand .t1{color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px}
+.sidebar .brand .t2{color:#7E93A8;font-size:11.5px;margin-top:1px}
+.sidebar .nav{list-style:none;display:flex;flex-direction:column;gap:2px;flex:1}
+.sidebar .nav a{display:flex;gap:9px;align-items:baseline;color:#93A6B8;font-size:13.5px;padding:7px 10px;border-radius:9px;line-height:1.5}
+.sidebar .nav a .n{font-size:11px;color:#5F7386;font-variant-numeric:tabular-nums;flex:none;width:20px}
+.sidebar .nav a:hover{color:#fff;background:rgba(255,255,255,.06);text-decoration:none}
+.sidebar .nav a.on{color:#fff;background:var(--teal-deep)}
+.sidebar .foot{color:#5F7386;font-size:11px;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.09);margin-top:14px;line-height:1.7}
+
+/* ===== 主内容 ===== */
+.main{margin-left:236px}
+.section{padding:64px 0 26px}
+.sec-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.sec-head .num{font-size:13px;font-weight:700;letter-spacing:1px;color:var(--teal);background:var(--teal-soft);border:1px solid #BFE6E4;padding:4px 12px;border-radius:999px;flex:none}
+.sec-head .icon{width:30px;height:30px;flex:none;color:var(--teal)}
+.sec-head h2{font-size:27px;font-weight:900;color:var(--navy-900);letter-spacing:.3px}
+.sec-desc{color:var(--muted);font-size:14.5px;max-width:760px;margin-bottom:26px}
+.sec-lead{font-size:16px;color:var(--ink-2);border-left:3px solid var(--teal);padding:2px 0 2px 14px;margin-bottom:22px;max-width:820px}
+
+/* ===== 卡片 ===== */
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card h3{font-size:16.5px;font-weight:700;color:var(--navy-900);margin-bottom:8px}
+.card h3 .tag{display:inline-block;font-size:11px;font-weight:500;color:var(--teal-deep);background:var(--teal-soft);border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.card p{font-size:13.8px;color:var(--ink-2);margin-bottom:6px}
+.card .k{font-size:12.5px;color:var(--muted)}
+.card ul{list-style:none;font-size:13.5px;color:var(--ink-2)}
+.card ul li{position:relative;padding-left:18px;margin-bottom:6px}
+.card ul li::before{content:"";position:absolute;left:2px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--teal-2)}
+.card.brown ul li::before{background:var(--amber)}
+.tagline{font-size:12px;font-weight:500;color:var(--teal-deep);letter-spacing:.5px;margin-bottom:4px;display:block}
+
+/* ===== Hero ===== */
+.hero{position:relative;background:var(--navy-950);color:#E9EEF4;overflow:hidden;padding:96px 0 84px}
+.hero .bg{position:absolute;inset:0;background-image:url('https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I6H8bAw2uo9ODQxj7tBczaHDnGg');background-size:cover;background-position:center;opacity:.42}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,22,38,.92) 0%,rgba(10,22,38,.55) 55%,rgba(10,22,38,.35) 100%)}
+.hero .inner{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:0 28px}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:2.5px;color:#8FE0DD;border:1px solid rgba(143,224,221,.35);background:rgba(18,165,160,.12);padding:6px 16px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:46px;font-weight:900;line-height:1.28;color:#fff;letter-spacing:1px;max-width:820px}
+.hero h1 .acc{color:var(--amber-2)}
+.hero .sub{font-size:17px;color:#B9C8D6;max-width:700px;margin-top:16px;line-height:1.9}
+.hero .statrow{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.hero .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 20px;min-width:130px}
+.hero .stat .v{font-size:21px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.hero .stat .k{font-size:12px;color:#93A6B8;margin-top:1px}
+.hero .cta{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;font-size:14.5px;font-weight:700;cursor:pointer;border:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 6px 18px rgba(18,165,160,.35)}
+.btn-primary:hover{background:var(--teal-2);box-shadow:0 8px 22px rgba(18,165,160,.45);text-decoration:none}
+.btn-ghost{background:rgba(255,255,255,.08);color:#E9EEF4;border:1px solid rgba(255,255,255,.22)}
+.btn-ghost:hover{background:rgba(255,255,255,.14);color:#fff;text-decoration:none}
+.hero .hint{position:relative;z-index:2;max-width:1080px;margin:46px auto 0;padding:0 28px;font-size:12.5px;color:#7E93A8}
+
+/* ===== 时间轴 ===== */
+.timeline{display:grid;grid-template-columns:108px 30px 1fr;column-gap:0;row-gap:0}
+.tl-item{display:contents}
+.tl-time{padding:26px 0 26px 0;text-align:right;color:var(--navy-600);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.4}
+.tl-mid{position:relative}
+.tl-mid::before{content:"";position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;transform:none;background:var(--line)}
+.tl-item:last-child .tl-mid::before{bottom:50%}
+.tl-dot{position:absolute;left:50%;top:30px;width:16px;height:16px;margin-left:-8px;transform:none;border-radius:50%;background:var(--teal);border:4px solid var(--bg);z-index:2;box-shadow:0 0 0 2px var(--teal)}
+.tl-item:first-child .tl-dot{background:var(--amber-2);box-shadow:0 0 0 2px var(--amber-2)}
+.tl-content{padding:20px 0 22px 24px}
+.tl-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:var(--shadow)}
+.tl-card h3{font-size:16px;font-weight:700;color:var(--navy-900);margin-bottom:4px}
+.tl-card .era{font-size:12px;font-weight:500;color:var(--teal-deep);letter-spacing:1px}
+.tl-card p{font-size:13.6px;color:var(--ink-2);margin:8px 0 4px}
+.tl-card .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tl-card .facts span{font-size:11.5px;color:var(--muted);background:var(--line-2);border:1px solid var(--line);border-radius:6px;padding:2px 10px}
+
+/* ===== 表格 ===== */
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.8px}
+thead th{background:var(--navy-900);color:#E6EDF4;font-weight:500;text-align:left;padding:12px 14px;font-size:13px;letter-spacing:.3px}
+tbody td{padding:12px 14px;border-top:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+tbody tr:nth-child(even){background:#FAFCFE}
+tbody tr:hover{background:var(--teal-soft)}
+td .hl{color:var(--teal-deep);font-weight:600}
+td .warn{color:#B5651D;font-weight:600}
+
+/* ===== 流程条（产业链） ===== */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:6px}
+.flow .fstep{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 12px;text-align:center;position:relative;box-shadow:var(--shadow)}
+.flow .fstep .ico{width:22px;height:22px;margin:0 auto 6px;color:var(--teal)}
+.flow .fstep b{display:block;font-size:13.5px;color:var(--navy-900)}
+.flow .fstep span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.flow .farrow{align-self:center;flex:none;color:var(--faint);font-size:18px;padding:0 6px}
+.flow .fstep.last{border-color:var(--amber);background:var(--amber-soft)}
+.flow .fstep.last .ico{color:var(--amber)}
+
+/* ===== 职位卡 ===== */
+.role .badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.role .badges span{font-size:11px;color:var(--navy-700);background:var(--line-2);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.role .path{font-size:12.5px;color:var(--faint);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+.role .path b{color:var(--teal-deep);font-weight:600}
+
+/* ===== 方法论折叠 ===== */
+.acc{border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.acc-h{display:flex;align-items:center;gap:14px;width:100%;background:none;border:none;text-align:left;padding:16px 20px;cursor:pointer;font:inherit}
+.acc-h .idx{font-size:12px;font-weight:700;color:#fff;background:var(--teal);border-radius:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none}
+.acc-h .tt{font-size:16px;font-weight:700;color:var(--navy-900);flex:1}
+.acc-h .en{font-size:11.5px;color:var(--faint);letter-spacing:1px;flex:none}
+.acc-h .arrow{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .25s}
+.acc.open .acc-h .arrow{transform:rotate(180deg)}
+.acc-b{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.acc-b .in{padding:2px 22px 20px;border-top:1px dashed var(--line);padding-top:16px}
+.acc-b .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.acc-b h4{font-size:14px;font-weight:700;color:var(--navy-700);margin:10px 0 6px}
+.acc-b p, .acc-b li{font-size:13.5px;color:var(--ink-2)}
+.acc-b ul{margin-left:18px;margin-bottom:6px}
+.acc-b .formula{background:var(--navy-950);color:#B9E7E4;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:13px;border-radius:10px;padding:12px 16px;margin:8px 0;overflow-x:auto}
+.acc-b .formula b{color:#fff}
+.acc-b .note{font-size:12px;color:var(--faint);background:var(--line-2);border-radius:8px;padding:8px 14px;margin-top:8px}
+.chart-box{width:100%;height:380px;margin:18px 0}
+
+/* ===== 工具表 ===== */
+.tool-row{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line-2);padding:12px 14px;font-size:13.8px;color:var(--ink-2)}
+.tool-row:last-child{border-bottom:none}
+.tool-row .cat{font-weight:700;color:var(--navy-900);font-size:13.5px;padding-right:14px}
+.tool-row .tools{display:flex;flex-wrap:wrap;gap:8px}
+.tool-row .tools span{background:var(--line-2);border:1px solid var(--line);border-radius:7px;padding:2px 10px;font-size:12.5px}
+.tool-row .tools span em{font-style:normal;color:var(--muted);font-size:11px}
+
+/* ===== 路径阶段 ===== */
+.path-stage{display:grid;grid-template-columns:150px 1fr;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;box-shadow:var(--shadow);margin-bottom:14px}
+.path-stage .meta{display:flex;flex-direction:column;justify-content:center;gap:6px;border-right:2px solid var(--teal-soft);padding-right:16px}
+.path-stage .meta .stage{font-size:13px;font-weight:900;color:var(--teal-deep);letter-spacing:1.5px}
+.path-stage .meta .weeks{font-size:12.5px;color:var(--muted);background:var(--amber-soft);border:1px solid #EFDDB2;color:#8A6A18;border-radius:7px;padding:2px 10px;align-self:flex-start;font-variant-numeric:tabular-nums}
+.path-stage .meta .goal{font-size:13px;color:var(--navy-700);font-weight:700}
+.path-stage .body h4{font-size:14.5px;color:var(--navy-900);margin-bottom:4px}
+.path-stage .body p{font-size:13.5px;color:var(--ink-2);margin-bottom:6px}
+.path-stage .body .out{font-size:12.5px;color:var(--teal-deep);background:var(--teal-soft);border-radius:8px;padding:6px 12px;display:inline-block;margin-top:6px}
+
+/* ===== 检查清单 ===== */
+.checklist{columns:2;column-gap:28px}
+.check-item{break-inside:avoid;display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:13.8px;color:var(--ink-2)}
+.check-item .box{flex:none;width:18px;height:18px;border:2px solid var(--teal);border-radius:5px;margin-top:3px}
+.check-item .lv{font-size:11px;font-weight:700;color:var(--amber);flex:none;border:1px solid #EFDDB2;background:var(--amber-soft);border-radius:6px;padding:0 7px;margin-top:2px}
+
+/* ===== 提示块 ===== */
+.note-box{background:var(--amber-soft);border:1px solid #EFDDB2;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#6B5B23;margin:14px 0}
+.note-box b{color:#8A6A18}
+.warn-box{background:#FBEDE6;border:1px solid #F0CFBE;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#7A4A28;margin:14px 0}
+.source-note{font-size:11.5px;color:var(--faint);margin-top:8px}
+.source-note a{color:var(--faint);text-decoration:underline}
+
+/* ===== 页脚 ===== */
+.footer{background:var(--navy-950);color:#7E93A8;margin-top:60px;padding:34px 0;font-size:13px}
+.footer .inner{max-width:1080px;margin:0 auto;padding:0 28px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.footer b{color:#E6EDF4}
+
+/* ===== 响应式 ===== */
+@media (max-width:1100px){
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .topnav{display:flex}
+  .g4{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:820px){
+  .hero h1{font-size:32px}
+  .hero{padding:64px 0 56px}
+  .g3,.g2{grid-template-columns:1fr}
+  .acc-b .cols{grid-template-columns:1fr}
+  .path-stage{grid-template-columns:1fr}
+  .path-stage .meta{border-right:none;border-bottom:2px solid var(--teal-soft);padding-bottom:10px}
+  .timeline{grid-template-columns:74px 22px 1fr}
+  .checklist{columns:1}
+  .sec-head h2{font-size:22px}
+  .section{padding:46px 0 18px}
+}
+@media (max-width:560px){
+  .g4{grid-template-columns:1fr}
+  .hero .stat{min-width:calc(50% - 10px)}
+  .flow .fstep{min-width:132px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部移动导航 ===== -->
+<nav class="topnav" id="topnav">
+  <a href="#sec-01">01 认知</a><a href="#sec-02">02 行业史</a><a href="#sec-03">03 商业模式</a><a href="#sec-04">04 职位体系</a><a href="#sec-05">05 玩法增长</a><a href="#sec-06">06 方法论</a><a href="#sec-07">07 工具栈</a><a href="#sec-08">08 学习路径</a><a href="#sec-09">09 资源库</a><a href="#sec-10">10 避坑</a><a href="#sec-11">11 自测</a>
+</nav>
+
+<!-- ===== 左侧目录 ===== -->
+<aside class="sidebar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14273D"/><path d="M14 22l18-10 18 10v20L32 52 14 42V22z" fill="none" stroke="#12A5A0" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="9" fill="#E0A100"/></svg>
+    <div><div class="t1">独立站运营</div><div class="t2">知识图谱 · 学习导航</div></div>
+  </div>
+  <ul class="nav" id="nav">
+    <li><a href="#sec-01"><span class="n">01</span>行业认知</a></li>
+    <li><a href="#sec-02"><span class="n">02</span>行业发展历程</a></li>
+    <li><a href="#sec-03"><span class="n">03</span>商业模式图谱</a></li>
+    <li><a href="#sec-04"><span class="n">04</span>职位体系演进</a></li>
+    <li><a href="#sec-05"><span class="n">05</span>玩法与增长策略</a></li>
+    <li><a href="#sec-06"><span class="n">06</span>核心方法论模块</a></li>
+    <li><a href="#sec-07"><span class="n">07</span>工具与技术栈</a></li>
+    <li><a href="#sec-08"><span class="n">08</span>系统学习路径</a></li>
+    <li><a href="#sec-09"><span class="n">09</span>学习资源库</a></li>
+    <li><a href="#sec-10"><span class="n">10</span>常见误区避坑</a></li>
+    <li><a href="#sec-11"><span class="n">11</span>里程碑自测</a></li>
+  </ul>
+  <div class="foot">跨境电商 · 独立站 · DTC<br>从零基础到系统认知</div>
+</aside>
+
+<!-- ===== 主内容 ===== -->
+<div class="main">
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="inner">
+    <div class="kicker">跨境电商独立站 · 系统性学习导航</div>
+    <h1>把「独立站运营」学成一棵<br><span class="acc">有根、有干、有枝叶</span>的知识树</h1>
+    <p class="sub">不靠零散干货拼凑，而是从行业发展历程出发，沿着「商业模式 → 职位演进 → 玩法打法 → 方法论 → 工具 → 学习路径」的主干，为你搭起一套可以持续生长、互相印证的知识网络。</p>
+    <div class="statrow">
+      <div class="stat"><div class="v">11</div><div class="k">大知识模块</div></div>
+      <div class="stat"><div class="v">20+</div><div class="k">细分知识单元</div></div>
+      <div class="stat"><div class="v">30+</div><div class="k">职位与玩法</div></div>
+      <div class="stat"><div class="v">50+</div><div class="k">工具与资源</div></div>
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary" href="#sec-01">从行业认知开始学习</a>
+      <a class="btn btn-ghost" href="#sec-08">直接看学习路径</a>
+    </div>
+  </div>
+  <div class="hint">提示：本页既是「知识地图」也是「学习清单」。建议按 01→11 顺序通读一遍，再回到 08 制定你自己的 90 天计划。</div>
+</header>
+<!-- ===== 01 行业认知 ===== -->
+<section class="section" id="sec-01">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">01</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+      <h2>行业认知：独立站到底是什么</h2>
+    </div>
+    <p class="sec-desc">先回答三个问题：独立站和平台电商差在哪？为什么有人放着平台不做非要自建站？整个链条上有哪些角色？这一章帮你建立「全局地图」，后续所有模块都挂在这张地图上。</p>
+
+    <div class="grid g2" style="margin-bottom:22px">
+      <div class="card">
+        <span class="tagline">一句话定义</span>
+        <h3>独立站 = 拥有独立域名与独立后台的电商网站</h3>
+        <p>你完全掌控页面长什么样、卖什么价、规则怎么定、用户数据归谁。典型如 Shopify / 店匠（Shoplazza）等 SaaS 搭建，或 Magento / 自研站。</p>
+        <p>它的本质不是「一个网站」，而是一套<strong>可积累的资产</strong>：流量、用户、数据、品牌认知，都沉淀在自己手里。</p>
+      </div>
+      <div class="card">
+        <span class="tagline">最容易误解的三件事</span>
+        <h3>独立站 ≠ 亚马逊店铺搬个家</h3>
+        <ul>
+          <li>平台靠「平台流量」，独立站所有流量都要<strong>自己买、自己造</strong>（广告/内容/SEO/私域）。</li>
+          <li>独立站没有「今天上架明天出单」的捷径，<strong>冷启动更难，但天花板更高</strong>。</li>
+          <li>不是只有大卖家才做：从一个人 + 一个站 + 几千块测试预算，到品牌全案，都叫独立站。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:8px 0 14px">独立站 vs 平台电商：一张表看清差别</h3>
+    <div class="tbl-scroll" style="margin-bottom:26px">
+      <table>
+        <colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup>
+        <thead><tr><th>维度</th><th>平台电商（亚马逊等）</th><th>独立站（Shopify 等）</th></tr></thead>
+        <tbody>
+          <tr><td><b>流量获取</b></td><td>平台自带搜索/推荐流量，但竞争激烈、规则常变</td><td>全靠自建：付费广告、内容、红人、联盟、SEO、私域</td></tr>
+          <tr><td><b>用户资产</b></td><td>用户数据受限（平台不直接给邮箱与行为数据）</td><td>100% 自有：邮箱、浏览、购买行为，可自由做复购</td></tr>
+          <tr><td><b>规则与定价</b></td><td>平台说了算（Listing、定价、活动、政策多变）</td><td>自主决定定价、页面、活动、退换政策</td></tr>
+          <tr><td><b>成本结构</b></td><td>平台佣金 + 仓储物流费，毛利被持续压缩</td><td>无平台佣金，但流量与获客成本高企</td></tr>
+          <tr><td><b>增长逻辑</b></td><td>排名、转化率、广告权重（平台内博弈）</td><td>品牌力、复购率、LTV 驱动（长期复利）</td></tr>
+          <tr><td><b>典型风险</b></td><td><span class="warn">封号 / 政策突变 / 同质化价格战</span></td><td><span class="hl">流量贵 / 冷启动难 / 信任建设慢 / 合规复杂</span></td></tr>
+          <tr><td><b>适合谁</b></td><td>新手起步、标品走量、依赖平台流量的卖家</td><td>想沉淀品牌与用户资产、追求长期利润的卖家</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:8px 0 14px">为什么越来越多卖家做独立站：四大驱动力</h3>
+    <div class="grid g4" style="margin-bottom:10px">
+      <div class="card">
+        <h3>用户资产与复购</h3>
+        <p>数据自有才能谈 LTV（用户终身价值）。平台模式里用户是平台的，独立站模式里用户才是你的。</p>
+      </div>
+      <div class="card">
+        <h3>利润与定价权</h3>
+        <p>没有平台佣金抽成，自主定价，品牌溢价空间大。同样的货，品牌站毛利常高出 10–30 个百分点。</p>
+      </div>
+      <div class="card">
+        <h3>抗平台风险</h3>
+        <p>2021 年亚马逊「封号潮」让大量卖家一夜归零，独立站成为分散风险的第二条腿。</p>
+      </div>
+      <div class="card">
+        <h3>品牌沉淀</h3>
+        <p>DTC（直接面向消费者）是全球零售趋势：自己定义品牌、积累口碑、形成护城河。</p>
+      </div>
+    </div>
+    <div class="warn-box"><b>硬币的另一面：</b>流量成本高、冷启动周期长、信任建立难、支付/物流/税务/数据合规都要自己操心。独立站不是「逃离平台」的捷径，而是「换一种更难但更可控的活法」。</div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:22px 0 14px">一条产业链看懂独立站生意</h3>
+    <p class="sec-lead">从左到右是一条订单的完整旅程；最后一环的数据又会回流到最前端的选品与投放，形成闭环。</p>
+    <div class="flow">
+      <div class="fstep"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16l-1 12H5L4 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><b>供应商</b><span>工厂 / 贸易商 / 货源</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><b>选品</b><span>需求验证 / 利润测算</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg><b>建站</b><span>Shopify / 店匠等</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 11l8 4 8-4"/><path d="M4 15l8 4 8-4"/></svg><b>引流</b><span>广告 / 内容 / 红人</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11h18v8H3z"/><circle cx="7" cy="15" r="1.4"/><path d="M5 11l6-6M15 11l-4-6"/></svg><b>转化</b><span>页面 / 支付 / 信任</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h4l2-5 4 10 2-5h8"/></svg><b>履约</b><span>小包 / 海外仓</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12h4l1.5-2 2 4 1.5-2H20"/></svg><b>复购</b><span>EDM / 会员 / 私域</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep last"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><b>数据回流</b><span>反哺选品与投放</span></div>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:22px 0 14px">全球市场版图：去哪里卖</h3>
+    <div class="grid g3">
+      <div class="card"><h3>北美 <span class="tag">成熟大盘</span></h3><ul><li>客单价高、信用卡支付成熟、物流基建好</li><li>适合品牌化精品站，广告生态最成熟</li><li>竞争最激烈，重视差异化和复购</li></ul></div>
+      <div class="card"><h3>欧洲 <span class="tag">合规重镇</span></h3><ul><li>多语言多国家，需分站或多语言支持</li><li>VAT 税务与环保合规要求严格</li><li>消费者成熟理性，重信任与评价</li></ul></div>
+      <div class="card"><h3>东南亚 <span class="tag">增长快</span></h3><ul><li>价格敏感，社媒（FB/TikTok）驱动强</li><li>COD 货到付款常见，物流时效是难点</li><li>移动端为主，本地化支付重要</li></ul></div>
+      <div class="card"><h3>中东 <span class="tag">高客单</span></h3><ul><li>客单价与毛利普遍较高</li><li>COD 是主流支付方式，拒付率需严控</li><li>斋月、白色星期五等节点性强</li></ul></div>
+      <div class="card"><h3>拉美 <span class="tag">蓝海但难</span></h3><ul><li>市场增长快、竞争相对小</li><li>支付方式碎片化（本地卡/Pix 等）</li><li>物流与清关复杂，需本地化服务商</li></ul></div>
+      <div class="card"><h3>日韩 <span class="tag">高要求</span></h3><ul><li>消费者要求极高，本土化（语言/服务）是门槛</li><li>信任成本高，本地支付与退货体系要完善</li><li>利润率可观，但进入门槛也高</li></ul></div>
+    </div>
+    <p class="source-note">市场特点为行业运营经验总结，非精确统计；实际进入前请结合当季数据（Google Trends、Statista、本地市场报告）验证。</p>
+  </div>
+</section>
+
+<!-- ===== 知识全景图 ===== -->
+<section class="section" id="sec-map" style="background:var(--navy-950);margin-top:26px;padding-bottom:56px">
+  <div class="container">
+    <div class="sec-head" style="margin-bottom:16px">
+      <span class="num" style="color:var(--amber-2);background:rgba(224,161,0,.12);border-color:rgba(224,161,0,.35)">全景</span>
+      <h2 style="color:#fff">这套知识网络的骨架长这样</h2>
+    </div>
+    <p style="color:#93A6B8;font-size:14px;max-width:760px;margin-bottom:8px">八个知识域 + 核心技能点，边与边代表它们之间的依赖关系。你可以拖动节点、悬停查看——这就是你接下来要逐块点亮的地图。</p>
+    <div class="chart-box" id="chart-network" style="height:520px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px"></div>
+    <p style="color:#5F7386;font-size:12px;margin-top:6px">图例说明：中心「独立站运营」为总纲，八个色块为知识域；节点大小代表该知识点在本体系中的枢纽程度（示意）。</p>
+  </div>
+</section>
+<!-- ===== 02 行业发展历程 ===== -->
+<section class="section" id="sec-02">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">02</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <h2>行业是怎么长出来的：二十年发展历程</h2>
+    </div>
+    <p class="sec-desc">看不懂今天的「岗位」和「玩法」，是因为不知道它们是哪个红利期长出来的。把时间线拉长到二十年，你会理解：每一个职位和打法的出现，都是在回答那个阶段的某个真问题。</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">2003–2008<br>萌芽期</div>
+        <div class="tl-mid"><span class="tl-dot"></span></div>
+        <div class="tl-content"><div class="tl-card">
+          <span class="era">PHASE 01 · 信息差时代</span>
+          <h3>中国卖家批量出海，跨境电商有了第一批玩家</h3>
+          <p>以 eBay、敦煌网（2004 年成立）、阿里国际站为代表，跨境电商以 B2B 小额批发和信息撮合为主。中国卖家靠「国内供应链便宜 + 海外需求信息差」赚差价，谈不上运营，更多是「上架等询盘」。</p>
+          <div class="facts"><span>代表：eBay 中国卖家 / 敦煌网</span><span>玩法：铺货、信息差</span><span>关键词：B2B 小额批发</span></div>
+        </div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">2008–2015<br>野蛮生长期</div>
+        <div class="tl-mid"><span class="tl-dot"></span></div>
+        <div class="tl-content"><div class="tl-card">
+          <span class="era">PHASE 02 · 第一次 B2C 独立站浪潮</span>
+          <h3>兰亭集势上市，B2C 独立站跑通了模型</h3>
+          <p>兰亭集势（LightInTheBox，2007 年成立、2013 年纽交所上市）让行业第一次看到「中国货 + 自建站 + 海外消费者」的完整路径；速卖通（2010 年上线）带动平台 B2C 快速起量。品类以婚纱、3C、小商品等标品为主，物流依赖邮政小包，毛利率普遍在 20%–30% 区间，玩法粗放。</p>
+          <div class="facts"><span>代表：兰亭集势 / 速卖通 / DX</span><span>玩法：铺货、低价、SEO、联盟</span><span>关键词：标品、邮政小包、低毛利</span></div>
+        </div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">2015–2019<br>转型与红利期</div>
+        <div class="tl-mid"><span class="tl-dot"></span></div>
+        <div class="tl-content"><div class="tl-card">
+          <span class="era">PHASE 03 · SaaS 建站 + 社交媒体红利</span>
+          <h3>Shopify 崛起，「独立站」成为一门显学</h3>
+          <p>平台内卷让卖家毛利走低、政策多变，越来越多卖家开始「去平台化」。以 Shopify 为首的 SaaS 建站平台把建站门槛从「懂代码」降到「会拖拽」；Facebook / Instagram 广告带来前所未有的精准流量红利。站群模式出现：建一堆小站、铺一批爆品、靠广告快速测试。</p>
+          <div class="facts"><span>代表：Shopify / 店匠等 SaaS 平台</span><span>玩法：爆品 + 社媒广告 + 站群</span><span>关键词：建站门槛消失、流量红利</span></div>
+        </div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">2020–2021<br>爆发与泡沫期</div>
+        <div class="tl-mid"><span class="tl-dot"></span></div>
+        <div class="tl-content"><div class="tl-card">
+          <span class="era">PHASE 04 · 疫情红利与野蛮扩张</span>
+          <h3>独立站井喷，随后泡沫破裂</h3>
+          <p>疫情把线下消费搬到线上，独立站数量爆发式增长——据艾瑞咨询数据，2020 年中国独立站数量突破 20 万个，GMV 约 1800 亿元，年复合增速超 65%。同时站群、COD（货到付款）模式泛滥，Facebook 广告成本被快速推高；2021 年 4 月 iOS 14.5 隐私新政削弱精准投放，同年亚马逊「封号潮」波及泽宝、有棵树等头部大卖，大量卖家仓促转向独立站。</p>
+          <div class="facts"><span>数据：2020 年独立站破 20 万个</span><span>事件：iOS14.5 隐私新政 / 亚马逊封号潮</span><span>玩法：站群、COD</span></div>
+        </div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">2021–2022<br>洗牌与合规期</div>
+        <div class="tl-mid"><span class="tl-dot"></span></div>
+        <div class="tl-content"><div class="tl-card">
+          <span class="era">PHASE 05 · 挤泡沫，回归常识</span>
+          <h3>站群退潮，「合规 + 品牌」成为行业共识</h3>
+          <p>平台与广告平台双重收紧，靠「低质爆品 + 广告轰炸」的站群模式难以为继；税务、知识产权、数据合规开始被认真对待。行业共识从「卖家出海（铺货）」走向「精品出海（2020 年起）」再走向「品牌出海（2022 年起）」，DTC 模式正式成为风口。</p>
+          <div class="facts"><span>演进：卖家出海 → 精品出海 → 品牌出海</span><span>关键词：合规、品牌、DTC</span></div>
+        </div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">2023–2026<br>品牌化与 AI 时代</div>
+        <div class="tl-mid"><span class="tl-dot"></span></div>
+        <div class="tl-content"><div class="tl-card">
+          <span class="era">PHASE 06 · 今天的行业坐标</span>
+          <h3>DTC 品牌化、内容电商与 AI 工具全面渗透</h3>
+          <p>TikTok Shop 等内容电商与独立站形成双轨；AI 渗透到素材生产、客服、数据分析、广告优化全链路。规模上，Shopify 2025 年 GMV 达 3784 亿美元（同比增长约 29.5%）、全球电商市场份额约 10%，2026 年一季度单季 GMV 首次突破 1000 亿美元；行业报告口径下，2025 年中国跨境独立站市场规模约 5.5 万亿元（较 2024 年约 3.4 万亿元增长约 62%），增速显著高于平台电商。</p>
+          <div class="facts"><span>Shopify 2025 GMV 3784 亿美元</span><span>中国独立站 2025 约 5.5 万亿元（行业报告口径）</span><span>关键词：AI、品牌化、全渠道</span></div>
+        </div></div>
+      </div>
+    </div>
+    <p class="source-note">时间线事实来源：兰亭集势上市与行业阶段划分见行业研究资料；2020 年独立站数量与 GMV 数据引自艾瑞咨询（转引自行业研报）；Shopify 数据引自其投资者资料与行业统计（2025 GMV 3784 亿美元，+29.5%）；中国独立站市场规模引自《2026 年中国独立站行业市场现状调查》行业报告口径。各来源为公开行业信息，具体数字口径可能有差异。</p>
+
+    <div class="note-box" style="margin-top:18px"><b>给学习者的启示：</b>行业每进入一个新阶段，旧岗位的技能会贬值、新岗位会诞生。你现在学的不是「今天某份工作的说明书」，而是「每一阶段为什么需要这样的能力」——这才是可迁移的判断力。</div>
+  </div>
+</section>
+
+<!-- ===== 03 商业模式图谱 ===== -->
+<section class="section" id="sec-03">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">03</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9l9-5 9 5v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M9 21V12h6v9"/></svg>
+      <h2>商业模式图谱：独立站有哪几种活法</h2>
+    </div>
+    <p class="sec-desc">「独立站」不是一种生意，而是一个容器。往里面装什么货源、用什么流量、怎么履约，组合出截然不同的生意模型。先学会分类，再谈选择。</p>
+
+    <div class="grid g3" style="margin-bottom:22px">
+      <div class="card">
+        <span class="tagline">维度一 · 按货源</span>
+        <h3>货从哪里来</h3>
+        <ul>
+          <li><b>铺货型</b>：海量 SKU 上架，出单留、不出单删，重测试轻库存</li>
+          <li><b>无货源 / dropshipping</b>：不囤货，供应商代发，模式轻、利润薄</li>
+          <li><b>精品型</b>：聚焦少数品类深度运营，重品质与转化</li>
+          <li><b>品牌型</b>：工厂/自有供应链 + 品牌定位，利润与门槛都高</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tagline">维度二 · 按流量</span>
+        <h3>人从哪里来</h3>
+        <ul>
+          <li><b>广告驱动</b>：Google / Meta / TikTok 付费流量，见效快、成本高</li>
+          <li><b>内容驱动</b>：社媒内容、短视频、博客 SEO，慢但边际成本低</li>
+          <li><b>红人驱动</b>：KOL 种草带货，信任度高，适合新品破圈</li>
+          <li><b>私域驱动</b>：EDM / 会员 / 复购，成本最低，是利润的压舱石</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tagline">维度三 · 按履约</span>
+        <h3>货怎么送到</h3>
+        <ul>
+          <li><b>小包直发</b>：轻小件走邮政/专线，成本低、时效慢</li>
+          <li><b>海外仓</b>：提前备货到目的国，时效快、体验好、占资金</li>
+          <li><b>COD 货到付款</b>：中东/东南亚常见，转化高、拒收风险高</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:8px 0 14px">盈利模型：钱是怎么赚出来的</h3>
+    <div class="grid g2" style="margin-bottom:18px">
+      <div class="card">
+        <span class="tagline">利润公式</span>
+        <h3>一层层剥开独立站的成本</h3>
+        <div class="formula">毛利 = 售价 − 商品成本 − 物流头程 − 支付手续费 − 退款损耗<br>净利 = 毛利 − 广告费 − 软件费 − 人力 − 杂项</div>
+        <p style="margin-top:8px">注意：广告不是「成本」而是「投资」，但它必须能<strong>回收并放大</strong>。很多新站死在「有 GMV、无毛利」，因为把广告当成唯一抓手，忽略了其余每一项成本。</p>
+      </div>
+      <div class="card">
+        <span class="tagline">单位经济模型</span>
+        <h3>LTV &gt; CAC，生意才成立</h3>
+        <div class="formula">LTV（终身价值）≈ AOV × 复购次数 × 毛利率<br>CAC（获客成本）= 广告花费 ÷ 新增付费用户<br>健康门槛：LTV ≥ 3 × CAC，且 CAC 回本周期 ≤ 90 天</div>
+        <p style="margin-top:8px">AOV = 客单价（平均订单金额）。这三项（AOV、复购、毛利）是独立站经营的核心杠杆，也是后续数据分析模块的主线。</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:8px 0 14px">主流模式对比：选哪种，取决于你的资源与阶段</h3>
+    <div class="tbl-scroll">
+      <table>
+        <colgroup><col style="width:13%"><col style="width:24%"><col style="width:21%"><col style="width:21%"><col style="width:21%"></colgroup>
+        <thead><tr><th>模式</th><th>怎么运作</th><th>流量成本</th><th>毛利结构</th><th>风险与适合阶段</th></tr></thead>
+        <tbody>
+          <tr><td><b>铺货</b></td><td>海量 SKU 快速上架，出单留存</td><td>低-中</td><td>低（10–25%）</td><td>测试入门；同质化严重、无沉淀</td></tr>
+          <tr><td><b>站群</b></td><td>多小站多账号测品，优胜劣汰</td><td>中-高</td><td>中（20–35%）</td><td><span class="warn">合规风险高，平台封号多，已过红利期</span></td></tr>
+          <tr><td><b>COD</b></td><td>货到付款，先成交后收钱</td><td>中</td><td>中高（30–45%）</td><td>拒收率高、现金流压力大；中东东南亚常见</td></tr>
+          <tr><td><b>精品</b></td><td>少数品类深度运营，重转化</td><td>中-高</td><td>中高（30–45%）</td><td>适合有选品与投放能力的团队</td></tr>
+          <tr><td><b>DTC 品牌</b></td><td>品牌定位 + 全渠道获客 + 复购运营</td><td>高（前期）</td><td>高（40–60%）</td><td>慢、重、门槛高；<span class="hl">天花板与护城河最高</span></td></tr>
+          <tr><td><b>订阅制</b></td><td>定期续费/补货，锁定长期客户</td><td>中</td><td>高（复购驱动）</td><td>适合消耗品、服务型产品；依赖留存</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note">毛利区间为行业经验参考值（示意），实际随品类、物流与广告效率大幅浮动；数据仅供建立量级感，不作决策依据。</p>
+  </div>
+</section>
+<!-- ===== 04 职位体系演进 ===== -->
+<section class="section" id="sec-04">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">04</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16" cy="10" r="2.4"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M14.5 15.2c2.5.1 4.3 1.6 4.9 4.3"/></svg>
+      <h2>职位是怎么出现和演化的</h2>
+    </div>
+    <p class="sec-desc">早期独立站没有「岗位」，只有一个「全能运营」。今天你看到的投手、CRO 优化师、红人营销、私域运营……每一个岗位都是在行业进入某个阶段后，为了解决当时的真问题而「长」出来的。</p>
+
+    <h3 style="font-size:18px;color:var(--navy-900);margin:6px 0 12px">三次拆分，从「一人全栈」到「专业分工」</h3>
+    <div class="grid g3" style="margin-bottom:24px">
+      <div class="card">
+        <span class="tagline">红利期 2015–2020</span>
+        <h3>围绕「流量」拆岗</h3>
+        <p>流量便宜、ROI 高，谁能买到便宜流量谁赢。<strong>广告优化师（投手）</strong>成为最核心、最值钱的岗位；其余活计（选品、建站、客服）仍由运营一人包办。</p>
+      </div>
+      <div class="card">
+        <span class="tagline">精细化 2021–2023</span>
+        <h3>围绕「效率」拆岗</h3>
+        <p>流量变贵，同样花一块钱要榨出更多订单。<strong>CRO 转化率优化师、数据分析师、EDM/私域运营</strong>相继独立成岗，运营开始向「操盘手」进化。</p>
+      </div>
+      <div class="card brown">
+        <span class="tagline">品牌化 2022–今</span>
+        <h3>围绕「品牌与内容」拆岗</h3>
+        <p>竞争从价格转向心智。<strong>品牌经理、内容营销、红人营销、合规与税务专员</strong>成为标配，团队从「流量机器」变成「品牌组织」。</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:8px 0 14px">核心职位图谱：12 个岗位逐一拆解</h3>
+    <div class="grid g4 role">
+      <div class="card role"><h3>独立站操盘手<span class="tag">全栈</span></h3><p>对整站 GMV、毛利与现金流负责，统筹选品、投放、转化、履约、数据全链路。</p><div class="badges"><span>全链路思维</span><span>数据驱动</span><span>资源统筹</span></div><div class="path">成长路径：运营专员 → 运营经理 → <b>操盘手/业务负责人</b></div></div>
+      <div class="card role"><h3>广告优化师（投手）<span class="tag">流量</span></h3><p>在 Google / Meta / TikTok 等平台投放广告，负责预算分配、受众测试与素材迭代，盯 CTR、CPC、ROAS。</p><div class="badges"><span>Google Ads</span><span>Meta 广告</span><span>素材判断</span></div><div class="path">成长路径：投手 → <b>增长负责人</b> → 操盘手</div></div>
+      <div class="card role"><h3>选品师 / 产品开发<span class="tag">源头</span></h3><p>从趋势、数据、供应链里找出「有需求、有利润、可履约」的产品，决定生意的地基。</p><div class="badges"><span>趋势分析</span><span>利润测算</span><span>供应商谈判</span></div><div class="path">成长路径：选品助理 → <b>选品师</b> → 产品负责人</div></div>
+      <div class="card role"><h3>建站与前端开发<span class="tag">基建</span></h3><p>用 Shopify / 店匠 / WooCommerce 搭站、定制主题、接支付与插件，保证页面速度与购物体验。</p><div class="badges"><span>Shopify 生态</span><span>HTML/CSS</span><span>支付物流对接</span></div><div class="path">成长路径：建站专员 → <b>技术负责人</b></div></div>
+      <div class="card role"><h3>CRO 转化率优化师<span class="tag">转化</span></h3><p>通过落地页优化、A/B 测试、购物车与结账流程改造，把进来的每一分流量榨出更多订单。</p><div class="badges"><span>A/B 测试</span><span>UX 判断</span><span>热力图分析</span></div><div class="path">成长路径：运营转岗 → <b>CRO 专家</b></div></div>
+      <div class="card role"><h3>数据分析师<span class="tag">中枢</span></h3><p>埋点、报表、漏斗与归因分析，回答「钱花哪了、转化断在哪、下一步优化哪」。</p><div class="badges"><span>GA4</span><span>SQL/Excel</span><span>归因模型</span></div><div class="path">成长路径：数据专员 → <b>BI/策略分析师</b></div></div>
+      <div class="card role"><h3>社媒与内容运营<span class="tag">内容</span></h3><p>运营 Instagram / TikTok / Pinterest 等账号，做内容种草，把公域流量变成站内访客。</p><div class="badges"><span>内容策划</span><span>短视频</span><span>社媒算法</span></div><div class="path">成长路径：内容编辑 → <b>社媒负责人</b></div></div>
+      <div class="card role"><h3>红人营销专员<span class="tag">破圈</span></h3><p>筛选、联系、管理 KOL/KOC 合作，用博主的信任为品牌背书、带来高质量流量。</p><div class="badges"><span>红人筛选</span><span>商务谈判</span><span>效果追踪</span></div><div class="path">成长路径：红人对接 → <b>品牌营销</b></div></div>
+      <div class="card role"><h3>EDM / 私域运营<span class="tag">复购</span></h3><p>用邮件、短信、会员体系运营已购用户，做欢迎流、弃购挽回、复购与召回。</p><div class="badges"><span>Klaviyo</span><span>RFM 分层</span><span>自动化流程</span></div><div class="path">成长路径：客服转岗 → <b>用户运营负责人</b></div></div>
+      <div class="card role"><h3>客服与售后<span class="tag">信任</span></h3><p>处理售前咨询、订单问题、退换货，直接决定评价、复购与拒付率。</p><div class="badges"><span>英语沟通</span><span>退换政策</span><span>纠纷处理</span></div><div class="path">成长路径：客服 → <b>客服主管</b> → 用户运营</div></div>
+      <div class="card role"><h3>供应链与物流<span class="tag">履约</span></h3><p>管备货、头程、海外仓、物流商与库存周转，平衡「时效体验」与「资金占用」。</p><div class="badges"><span>库存管理</span><span>货代谈判</span><span>成本测算</span></div><div class="path">成长路径：跟单 → <b>供应链经理</b></div></div>
+      <div class="card role"><h3>支付风控与合规<span class="tag">底线</span></h3><p>管收款渠道、拒付风险，盯税务（VAT/销售税）、认证、知识产权与数据合规，别让生意死于红线。</p><div class="badges"><span>风控规则</span><span>税务常识</span><span>合规清单</span></div><div class="path">成长路径：财务/法务转岗 → <b>合规负责人</b></div></div>
+    </div>
+    <p class="source-note">岗位职责综合行业招聘信息与团队实践整理；小团队通常一人身兼多岗（常见组合：运营+投手、选品+供应链、客服+私域），不必按大厂编制生搬硬套。</p>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:24px 0 14px">团队是怎么长大的：从 1 人到 20 人</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tagline">阶段 A · 1 人全栈</span><h3>冷启动 0–3 个月</h3><p>一个人：选品、建站、投放、客服、发货全包。别焦虑「不会的太多」——此时的目标是跑通「第一个订单」闭环，而不是齐全。</p></div>
+      <div class="card"><span class="tagline">阶段 B · 3–5 人小组</span><h3>验证期 3–12 个月</h3><p>拆分出：操盘手（你）、投手、设计/建站、客服兼私域。数据开始有人专门盯，投放与转化可以并行优化。</p></div>
+      <div class="card brown"><span class="tagline">阶段 C · 10 人+ 组织</span><h3>规模化 1 年以上</h3><p>拆成增长组（投手/内容/红人）、转化组（CRO/数据）、履约组（供应链/客服）、职能组（财务/合规）。管理半径变大，靠流程与看板而不是靠人盯人。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 玩法与增长策略 ===== -->
+<section class="section" id="sec-05">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">05</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3v6a4 4 0 0 0 8 0V3"/><path d="M9 3v6a4 4 0 0 1-8 0V3"/><path d="M5 9v12M9 9v12"/><path d="M17 3a4 4 0 0 1 4 4v9a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z" opacity=".5"/></svg>
+      <h2>玩法与增长策略：流量怎么来、生意怎么滚</h2>
+    </div>
+    <p class="sec-desc">「玩法」= 一种可复制的获客与经营套路。它是行业二十年的试错沉淀：每种玩法都有它的红利期、适用场景与副作用。看懂玩法背后的逻辑，你就不会再被「XX 模式暴利」的话术收割。</p>
+
+    <h3 style="font-size:18px;color:var(--navy-900);margin:6px 0 12px">十种主流玩法拆解</h3>
+    <div class="grid g2" style="margin-bottom:22px">
+      <div class="card"><span class="tagline">玩法 01</span><h3>铺货 / 爆品测试</h3><p>大量上架低成本商品，靠广告或自然流量测试，出单的留下、不出的下架。本质是「用低成本试错代替主观判断」。</p><div class="badges"><span>适合：新手</span><span>成本低</span><span>无沉淀</span></div></div>
+      <div class="card"><span class="tagline">玩法 02</span><h3>站群模式</h3><p>同时运营多个小站，多账号分摊风险、批量测品。曾靠 Facebook 广告红利爆发，如今合规与封号风险极高，已过红利期，不建议新人入局。</p><div class="badges"><span>风险：高</span><span>已退潮</span></div></div>
+      <div class="card"><span class="tagline">玩法 03</span><h3>COD 货到付款</h3><p>先发货、后收款（多见于中东/东南亚），转化率显著高于在线支付，但拒收率与现金流风险也高，对物流与话术要求极严。</p><div class="badges"><span>市场：中东/东南亚</span><span>转化高</span><span>拒收风险</span></div></div>
+      <div class="card"><span class="tagline">玩法 04</span><h3>精品独立站</h3><p>聚焦 1–3 个品类做深：好产品 + 精装修落地页 + 精细投放 + 数据驱动迭代。当前最主流的「正经打法」。</p><div class="badges"><span>适合：有资源的团队</span><span>稳健</span></div></div>
+      <div class="card"><span class="tagline">玩法 05</span><h3>DTC 品牌模式</h3><p>先定义品牌与人群，再全渠道获客、做复购与口碑。海外代表：Warby Parker（2010）、Dollar Shave Club（2011）、Casper（2014）；中国出海代表：SHEIN、安克创新。</p><div class="badges"><span>天花板最高</span><span>周期最长</span><span>护城河最厚</span></div></div>
+      <div class="card"><span class="tagline">玩法 06</span><h3>订阅制</h3><p>消耗品/服务按月或按周期自动扣款续订，用「锁定」换稳定现金流，适合咖啡、护肤、宠物粮、内容会员等。</p><div class="badges"><span>看留存</span><span>现金流稳定</span></div></div>
+      <div class="card"><span class="tagline">玩法 07</span><h3>红人营销驱动</h3><p>KOL/KOC 用内容为品牌背书，把博主的粉丝转化为品牌用户。信任度最高，特别适合新品牌冷启动破圈。</p><div class="badges"><span>信任溢价</span><span>ROI 波动大</span><span>需筛选管理</span></div></div>
+      <div class="card"><span class="tagline">玩法 08</span><h3>联盟营销（Affiliate）</h3><p>把佣金付给帮你卖货的站长/博主/比价站，按成交付费（CPS）。低成本铺渠道，适合有一定品牌知名度的站。</p><div class="badges"><span>平台：ShareASale/Awin/CJ</span><span>按成交付费</span></div></div>
+      <div class="card"><span class="tagline">玩法 09</span><h3>私域复购运营</h3><p>用邮件、短信、会员体系反复触达已购用户。获客成本≈0，贡献稳定利润，是「广告红利消失后」的利润压舱石。</p><div class="badges"><span>EDM 自动化</span><span>RFM 分层</span><span>长期主义</span></div></div>
+      <div class="card"><span class="tagline">玩法 10</span><h3>TikTok 内容电商 + 独立站</h3><p>在 TikTok 做短视频/直播引流，转化回独立站成交；或同时开 TikTok Shop 双轨跑。内容即广告，年轻用户密度高。</p><div class="badges"><span>内容能力</span><span>年轻市场</span><span>双轨互补</span></div></div>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:8px 0 14px">增长方法论：三件套先立住</h3>
+    <div class="grid g3" style="margin-bottom:18px">
+      <div class="card">
+        <span class="tagline">框架一</span>
+        <h3>AARRR 增长漏斗</h3>
+        <p>获客（Acquisition）→ 激活（Activation）→ 留存（Retention）→ 收入（Revenue）→ 传播（Referral）。</p>
+        <p style="font-size:13px;color:var(--muted)">用它定位「断在哪一环」：流量很多没订单 → 断在转化；订单很多没复购 → 断在留存。</p>
+      </div>
+      <div class="card">
+        <span class="tagline">框架二</span>
+        <h3>北极星指标</h3>
+        <p>找到唯一一个「现在做对了，未来一切都会好」的核心指标。独立站常见选择：<strong>月复购金额 / 周活跃购买用户</strong>——它同时绑定获客与留存，防止团队只刷 GMV。</p>
+      </div>
+      <div class="card brown">
+        <span class="tagline">框架三</span>
+        <h3>增长飞轮</h3>
+        <p>流量 → 数据 → 优化产品与体验 → 复购与口碑 → 更低的获客成本 → 更多流量。每一圈都让下一圈更便宜，这是「越做越轻松」的秘密。</p>
+      </div>
+    </div>
+
+    <div class="note-box"><b>玩法选择的建议顺序：</b>新手从「精品 + 广告驱动」起步最容易积累可迁移能力；等跑通闭环、有了数据，再叠加红人、联盟、私域、内容电商。铺货/站群/COD 属于「特殊时期特殊市场」的产物，作为认知了解即可。</div>
+  </div>
+</section>
+<!-- ===== 06 核心方法论模块 ===== -->
+<section class="section" id="sec-06">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">06</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9L9.5 8 12 3z"/></svg>
+      <h2>核心方法论模块：九块地基，逐块夯实</h2>
+    </div>
+    <p class="sec-desc">职位和玩法会随行业变化，方法论是相对稳定的「内功」。以下九块覆盖独立站从选品到经营的全链路，点击展开每一块的具体打法、指标与常见错误。</p>
+
+    <div class="acc" id="acc1">
+      <button class="acc-h" aria-expanded="false"><span class="idx">1</span><span class="tt">选品方法论</span><span class="en">PRODUCT</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>五维打分模型</h4><ul><li><b>市场需求</b>：搜索量、社媒热度、类目容量是否够大</li><li><b>竞争度</b>：对手数量与质量、广告竞争水平（CPC 高低）</li><li><b>利润空间</b>：售价 − 成本 − 物流 − 支付 ≥ 30% 毛利才值得做</li><li><b>趋势周期</b>：上升期 / 稳定期 / 衰退期，用 Google Trends 判断</li><li><b>合规风险</b>：专利、认证、平台禁令、运输限制，一票否决项</li></ul></div>
+          <div><h4>标准流程</h4><p>① 趋势发现（Google Trends / TikTok 热榜 / 类目榜单）→ ② 数据验证（搜索量、竞争 CPC、竞品站）→ ③ 供应商询价与样品测试 → ④ 小预算广告测试（$20–50/天）→ ⑤ 数据达标再放量。</p><h4>核心指标</h4><p class="k">毛利率、CPC、测试转化率、首单成本。</p></div>
+        </div>
+        <div class="note">常见错误：凭「我觉得」选品、忽视季节性、不测利润只测需求、用大词搜索量误判小品类真实容量。</div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">2</span><span class="tt">建站与 CRO 转化率优化</span><span class="en">CRO</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>落地页黄金结构</h4><ul><li>首屏：价值主张（用户 3 秒内看懂「卖什么、凭什么」）</li><li>中段：产品卖点 + 使用场景图 + 细节展示</li><li>信任层：真实评价、物流时效、退款政策、支付图标</li><li>收尾：FAQ（打消犹豫）+ 明确的 CTA 按钮</li></ul></div>
+          <div><h4>信任要素清单</h4><ul><li>SSL 证书、真实联系方式与 About 页</li><li>独立评价系统（Judge.me / Loox 等）</li><li>清晰的退换货政策与发货时效说明</li><li>社媒账号链接、红人/媒体报道背书</li></ul></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div><h4>A/B 测试闭环</h4><p>提出假设 → 改一个变量（标题/主图/CTA/价格展示）→ 跑足样本（一般 1–2 周）→ 读显著性 → 固化赢家。一次只测一个变量，别把「新版好看」当结论。</p></div>
+          <div><h4>购物车与结账优化</h4><ul><li>结账页去掉一切干扰，支持游客购买</li><li>展示运费与税费前置，避免「结算时被吓跑」</li><li>支持主流支付（PayPal / 信用卡 / 本地支付）</li><li>移动端体验优先：多数流量来自手机</li></ul></div>
+        </div>
+        <div class="note">核心指标：跳出率、首页→商品页转化、加购率、结账转化率、整体 CR。行业参考：Shopify 店铺平均转化率约 1.4%–1.8%（来源：行业统计），高于它说明你已跑赢平均水平。</div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">3</span><span class="tt">流量投放体系：Google / Meta / TikTok</span><span class="en">TRAFFIC</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>Google Ads（搜索/购物/PMax）</h4><ul><li><b>搜索广告</b>：截获明确购买意图（如 "best wireless earbuds"），转化意图最强</li><li><b>购物广告（Shopping）</b>：商品 Feed 直接展示价格图，电商标配</li><li><b>PMax</b>：AI 自动跨渠道投放，适合数据积累后的放量期</li></ul></div>
+          <div><h4>Meta（Facebook/Instagram）</h4><p>三大件：<b>像素</b>（追踪转化）、<b>受众</b>（兴趣/行为/自定义受众 + Lookalike 相似受众）、<b>素材</b>（图片/视频是广告的灵魂）。起量逻辑：多素材 × 多受众小预算测试，赢家放量。</p></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div><h4>TikTok Ads</h4><p>原生内容化投放，素材「像视频不像广告」才有播放。适合年轻受众与冲动消费品类；用 TikTok Creative Center 看品类创意趋势。</p></div>
+          <div><h4>投放纪律</h4><ul><li>测试期与放量期预算分开（测试 ≤ 20% 预算）</li><li>账户结构清晰：广告系列=目标，广告组=受众，广告=素材</li><li>盯「单笔获客成本 + 回本周期」，而不是只看 ROAS 数字</li><li>素材每周迭代，跑满学习期（一般 50 次转化）再判断</li></ul></div>
+        </div>
+        <div class="note">常见错误：一上来就 PMax 当测试工具、素材不做 A/B 凭感觉、用 ROAS 一刀切判断、忽略「像素未装好」这种基本功。</div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">4</span><span class="tt">数据指标体系与归因</span><span class="en">DATA</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <h4>独立站核心指标分层</h4>
+        <div class="cols">
+          <div><h4>流量层</h4><ul><li>访问量 / 独立访客</li><li>CTR（点击率）、CPC（单次点击成本）</li><li>流量结构：付费 / 自然 / 直接 / 社媒占比</li></ul></div>
+          <div><h4>转化层</h4><ul><li>CR（转化率）、AOV（客单价）</li><li>ROAS（广告回报率）= 广告收入 ÷ 广告花费</li><li>弃购率、加购率</li></ul></div>
+          <div><h4>用户层</h4><ul><li>复购率、LTV（用户终身价值）</li><li>RFM 分层占比</li></ul></div>
+          <div><h4>财务层</h4><ul><li>毛利率、净利率、现金流</li><li>CAC 回本周期、库存周转天数</li></ul></div>
+        </div>
+        <h4 style="margin-top:8px">转化漏斗：从访问到支付，断在哪一层（示意数据，行业典型量级）</h4>
+        <div class="chart-box" id="chart-funnel" style="height:330px"></div>
+        <p class="k" style="font-size:12.5px">示意口径：以 10 万次访问为起点，按行业常见量级给出各环节人数；真实数据因品类/市场差异很大，请用 GA4 埋点统计自己的漏斗。</p>
+        <div class="note">埋点清单（GA4 必配事件）：page_view、view_item、add_to_cart、begin_checkout、purchase，以及「邮件订阅」「启动结账」。没有埋点 = 蒙眼开车。归因上建议以「最后一次非直接点击」为主模型，辅以「数据驱动归因」看全貌。</div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">5</span><span class="tt">用户运营与复购</span><span class="en">CRM</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>RFM 客户分层</h4><p>按最近购买（Recency）、购买频率（Frequency）、消费金额（Monetary）把用户分成：<b>高价值客户（重点维护）→ 潜力客户（促升级）→ 流失风险（召回）→ 沉默用户（放弃或唤醒）</b>。独立站邮箱是分层的唯一抓手。</p></div>
+          <div><h4>EDM 生命周期自动化</h4><ul><li>欢迎流：新客注册 3–5 封，介绍品牌 + 首单优惠</li><li>弃购流：加购未支付 1 小时内提醒，可叠加小额折扣</li><li>催付与物流通知：降低客诉与拒付</li><li>复购流：购买后 14–30 天推送相关品/补货提醒</li><li>召回流：沉默 60 天用户发送专属回归优惠</li></ul></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div><h4>会员与积分</h4><p>消费积分、生日礼、等级权益（免邮/折扣/优先购），用「沉没成本」提高留存。工具：Klaviyo / Smile.io 等。</p></div>
+          <div><h4>关键指标</h4><p class="k">邮件打开率、点击率、EDM 带来的营收占比、复购率、流失率。行业参考：复购率 15%–30% 是健康独立站的常见区间（示意）。</p></div>
+        </div>
+        <div class="note">常见错误：只发促销邮件不发价值内容；不搞分层群发全站；忽视移动端邮件排版；注册流程太长吓跑用户。</div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">6</span><span class="tt">供应链与履约</span><span class="en">FULFILLMENT</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>两条履约路线</h4><ul><li><b>小包直发</b>：轻小件、测试期首选，成本低、不压库存；时效 7–20 天，需向买家说清时效</li><li><b>海外仓</b>：爆款放量期标配，时效 2–5 天、体验好、退货方便；但占资金、有滞销风险</li></ul></div>
+          <div><h4>物流商怎么选</h4><p>按「价格 × 时效 × 追踪能力 × 目的国清关」综合比较：邮政小包 / 专线（如云途、燕文、递四方）/ 国际快递（DHL、UPS、FedEx）各有所长；务必选带全程追踪、丢件赔付的渠道。</p></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div><h4>库存健康度</h4><ul><li>库存周转天数 = 平均库存 ÷ 日均销量，一般目标 30–60 天</li><li>安全库存 = 日均销量 ×（采购周期 + 物流周期）× 1.5</li><li>用预测销量反推备货，别「感觉好卖」就囤</li></ul></div>
+          <div><h4>关键指标</h4><p class="k">发货时效达成率、物流成本占比（目标 ≤ 15%）、签收率、退换率、库存滞销率。</p></div>
+        </div>
+        <div class="note">常见错误：测试期就备大量库存；只看单价不看全程时效；忽视头程与尾程拆分导致的成本黑洞；旺季前不断货也不备货。</div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">7</span><span class="tt">支付与风控</span><span class="en">PAYMENT</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>收款渠道组合</h4><ul><li><b>PayPal</b>：欧美信任度最高，争议处理要快</li><li><b>信用卡收单（Stripe / 收单行）</b>：主流，注意风控与费率</li><li><b>本地支付</b>：东南亚（GCash 等）、拉美（Pix/Oxxo）等按市场配置</li><li><b>BNPL 分期</b>（Klarna 等）：提升高客单转化</li></ul></div>
+          <div><h4>拒付（Chargeback）治理</h4><p>拒付率高（&gt;1%）会被支付渠道罚息甚至冻结账户。防：发货快 + 全程追踪 + 客服响应快 + 退换政策清晰 + 收款描述（账单行）让买家认得。</p></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div><h4>风控规则</h4><ul><li>同一收货地址多个账号 / 高频大额 / IP 异常 → 标记人工审核</li><li>启用 3DS 验证，降低盗刷争议</li><li>对 COD 市场设订单金额上限</li></ul></div>
+          <div><h4>关键指标</h4><p class="k">支付成功率、拒付率、争议胜诉率、支付手续费占比（目标 ≤ 3–5%）。</p></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">8</span><span class="tt">合规：税务 / 认证 / 知识产权 / 数据</span><span class="en">COMPLIANCE</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>税务</h4><ul><li>美国：多数州对达到销售门槛的卖家征收销售税（经济关联门槛，如 10 万美元/200 单）</li><li>欧洲：VAT 注册 + IOSS 小包裹一站式清关申报</li><li>别把税务当「以后再说」——账号冻结往往从税务问题开始</li></ul></div>
+          <div><h4>产品认证</h4><ul><li>电子类：CE（欧盟）、FCC（美国）</li><li>儿童产品：CPC 认证（美国）</li><li>化妆品/食品/保健品：各国成分与标签合规</li></ul></div>
+          <div><h4>知识产权</h4><ul><li>先查后卖：商标 / 外观专利 / 版权侵权是下架与封号主因</li><li>自有品牌尽早注册商标（目的国）</li><li>图片文案别抄竞品，AI 生成素材也要查重</li></ul></div>
+          <div><h4>数据合规</h4><ul><li>GDPR（欧盟）：Cookie 弹窗、隐私政策、数据处理协议</li><li>中国 PIPL：出海企业处理境内个人信息需合规</li><li>广告素材合规：夸大功效、未授权肖像都是红线</li></ul></div>
+        </div>
+        <div class="note">合规不是「成本」，是「生存权」。建议每月做一次合规自检清单，重大市场进入前找专业人士复核一次。</div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-h" aria-expanded="false"><span class="idx">9</span><span class="tt">财务经营与单位经济</span><span class="en">FINANCE</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-b"><div class="in">
+        <div class="cols">
+          <div><h4>用一张表看懂生意</h4><p>每月固定输出经营损益表：GMV → 退款 → 净销售额 → 商品成本 → 毛利 → 广告费 → 软件/工具 → 物流仓储 → 人力 → 净利。把每个数字落到「和上月比、和预算比」。</p></div>
+          <div><h4>现金流管理</h4><ul><li>广告费是先付、货款可能后收 → 测算资金峰值</li><li>备货占资金大头：用「备货金额 ÷ 预计月销」控制库存风险</li><li>COD 市场回款周期长，预留 2–3 个月运营资金</li></ul></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div><h4>预算纪律</h4><ul><li>测试预算（验证新品/新渠道）与盈利预算（放量）分开核算</li><li>回本周期 = 累计广告费 ÷ 日均净利，超 90 天要刹车复盘</li><li>每个渠道单独核算 ROI，别用总盘子掩盖亏损渠道</li></ul></div>
+          <div><h4>关键指标</h4><p class="k">净利率、广告占比（一般 15–35%）、支付+物流占比、CAC 回本周期、现金流覆盖率。</p></div>
+        </div>
+        <div class="note">学习路径建议：前三个月把「选品-投放-转化」跑通，第四个月起必须开始输出月度损益表——这是从「会做」到「会经营」的分水岭。</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+<!-- ===== 07 工具与技术栈 ===== -->
+<section class="section" id="sec-07">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">07</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-2.4 2.6-2.6z"/><path d="M14 3l2 2M21 14l-2-2"/></svg>
+      <h2>工具与技术栈：用最少工具跑通最多环节</h2>
+    </div>
+    <p class="sec-desc">工具是能力的放大器，不是替代品。下面按「一个环节用哪一类工具」组织，每类给出主流选择与一句话用途——先记住「用来干什么」，再按需上手。</p>
+    <div class="card" style="padding:6px 0">
+      <div class="tool-row"><div class="cat">建站平台</div><div class="tools"><span>Shopify <em>· 全球主流 SaaS，插件生态最全</em></span><span>店匠 Shoplazza <em>· 中国团队、本地化服务好</em></span><span>WooCommerce <em>· 开源、自由度最高</em></span><span>BigCommerce <em>· B2B 与中大型卖家常选</em></span></div></div>
+      <div class="tool-row"><div class="cat">广告投放</div><div class="tools"><span>Google Ads <em>· 搜索/购物/PMax</em></span><span>Meta Ads <em>· FB+IG 信息流</em></span><span>TikTok Ads <em>· 短视频原生广告</em></span><span>Bing Ads <em>· 低成本补充渠道</em></span></div></div>
+      <div class="tool-row"><div class="cat">数据分析</div><div class="tools"><span>GA4 <em>· 免费、行业标准</em></span><span>GTM <em>· 埋点管理</em></span><span>Hotjar / Microsoft Clarity <em>· 热图与录屏</em></span><span>Looker Studio <em>· 免费报表看板</em></span></div></div>
+      <div class="tool-row"><div class="cat">邮件与 CRM</div><div class="tools"><span>Klaviyo <em>· 电商 EDM 标杆</em></span><span>Mailchimp <em>· 轻量起步</em></span><span>Shopify Email <em>· 零成本入门</em></span><span>Smile.io <em>· 会员积分</em></span></div></div>
+      <div class="tool-row"><div class="cat">选品与趋势</div><div class="tools"><span>Google Trends <em>· 免费趋势判断</em></span><span>TikTok Creative Center <em>· 热门创意</em></span><span>Jungle Scout / 卖家精灵 <em>· 亚马逊侧数据参考</em></span><span>鸥鹭 / Glimpse <em>· 独立站选品情报</em></span></div></div>
+      <div class="tool-row"><div class="cat">内容与效率</div><div class="tools"><span>Canva <em>· 素材排版</em></span><span>剪映 / CapCut <em>· 短视频剪辑</em></span><span>Notion <em>· 知识库与流程管理</em></span><span>AI 工具 <em>· 文案/素材/数据分析辅助</em></span></div></div>
+      <div class="tool-row"><div class="cat">支付收款</div><div class="tools"><span>PayPal <em>· 信任度最高</em></span><span>Stripe <em>· 信用卡收单+订阅</em></span><span>Airwallex / 连连 <em>· 多币种资金管理</em></span></div></div>
+      <div class="tool-row"><div class="cat">物流履约</div><div class="tools"><span>云途 / 燕文 / 递四方 <em>· 专线小包</em></span><span>万邦 / 顺丰国际 <em>· 全链路服务</em></span><span>海外仓服务商 <em>· 目的国备货</em></span></div></div>
+      <div class="tool-row"><div class="cat">联盟与客服</div><div class="tools"><span>ShareASale / Awin / CJ <em>· 联盟平台</em></span><span>Gorgias / Zendesk <em>· 客服工单</em></span><span>Intercom <em>· 在线对话</em></span></div></div>
+    </div>
+    <p class="source-note">工具清单为行业常见组合（整理于公开信息），具体选择随预算、市场与团队能力调整；新工具请以官方文档为准。</p>
+  </div>
+</section>
+
+<!-- ===== 08 系统学习路径 ===== -->
+<section class="section" id="sec-08">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">08</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H3V5z"/><path d="M21 5h-7a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h7V5z"/></svg>
+      <h2>系统学习路径：从零基础到能落地</h2>
+    </div>
+    <p class="sec-desc">学习不是「看完资料」，而是「每个阶段产出一样东西」。以下五阶段每段都给出目标、要学的知识、要做的实操与验收产出——完成产出才算过关。</p>
+
+    <div class="path-stage">
+      <div class="meta"><span class="stage">阶段 0</span><span class="weeks">第 1–2 周</span><span class="goal">建立认知</span></div>
+      <div class="body">
+        <h4>学什么</h4><p>独立站 vs 平台差异、行业发展史（本文 01–02 章）、商业模式分类、经典案例拆解（SHEIN、安克创新、Warby Parker 等）。</p>
+        <h4>做什么</h4><p>逛 20 个海外独立站，拆解 5 个品牌的「定位-页面-流量入口-评价-复购钩子」，做成一份案例笔记。</p>
+        <span class="out">验收产出：一页纸的「独立站生意地图」+ 5 份品牌拆解笔记</span>
+      </div>
+    </div>
+    <div class="path-stage">
+      <div class="meta"><span class="stage">阶段 1</span><span class="weeks">第 3–6 周</span><span class="goal">上手建站</span></div>
+      <div class="body">
+        <h4>学什么</h4><p>选品方法论（本文 06-1）、Shopify 建站实操、支付物流配置、落地页结构（06-2）。</p>
+        <h4>做什么</h4><p>用 Shopify 14 天试用搭一个自己的站：选 1 个品类、上架 10–20 个 SKU、配好支付与物流、写清楚退换政策。</p>
+        <span class="out">验收产出：一个能下单的独立站（哪怕只有你自己测试付款）</span>
+      </div>
+    </div>
+    <div class="path-stage">
+      <div class="meta"><span class="stage">阶段 2</span><span class="weeks">第 2–3 月</span><span class="goal">冷启动引流</span></div>
+      <div class="body">
+        <h4>学什么</h4><p>Google/Meta 广告基础（06-3）、像素与 GA4 埋点（06-4）、基础素材制作。</p>
+        <h4>做什么</h4><p>小额预算（建议 ¥100–300/天）跑测试广告：3–5 组素材 × 2 个受众，跑出第一笔真实订单；同时搭好 GA4 + 像素埋点。</p>
+        <span class="out">验收产出：首个自然转化订单 + 一份投放复盘报告（含数据截图）</span>
+      </div>
+    </div>
+    <div class="path-stage">
+      <div class="meta"><span class="stage">阶段 3</span><span class="weeks">第 3–5 月</span><span class="goal">转化与数据</span></div>
+      <div class="body">
+        <h4>学什么</h4><p>CRO 与 A/B 测试（06-2）、漏斗与指标体系（06-4）、EDM 生命周期（06-5）。</p>
+        <h4>做什么</h4><p>对落地页做 2–3 轮 A/B 测试；用 Klaviyo 搭欢迎流与弃购流；每周输出一次数据周报（访问→加购→支付）。</p>
+        <span class="out">验收产出：转化率提升实验记录 + 自动邮件流上线 + 数据周报模板</span>
+      </div>
+    </div>
+    <div class="path-stage">
+      <div class="meta"><span class="stage">阶段 4</span><span class="weeks">第 6 月起</span><span class="goal">规模与品牌</span></div>
+      <div class="body">
+        <h4>学什么</h4><p>红人营销与联盟（06-3/05）、供应链与海外仓（06-6）、合规（06-8）、财务经营（06-9）。</p>
+        <h4>做什么</h4><p>启动复购活动与会员体系；谈 1–2 个红人或联盟合作；做一版月度损益表；跑通合规自检清单。</p>
+        <span class="out">验收产出：月度经营复盘 + 复购/红人/联盟实验记录 + 下一季度增长计划</span>
+      </div>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:22px 0 12px">90 天行动日历（可直接照做）</h3>
+    <div class="tbl-scroll">
+      <table>
+        <colgroup><col style="width:13%"><col style="width:29%"><col style="width:34%"><col style="width:24%"></colgroup>
+        <thead><tr><th>周次</th><th>主线任务</th><th>具体动作</th><th>本周产出</th></tr></thead>
+        <tbody>
+          <tr><td>W1</td><td>行业认知</td><td>读完本图谱 01–03 章；逛 10 个独立站</td><td>认知笔记</td></tr>
+          <tr><td>W2</td><td>案例拆解</td><td>深度拆解 5 个品牌；确定自己感兴趣的市场</td><td>品牌拆解笔记</td></tr>
+          <tr><td>W3</td><td>选品</td><td>用五维模型筛选 10 个候选品，锁定 1 个品类</td><td>选品评分表</td></tr>
+          <tr><td>W4–5</td><td>建站</td><td>Shopify 搭站、上架 SKU、配支付物流</td><td>可下单的站点</td></tr>
+          <tr><td>W6</td><td>基建</td><td>安装 GA4 + 像素 + GTM，验证埋点</td><td>数据埋点清单</td></tr>
+          <tr><td>W7–9</td><td>投放</td><td>小额预算测试广告；做 5 组素材；跑出首单</td><td>首单 + 投放复盘</td></tr>
+          <tr><td>W10</td><td>CRO</td><td>落地页 A/B 测试第一轮；优化结账页</td><td>实验记录</td></tr>
+          <tr><td>W11</td><td>私域</td><td>Klaviyo 搭欢迎流 + 弃购流</td><td>邮件自动化上线</td></tr>
+          <tr><td>W12</td><td>数据</td><td>输出第一份完整数据周报与损益表</td><td>周报 + 损益表</td></tr>
+          <tr><td>W13</td><td>复盘</td><td>90 天全面复盘，定下一季度目标</td><td>季度复盘报告</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:19px;color:var(--navy-900);margin:22px 0 12px">四个自学小项目（替代「只看不练」）</h3>
+    <div class="grid g4">
+      <div class="card"><h3>项目 A<span class="tag">第 1 月</span></h3><p>从 0 搭一个独立站并完成一笔测试订单，完整走通「选品→建站→支付→物流」。</p></div>
+      <div class="card"><h3>项目 B<span class="tag">第 2–3 月</span></h3><p>用 ¥1000 以内的预算做一轮真实广告实验，记录每一分钱与每一次迭代。</p></div>
+      <div class="card"><h3>项目 C<span class="tag">第 3–4 月</span></h3><p>用 Looker Studio 把 GA4 数据做成一张经营看板，能回答「钱花哪了、转化断在哪」。</p></div>
+      <div class="card brown"><h3>项目 D<span class="tag">持续</span></h3><p>每周写一篇「独立站拆解报告」并公开发布——输出是最好的学习，也是未来的作品集。</p></div>
+    </div>
+  </div>
+</section>
+<!-- ===== 09 学习资源库 ===== -->
+<section class="section" id="sec-09">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">09</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      <h2>学习资源库：书、课程、媒体与社区</h2>
+    </div>
+    <p class="sec-desc">资源不在多，在「按阶段取用」。下面按用途分组，全部为公开可查的书籍、平台与媒体——建议先读完本文档再按需深挖，避免「收藏即学会」。</p>
+    <div class="grid g2">
+      <div class="card">
+        <span class="tagline">书 · 先读这七本</span>
+        <ul>
+          <li><b>《增长黑客》</b>（范冰）· 增长方法与实验思维入门</li>
+          <li><b>《精益数据分析》</b>（Croll / Yoskovitz）· 指标选择与数据驱动</li>
+          <li><b>《流量池》</b>（杨飞）· 流量获取与转化的国内实战</li>
+          <li><b>《超级转化率》</b>（陈勇）· 转化率系统提升方法</li>
+          <li><b>《文案训练手册》</b>（Sugarman）· 直复营销文案经典</li>
+          <li><b>《影响力》</b>（西奥迪尼）· 消费者决策心理</li>
+          <li><b>《定位》</b>（Ries &amp; Trout）· 品牌心智与差异化</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tagline">课程 · 官方认证优先</span>
+        <ul>
+          <li><b>Google Skillshop</b> · Google 广告官方免费课程与认证</li>
+          <li><b>Meta Blueprint</b> · Facebook/Instagram 官方营销课程</li>
+          <li><b>Shopify Academy / Learn</b> · 官方建站与电商运营教学</li>
+          <li><b>Coursera · 数字营销专项</b> · 系统补营销理论基础</li>
+          <li><b>三节课 / 起点课堂</b> · 国内互联网运营体系课</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tagline">媒体 · 每天 20 分钟</span>
+        <ul>
+          <li><b>雨果跨境</b>（cifnews）· 跨境电商行业新闻与案例</li>
+          <li><b>亿邦动力</b> · 电商零售产业观察</li>
+          <li><b>白鲸出海</b> · 中国出海公司动态</li>
+          <li><b>36氪出海</b> · 出海公司与模式报道</li>
+          <li><b>Shopify Blog / Ecommerce Bytes</b> · 海外视角与实操</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tagline">社区与数据 · 带着问题去</span>
+        <ul>
+          <li><b>Reddit</b> r/ecommerce · r/shopify · r/dropshipping · 一线卖家问答</li>
+          <li><b>知乎</b>「跨境电商」「独立站」话题 · 中文深度讨论</li>
+          <li><b>出海垂直社群 / 知识星球</b> · 找同行、要复盘（注意筛选割韭菜）</li>
+          <li><b>Statista / Similarweb</b> · 市场数据与竞品流量情报</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 10 常见误区避坑 ===== -->
+<section class="section" id="sec-10">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">10</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.8 2.1L17.7 5l.5 3.5L21 11l-2.8 2.5.5 3.5-2.9 1.4-2.8 2.1-2.8-2.1L6.3 17.5l.5-3.5L4 11l2.8-2.5.5-3.5 2.9-1.4L12 3z"/><path d="M12 8v5M12 15.5v.5"/></svg>
+      <h2>常见误区与避坑指南</h2>
+    </div>
+    <p class="sec-desc">这些坑是行业用真金白银踩出来的。每一条背后都对应着一批倒闭的店铺——提前知道，能帮你省下最贵的一笔学费。</p>
+    <div class="grid g2">
+      <div class="card">
+        <ul style="list-style:none">
+          <li><b>1. 不测品就重投放</b>——产品没验证需求，广告费就是学费。先小预算测试再放量。</li>
+          <li><b>2. 只盯 ROAS，不看回本周期与现金流</b>——ROAS 好看但回款慢、账上没钱，照样死。</li>
+          <li><b>3. 素材不 A/B，凭感觉投放</b>——广告的灵魂是素材，不测试等于闭眼开车。</li>
+          <li><b>4. 忽视移动端体验</b>——多数流量来自手机，PC 好看不算数。</li>
+          <li><b>5. 不埋点、不看数据</b>——没有 GA4/像素，所有优化都是猜。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <ul style="list-style:none">
+          <li><b>6. 无视合规</b>——侵权、缺认证、漏税，任何一个都能让账号一夜清零。</li>
+          <li><b>7. 只做一次性生意，不搞复购</b>——流量只会越来越贵，不复购就没有利润。</li>
+          <li><b>8. 库存管理失控</b>——要么积压压垮现金流，要么断货错过旺季。</li>
+          <li><b>9. 拒付与客诉处理不当</b>——拒付率超标会被支付渠道拉黑，客诉爆发毁掉品牌。</li>
+          <li><b>10. 迷信「工具/课程神话」</b>——真正拉开差距的是执行、数据与复盘，不是工具清单。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 11 里程碑自测 ===== -->
+<section class="section" id="sec-11">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">11</span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <h2>里程碑自测：你学到哪一层了</h2>
+    </div>
+    <p class="sec-desc">不要用「看过」衡量学习，用「能说清、能做出、能复盘」衡量。勾选下面的能力项，定位自己的当前层级与下一步。</p>
+    <div class="checklist">
+      <div class="check-item"><span class="box"></span><span>能说清独立站与平台电商的 5 个关键差异</span><span class="lv">L1</span></div>
+      <div class="check-item"><span class="box"></span><span>能画出独立站产业链与资金流闭环</span><span class="lv">L1</span></div>
+      <div class="check-item"><span class="box"></span><span>能说出行业六个阶段与各阶段代表玩家</span><span class="lv">L1</span></div>
+      <div class="check-item"><span class="box"></span><span>能区分铺货/精品/DTC 模式的成本与风险</span><span class="lv">L1</span></div>
+      <div class="check-item"><span class="box"></span><span>能用 Shopify 搭一个可下单的站</span><span class="lv">L2</span></div>
+      <div class="check-item"><span class="box"></span><span>能完成五维选品评分并落地一个品类</span><span class="lv">L2</span></div>
+      <div class="check-item"><span class="box"></span><span>能安装 GA4 与像素并验证埋点</span><span class="lv">L2</span></div>
+      <div class="check-item"><span class="box"></span><span>能跑通一笔小额广告并写出复盘</span><span class="lv">L2</span></div>
+      <div class="check-item"><span class="box"></span><span>能读懂 GA4 漏斗并定位转化断点</span><span class="lv">L3</span></div>
+      <div class="check-item"><span class="box"></span><span>能设计并执行一轮 A/B 测试</span><span class="lv">L3</span></div>
+      <div class="check-item"><span class="box"></span><span>能搭欢迎流与弃购流并跟踪数据</span><span class="lv">L3</span></div>
+      <div class="check-item"><span class="box"></span><span>能算 LTV、CAC、回本周期并做损益表</span><span class="lv">L3</span></div>
+      <div class="check-item"><span class="box"></span><span>能规划红人/联盟/内容渠道组合</span><span class="lv">L4</span></div>
+      <div class="check-item"><span class="box"></span><span>能制定备货与海外仓计划</span><span class="lv">L4</span></div>
+      <div class="check-item"><span class="box"></span><span>能完成税务/认证/知产/数据合规自检</span><span class="lv">L4</span></div>
+      <div class="check-item"><span class="box"></span><span>能写季度增长计划并复盘执行</span><span class="lv">L4</span></div>
+    </div>
+    <div class="note-box" style="margin-top:16px"><b>下一步建议：</b>L1 未满 → 回看 01–03 章；L2 未满 → 直接进入阶段 1–2 实操；L3 已过 → 按 90 天日历推进并开始输出复盘；L4 达成 → 你已经可以带队或独立操盘，去真实生意里验证。</div>
+  </div>
+</section>
+
+<!-- ===== 页脚 ===== -->
+<footer class="footer">
+  <div class="inner">
+    <div><b>独立站运营知识图谱</b> · 跨境电商系统性学习导航</div>
+    <div>数据与事实来源：行业公开资料、艾瑞咨询（转引自行业研报）、Shopify 投资者资料与行业统计等；示意数据均已标注。</div>
+  </div>
+</footer>
+
+</div><!-- /.main -->
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js';document.head.appendChild(s);})()"></script>
+<script>
+(function(){
+  var accordions = Array.prototype.slice.call(document.querySelectorAll('.acc-h'));
+  function fixHeights(){
+    accordions.forEach(function(btn){
+      var acc = btn.closest('.acc');
+      if(acc.classList.contains('open')){
+        var panel = acc.querySelector('.acc-b');
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+      }
+    });
+  }
+  accordions.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var acc = btn.closest('.acc');
+      var panel = acc.querySelector('.acc-b');
+      var isOpen = acc.classList.contains('open');
+      if(isOpen){
+        acc.classList.remove('open');
+        panel.style.maxHeight = '0px';
+        btn.setAttribute('aria-expanded','false');
+      }else{
+        acc.classList.add('open');
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+        btn.setAttribute('aria-expanded','true');
+        setTimeout(function(){ if(funnelChart) funnelChart.resize(); if(networkChart) networkChart.resize(); }, 260);
+      }
+    });
+  });
+
+  var networkChart = null, funnelChart = null;
+  function initCharts(){
+    if(!window.echarts) return;
+    var netEl = document.getElementById('chart-network');
+    if(netEl && !networkChart){
+      networkChart = echarts.init(netEl);
+      var cats = [
+        {name:'行业认知'},{name:'商业模式'},{name:'岗位体系'},{name:'玩法增长'},{name:'核心方法论'},{name:'工具栈'},{name:'数据与财务'},{name:'合规风控'}
+      ];
+      var colors = ['#1B3350','#2C4C72','#3B6387','#0E8F8B','#12A5A0','#57B8B4','#C98A00','#8C6239'];
+      var N = function(name, cat, size){ return {name:name, category:cat, symbolSize:size}; };
+      var nodes = [
+        N('独立站运营',-1,64),
+        N('行业认知',0,40), N('发展历程',0,22), N('全球市场',0,22), N('经典案例',0,22),
+        N('商业模式',1,40), N('模式分类',1,22), N('盈利模型',1,26), N('产业链',1,22),
+        N('岗位体系',2,40), N('操盘手',2,26), N('广告投手',2,22), N('CRO优化师',2,22), N('数据分析师',2,26), N('私域运营',2,22), N('红人营销',2,22),
+        N('玩法增长',3,40), N('铺货爆品',3,22), N('站群COD',3,22), N('DTC品牌',3,26), N('订阅制',3,20), N('联盟营销',3,22), N('TikTok内容',3,24),
+        N('核心方法论',4,42), N('选品',4,28), N('建站CRO',4,28), N('广告投放',4,28), N('用户运营',4,26), N('供应链履约',4,24), N('支付风控',4,24),
+        N('工具栈',5,40), N('Shopify',5,24), N('广告平台',5,20), N('数据工具',5,20), N('EDM工具',5,20), N('物流支付',5,20),
+        N('数据与财务',6,40), N('指标体系',6,26), N('单位经济',6,24), N('归因模型',6,20),
+        N('合规风控',7,40), N('税务合规',7,20), N('知识产权',7,20), N('数据合规',7,20)
+      ];
+      var links = [];
+      function L(a,b){ links.push({source:a,target:b}); }
+      L('独立站运营','行业认知');L('独立站运营','商业模式');L('独立站运营','岗位体系');L('独立站运营','玩法增长');L('独立站运营','核心方法论');L('独立站运营','工具栈');L('独立站运营','数据与财务');L('独立站运营','合规风控');
+      L('行业认知','发展历程');L('行业认知','全球市场');L('行业认知','经典案例');
+      L('商业模式','模式分类');L('商业模式','盈利模型');L('商业模式','产业链');
+      L('岗位体系','操盘手');L('岗位体系','广告投手');L('岗位体系','CRO优化师');L('岗位体系','数据分析师');L('岗位体系','私域运营');L('岗位体系','红人营销');
+      L('玩法增长','铺货爆品');L('玩法增长','站群COD');L('玩法增长','DTC品牌');L('玩法增长','订阅制');L('玩法增长','联盟营销');L('玩法增长','TikTok内容');
+      L('核心方法论','选品');L('核心方法论','建站CRO');L('核心方法论','广告投放');L('核心方法论','用户运营');L('核心方法论','供应链履约');L('核心方法论','支付风控');
+      L('工具栈','Shopify');L('工具栈','广告平台');L('工具栈','数据工具');L('工具栈','EDM工具');L('工具栈','物流支付');
+      L('数据与财务','指标体系');L('数据与财务','单位经济');L('数据与财务','归因模型');
+      L('合规风控','税务合规');L('合规风控','知识产权');L('合规风控','数据合规');
+      L('选品','供应链履约');L('选品','铺货爆品');L('广告投放','广告投手');L('广告投放','指标体系');L('广告投放','广告平台');L('CRO优化师','建站CRO');L('数据分析师','指标体系');L('数据分析师','归因模型');L('私域运营','用户运营');L('红人营销','TikTok内容');L('建站CRO','Shopify');L('DTC品牌','经典案例');L('操盘手','盈利模型');L('操盘手','单位经济');L('盈利模型','单位经济');L('单位经济','指标体系');L('合规风控','支付风控');L('物流支付','供应链履约');L('联盟营销','广告投放');L('订阅制','用户运营');L('全球市场','合规风控');L('产业链','供应链履约');L('用户运营','EDM工具');
+      networkChart.setOption({
+        backgroundColor:'transparent',
+        tooltip:{trigger:'item',confine:true,formatter:function(p){ return p.dataType==='edge' ? '' : p.data.category===-1 ? '<b>独立站运营</b>' : p.data.name + '<br/>知识域：' + cats[p.data.category].name; }},
+        legend:[{data:cats.map(function(c){return c.name;}),bottom:6,icon:'circle',itemWidth:9,itemHeight:9,textStyle:{color:'#93A6B8',fontSize:11}}],
+        series:[{
+          type:'graph',layout:'force',roam:true,draggable:true,
+          categories:[{name:'',itemStyle:{color:'#0A1626'}}].concat(cats.map(function(c,i){return {name:c.name,itemStyle:{color:colors[i]}};})),
+          data:nodes.map(function(n){ return {name:n.name,category:n.category,symbolSize:n.symbolSize,label:{show:true,fontSize:n.category===-1?14:11,color:n.category===-1?'#fff':'#DDE6EE',fontWeight:n.category===-1?900:500,position:n.category===-1?'inside':'right'}};}),
+          links:links.map(function(l){ return {source:l.source,target:l.target,lineStyle:{color:'#7E93A8',opacity:.4,width:1,curveness:.12}};}),
+          labelLayout:{hideOverlap:true},
+          force:{repulsion:320,gravity:.06,edgeLength:[70,150],layoutAnimation:true},
+          emphasis:{focus:'adjacency',label:{show:true},lineStyle:{opacity:.95,width:2.5}},
+          itemStyle:{borderColor:'rgba(255,255,255,.25)',borderWidth:1}
+        }]
+      });
+    }
+    var funEl = document.getElementById('chart-funnel');
+    if(funEl && !funnelChart){
+      funnelChart = echarts.init(funEl);
+      funnelChart.setOption({
+        tooltip:{trigger:'item',confine:true,formatter:function(p){ return p.name + '：' + p.value.toLocaleString(); }},
+        series:[{
+          type:'funnel',sort:'descending',gap:5,left:'12%',right:'12%',top:18,bottom:20,minSize:'18%',maxSize:'100%',
+          label:{show:true,position:'inside',formatter:'{b}  {c}',color:'#fff',fontSize:12.5,fontWeight:600},
+          labelLine:{show:false},
+          itemStyle:{borderColor:'#fff',borderWidth:1},
+          emphasis:{label:{fontSize:14}},
+          data:[
+            {name:'访问落地页',value:100000,itemStyle:{color:'#2C4C72'}},
+            {name:'浏览商品',value:38000,itemStyle:{color:'#3B6387'}},
+            {name:'加入购物车',value:6200,itemStyle:{color:'#0E8F8B'}},
+            {name:'开始结算',value:2800,itemStyle:{color:'#12A5A0'}},
+            {name:'支付成功',value:1650,itemStyle:{color:'#C98A00'}}
+          ]
+        }]
+      });
+    }
+  }
+  window.addEventListener('resize', function(){
+    if(networkChart) networkChart.resize();
+    if(funnelChart) funnelChart.resize();
+    fixHeights();
+  });
+  initCharts();
+  var _echartsWait = setInterval(function(){
+    if(window.echarts){ initCharts(); clearInterval(_echartsWait); }
+  }, 400);
+  setTimeout(function(){ clearInterval(_echartsWait); }, 20000);
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#nav a, #topnav a'));
+  var map = {};
+  navLinks.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    map[id] = a;
+  });
+  var sections = ['sec-01','sec-02','sec-03','sec-04','sec-05','sec-06','sec-07','sec-08','sec-09','sec-10','sec-11'];
+  if('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting && map[en.target.id]){
+          navLinks.forEach(function(a){ a.classList.remove('on'); });
+          map[en.target.id].classList.add('on');
+        }
+      });
+    },{rootMargin:'-35% 0px -55% 0px'});
+    sections.forEach(function(id){ var el=document.getElementById(id); if(el) spy.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->

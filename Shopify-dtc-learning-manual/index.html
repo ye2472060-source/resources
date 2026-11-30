@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Shopify DTC 独立站运营系统学习工具：两阶段九模块，含知识点、实操步骤与真实学习资源，支持进度追踪。">
+<meta name="theme-color" content="#fafaf9">
+<title>Shopify DTC 独立站运营 · 系统学习工具</title>
+<style>
+  :root {
+    --page-bg: #fafaf9;
+    --surface: #ffffff;
+    --ink: #1c1917;
+    --ink-soft: #57534e;
+    --ink-faint: #78716c;
+    --line: #e7e5e4;
+    --line-strong: #d6d3d1;
+
+    /* 第一阶段（核心）：琥珀/暖橙系 */
+    --p1-accent: #b45309;
+    --p1-accent-strong: #92400e;
+    --p1-soft: #fffbeb;
+    --p1-sec-soft: #fef3c7;
+    --p1-line: #fcd34d;
+
+    /* 第二阶段（进阶）：靛蓝/紫系 */
+    --p2-accent: #4338ca;
+    --p2-accent-strong: #3730a3;
+    --p2-soft: #eef2ff;
+    --p2-sec-soft: #e0e7ff;
+    --p2-line: #a5b4fc;
+
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(28,25,23,.06), 0 4px 16px rgba(28,25,23,.05);
+    --read-width: 72ch;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: var(--page-bg);
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: 15.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .topbar-brand svg { display: block; }
+  .topbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    list-style: none;
+  }
+  .topbar-nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 4px 2px;
+    border-bottom: 2px solid transparent;
+  }
+  .topbar-nav a:hover, .topbar-nav a:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* ---------- 页头 ---------- */
+  .hero {
+    padding: 40px 0 28px;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--p1-accent-strong);
+    background: var(--p1-soft);
+    border: 1px solid var(--p1-line);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 3.4vw, 38px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    max-width: 20em;
+  }
+  .hero-sub {
+    margin-top: 12px;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    max-width: 60ch;
+  }
+  .hero-meta {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .meta-tag {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+
+  /* ---------- 布局 ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 36px;
+    align-items: start;
+    padding-bottom: 64px;
+  }
+  .content-col { min-width: 0; }
+  .side-col {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .side-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .side-card h2 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .side-card h2 .sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-faint);
+  }
+
+  /* 进度卡 */
+  .progress-total {
+    text-align: center;
+    padding: 6px 0 14px;
+  }
+  .progress-num {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .progress-num small { font-size: 18px; font-weight: 700; color: var(--ink-faint); }
+  .progress-label { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+
+  .bar {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .bar > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--p1-accent) 0%, #d97706 38%, var(--p2-accent) 62%, var(--p2-accent) 100%);
+    transition: width .35s ease;
+  }
+
+  .phase-progress { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .phase-progress .row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+  .phase-progress .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  .dot.p1 { background: var(--p1-accent); }
+  .dot.p2 { background: var(--p2-accent); }
+  .phase-progress .names { flex: 1; color: var(--ink-soft); display: flex; align-items: center; gap: 4px; }
+  .phase-progress .names b { color: var(--ink); font-weight: 700; }
+  .phase-progress .pct { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 收藏资源卡 */
+  .fav-site {
+    display: block;
+    background: var(--p1-soft);
+    border: 1px solid var(--p1-line);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 10px;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  .fav-site:hover, .fav-site:focus-visible {
+    border-color: var(--p1-accent);
+    box-shadow: 0 2px 10px rgba(180,83,9,.12);
+  }
+  .fav-site .name {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--p1-accent-strong);
+    word-break: break-all;
+  }
+  .fav-site .desc { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; line-height: 1.6; }
+  .fav-note { font-size: 11.5px; color: var(--ink-faint); line-height: 1.55; }
+
+  /* ---------- 阶段区块 ---------- */
+  .phase { margin-top: 8px; }
+  .phase-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    scroll-margin-top: 88px;
+  }
+  .phase-head .badge {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .phase-head h2 { font-size: 20px; line-height: 1.35; flex: 1; }
+  .phase-head .principle { font-size: 13px; margin-top: 2px; opacity: .85; }
+
+  .phase-1 .phase-head { background: var(--p1-soft); border: 1px solid var(--p1-line); color: var(--p1-accent-strong); }
+  .phase-1 .phase-head .badge { background: var(--p1-accent); color: #fff; }
+  .phase-2 .phase-head { background: var(--p2-soft); border: 1px solid var(--p2-line); color: var(--p2-accent-strong); }
+  .phase-2 .phase-head .badge { background: var(--p2-accent); color: #fff; }
+
+  /* ---------- 模块卡 ---------- */
+  .module {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    overflow: hidden;
+    scroll-margin-top: 88px;
+  }
+  .module-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 22px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    transition: background .15s ease;
+  }
+  .module-head:hover { background: #f8f8f7; }
+
+  .module-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--line-strong);
+    border-radius: 7px;
+    flex: 0 0 auto;
+    cursor: pointer;
+    position: relative;
+    background: #fff;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .module-check:hover { border-color: var(--ink-soft); }
+  .module-check:focus-visible { outline: 3px solid rgba(59,130,246,.45); outline-offset: 2px; }
+  .module-check:checked { background: var(--ok); border-color: var(--ok); }
+  .module-check:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px; top: 2.5px;
+    width: 6px; height: 11px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .module-num {
+    font-weight: 800;
+    font-size: 14px;
+    flex: 0 0 auto;
+    min-width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+  }
+  .phase-1 .module-num { background: var(--p1-sec-soft); color: var(--p1-accent-strong); }
+  .phase-2 .module-num { background: var(--p2-sec-soft); color: var(--p2-accent-strong); }
+
+  .module-head-text { flex: 1; min-width: 0; }
+  .module-head-text h3 { font-size: 17px; line-height: 1.4; }
+  .module-sub {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .module-done {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ok);
+    flex: 0 0 auto;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .module.done .module-done { opacity: 1; }
+
+  .module-body { padding: 8px 22px 20px; }
+
+  .core-question {
+    margin-top: 14px;
+    border-left: 4px solid var(--p1-accent);
+    background: var(--p1-soft);
+    padding: 10px 16px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 14.5px;
+  }
+  .phase-2 .core-question { border-left-color: var(--p2-accent); background: var(--p2-soft); }
+
+  .block { margin-top: 18px; }
+  .block h4 {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .block h4 .tag {
+    background: var(--line);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .block ul, .block ol { padding-left: 0; list-style: none; }
+  .block li {
+    position: relative;
+    padding-left: 22px;
+    margin-bottom: 8px;
+    font-size: 14.5px;
+  }
+  .block ul li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 10px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--p1-accent);
+  }
+  .phase-2 .block ul li::before { background: var(--p2-accent); }
+
+  .block ol { counter-reset: step; }
+  .block ol li {
+    padding-left: 34px;
+    counter-increment: step;
+    margin-bottom: 9px;
+  }
+  .block ol li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 1px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--p1-sec-soft);
+    color: var(--p1-accent-strong);
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phase-2 .block ol li::before { background: var(--p2-sec-soft); color: var(--p2-accent-strong); }
+
+  .resources-wrap {
+    background: #f8f8f7;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-top: 18px;
+  }
+  .resources-wrap .block { margin-top: 0; }
+  .resource-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .resource-item {
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    color: var(--ink-soft);
+  }
+  .resource-item b { color: var(--ink); font-weight: 700; }
+  .resource-item .type { color: var(--ink-faint); font-size: 11.5px; }
+
+  .note-mine { font-size: 12.5px; color: var(--ink-faint); margin-top: 10px; }
+
+  /* ---------- 页脚 ---------- */
+  .footnote {
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+    padding: 28px 0 56px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+  .footnote h3 { font-size: 14px; color: var(--ink); margin-bottom: 8px; }
+  .footnote ol { padding-left: 20px; }
+  .footnote ul { padding-left: 20px; margin-top: 4px; }
+
+  /* 响应式：桌面优先，窄屏回退 */
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 1fr; }
+    .side-col { position: static; }
+  }
+  @media (max-width: 640px) {
+    .wrap, .topbar-inner { padding-left: 16px; padding-right: 16px; }
+    .topbar-nav { display: none; }
+    body { font-size: 15px; }
+    .hero { padding-top: 28px; }
+    .module-head { padding: 14px 16px; }
+    .module-body { padding: 6px 16px 18px; }
+  }
+  @media (max-width: 420px) {
+    .phase-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .hero h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="页面导航">
+  <div class="topbar-inner">
+    <div class="topbar-brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      <span>Shopify DTC 学习手册</span>
+    </div>
+    <ul class="topbar-nav">
+      <li><a href="#phase-1">第一阶段 · 核心</a></li>
+      <li><a href="#phase-2">第二阶段 · 进阶</a></li>
+      <li><a href="#resources">收藏资源</a></li>
+      <li><a href="#notes">使用说明</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="hero-eyebrow">DTC 独立站系统学习 · 帕累托式编排</span>
+    <h1>用 80/20 的节奏，把 Shopify DTC 独立站从「会搭站」带到「能盈利」</h1>
+    <p class="hero-sub">你有外贸 B2B 和独立站基础建设经验，缺的是 DTC 品端的系统打法。本页把学习内容分成两层：<strong>第一阶段</strong>用较少时间拿下产生主要价值的核心链路，<strong>第二阶段</strong>留作长期深耕。每个模块都包含核心问题、必掌握知识点、可直接执行的实操步骤和真实学习资源，勾选完成即可追踪整体进度。</p>
+    <div class="hero-meta">
+      <span class="meta-tag">9 个模块 · 两阶段</span>
+      <span class="meta-tag">面向有 B2B 基础的学习者</span>
+      <span class="meta-tag">术语保留英文原词</span>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- 内容列 -->
+    <main class="content-col" id="main-content">
+
+      <!-- ============ 第一阶段 ============ -->
+      <section class="phase phase-1" id="phase-1" aria-labelledby="phase-1-title">
+        <div class="phase-head">
+          <span class="badge">STAGE 1</span>
+          <h2 id="phase-1-title">第一阶段 · 核心内容<br><span class="principle">帕累托重点：先打通「选品 → 建站 → 引流 → 转化 → 复盘」的最小盈利闭环</span></h2>
+        </div>
+
+        <!-- 模块 1 -->
+        <article class="module" id="m1-1">
+          <label class="module-head" for="m1-1-check">
+            <input type="checkbox" class="module-check" id="m1-1-check" aria-label="标记完成：选品逻辑与市场验证">
+            <span class="module-num" aria-hidden="true">01</span>
+            <span class="module-head-text">
+              <h3>选品逻辑与市场验证</h3>
+              <span class="module-sub">建议用时：2–3 天 · 重要性：★★★★★</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>在花广告费之前，如何用低成本证据确认一个产品值得投入，而不是凭感觉压货？</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>先验证需求，再找货源：</strong>用搜索趋势、竞品广告活跃度和社媒讨论度确认「需求真实存在且可持续」，顺序反了就会为库存买单。</li>
+                <li><strong>利润模型倒推选品：</strong>售价 − 货品成本 − 物流头程/尾程 − 支付与平台费 − 广告成本 − 退款退货损耗 = 净利；毛利（售价−货品−物流）至少要能覆盖约 3 倍的目标获客成本，才有广告空间。</li>
+                <li><strong>竞争强度可观测：</strong>在 Meta Ad Library 里搜索竞品品牌，看其在投广告的数量和持续时间（连续 3 个月以上说明模式可复制）；Review 数量与分布反映市场教育成本。</li>
+                <li><strong>差异化要有具体抓手：</strong>同一品类里你的产品凭什么被选——改进的痛点、更好的材质/规格、配套赠品、或者更强的内容表现力，必须能一句话说清。</li>
+                <li><strong>小额验证而不是大批压货：</strong>先小批量（100–300 件）或跑样品，用落地页 + 小额广告收集真实购买信号，验证成立的信号决定下单规模。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>列出 5–10 个候选产品，用 Google Trends 对比 12 个月搜索趋势，删除有断崖式季节性、且你无法快速清货的品。</li>
+                <li>打开 Facebook/Meta Ad Library，搜索 3 个主要竞品品牌，记录各自在投广告数、平均运行时长、主推卖点，判断市场是否还有空间。</li>
+                <li>用目标售价倒推成本上限：产品 + 头程物流合计控制在目标售价的 25–30% 以内（高客单可放宽），超出即换候选。</li>
+                <li>在 1688 / Alibaba 找 3 家供应商，每家索取报价和交期，下单前先买样品，检查到手质量、包装与实物成色。</li>
+                <li>做一个单页落地页（产品名 + 主图 + 3 个卖点 + 预购/加购按钮），用 Meta 广告 $30–50/天跑 2–3 天，观察点击率与加购率，用成交信号做决策。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Google Trends</b> <span class="type">· 官方免费工具</span></span>
+                  <span class="resource-item"><b>Meta Ad Library</b> <span class="type">· 官方免费工具</span></span>
+                  <span class="resource-item"><b>Shopify Blog</b> <span class="type">· 官方博客（创业/选品栏目）</span></span>
+                  <span class="resource-item"><b>Ahrefs 博客</b> <span class="type">· 博客（关键词/需求分析方法论）</span></span>
+                  <span class="resource-item"><b>雨果跨境</b> <span class="type">· 中文跨境电商媒体</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模块 2 -->
+        <article class="module" id="m1-2">
+          <label class="module-head" for="m1-2-check">
+            <input type="checkbox" class="module-check" id="m1-2-check" aria-label="标记完成：Shopify 建站基础配置">
+            <span class="module-num" aria-hidden="true">02</span>
+            <span class="module-head-text">
+              <h3>Shopify 建站基础配置</h3>
+              <span class="module-sub">建议用时：2–3 天 · 重要性：★★★★★</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>怎样把店搭到「能上广告、能收单、能发货」的最小可用状态，而不是陷入装修细节？</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>收单链路打通是第一位：</strong>绑定自定义域名、设置币种/时区/发货地址，开通 Shopify Payments 与 PayPal，再按目标市场备一个备用支付渠道（如 Stripe 或当地主流方式），缺支付 = 广告白烧。</li>
+                <li><strong>8 个标准页面一次建齐：</strong>首页、分类、产品、About、FAQ、Shipping &amp; Returns、Contact、Privacy/Terms；法律政策页（退换、隐私、条款）是广告审核与转化信任的门槛。</li>
+                <li><strong>主题够用就好：</strong>免费主题 Dawn 起步即可，重点在加载速度、移动端适配和可定制性；不要在第一周花钱买复杂主题。</li>
+                <li><strong>导航 3–5 项信息架构：</strong>按品类/场景/价格带组织一级导航，控制层级深度，让新访客 3 次点击内到达任意产品页。</li>
+                <li><strong>运费与税的默认规则：</strong>设免邮门槛（如 $50 包邮）+ 统一费率备选；美国市场用 Shopify Tax 自动征收销售税；发货地设置影响运费与到货承诺。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>购买并绑定自定义域名（Namecheap / Cloudflare / GoDaddy 任选），设置店铺名称、默认币种、时区；开 Shopify Payments + PayPal，备一个备用收单渠道。</li>
+                <li>一次性创建 8 个标准页面（Home / Collection / Product / About / FAQ / Shipping &amp; Returns / Contact / Privacy–Terms），把 About、Contact、Shipping 放进页脚。</li>
+                <li>配置国家和地区运费：目标国免邮门槛 + 备选统一费率，启用税费自动计算，确认发货地址与仓库信息。</li>
+                <li>安装基础应用：Klaviyo（免费档）、Google &amp; YouTube 官方渠道应用（含 GA4 对接）、评价应用（Judge.me 或 Loox）、AfterShip 发货追踪。</li>
+                <li>选 Dawn 主题，只调整 logo、品牌色 + 中性色、一套字体，建立 1 个主 Collection 并上架首批产品，其余细节留到有转化后再优化。</li>
+                <li>下一笔测试订单（Shopify 的 Bogus Gateway），完整走一遍下单 → 支付 → 通知 → 发货 → 追踪流程，验证收单与邮件链路无断路。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Shopify Help Center</b> <span class="type">· 官方文档库</span></span>
+                  <span class="resource-item"><b>Shopify Blog</b> <span class="type">· 官方博客</span></span>
+                  <span class="resource-item"><b>Shopify Academy</b> <span class="type">· 官方免费课程</span></span>
+                  <span class="resource-item"><b>Klaviyo Help Center</b> <span class="type">· 官方文档</span></span>
+                  <span class="resource-item"><b>Judge.me / Loox</b> <span class="type">· 评价插件</span></span>
+                  <span class="resource-item"><b>AfterShip</b> <span class="type">· 发货追踪工具</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模块 3 -->
+        <article class="module" id="m1-3">
+          <label class="module-head" for="m1-3-check">
+            <input type="checkbox" class="module-check" id="m1-3-check" aria-label="标记完成：流量获取入门（Meta Ads / Google Ads）">
+            <span class="module-num" aria-hidden="true">03</span>
+            <span class="module-head-text">
+              <h3>流量获取入门（Meta Ads / Google Ads）</h3>
+              <span class="module-sub">建议用时：1–2 周 · 重要性：★★★★★</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>用最少的浪费买到第一批「能验证产品价值」的目标流量，并建立可持续扩量的投放姿势。</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>Meta 账户结构：</strong>广告系列（目标）→ 广告组（受众/预算/版位）→ 广告（创意）三层；新店一律用「转化」目标（Sales），不要用流量/互动目标，否则算法优化的不是购买。</li>
+                <li><strong>Pixel + CAPI 是地基：</strong>装 Meta Pixel 并开启转化 API（CAPI），配好 ViewContent / AddToCart / InitiateCheckout / Purchase 四个标准事件；事件缺失时所有优化与 ROAS 数据都是错的。</li>
+                <li><strong>宽泛受众起步：</strong>新店用宽泛或轻度兴趣受众 + 3–5 条不同角度素材让算法找人，不要一开始就堆砌细密人群包；素材表现力对结果的影响远大于出价技巧。</li>
+                <li><strong>Google Ads 的定位：</strong>搜索广告吃高意图词（品牌词、品类词），PMax 吃全域流量但需要转化数据喂养；新店优先打通转化跟踪再谈放量。</li>
+                <li><strong>只盯 4 个指标：</strong>CPM（流量成本是否合理）、CTR（&gt;1% 素材及格线）、CPA（获客成本）、ROAS（回报）；前 3–5 天不要频繁改广告，预算要花足才能让算法完成学习。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>建立 Meta 商业主页并接入 Business 资产（BM/Business Suite），把 FB 与 IG 账户授权给广告账户。</li>
+                <li>通过 Shopify 的 Facebook &amp; Instagram 官方应用安装 Pixel 并开启 CAPI，用 Meta Events Manager 验证 Purchase 事件真实上报。</li>
+                <li>创建第一个转化系列：1 个系列、1 个广告组（美国 + 英语人群宽泛受众）、2–3 条素材（痛点/演示/买家视角）、每日预算 $30–50。</li>
+                <li>安装 Google &amp; YouTube 官方渠道应用，接通 GA4 转化跟踪；创建 1 个 PMax（或先跑品牌词搜索广告），接受转化数据为 0 时的学习期波动。</li>
+                <li>每天花 10 分钟记录 CPM / CTR / CPA：CTR &lt; 0.8% 优先换素材；累计花费达到 2–3 倍客单价仍无转化，回头查产品页而不是加预算。</li>
+                <li>连续 3–5 天不调整表现中的广告，等学习期完成后再做关停或扩量的决定。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Meta Blueprint</b> <span class="type">· Meta 官方免费课程/认证</span></span>
+                  <span class="resource-item"><b>Google Skillshop</b> <span class="type">· 谷歌官方免费课程</span></span>
+                  <span class="resource-item"><b>Meta Business Help Center</b> <span class="type">· 官方文档</span></span>
+                  <span class="resource-item"><b>Google Ads 帮助中心</b> <span class="type">· 官方文档</span></span>
+                  <span class="resource-item"><b>Jon Loomer 博客</b> <span class="type">· 独立分析博客（Meta 广告）</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模块 4 -->
+        <article class="module" id="m1-4">
+          <label class="module-head" for="m1-4-check">
+            <input type="checkbox" class="module-check" id="m1-4-check" aria-label="标记完成：产品页转化优化">
+            <span class="module-num" aria-hidden="true">04</span>
+            <span class="module-head-text">
+              <h3>产品页转化优化</h3>
+              <span class="module-sub">建议用时：持续迭代 · 重要性：★★★★★</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>让花钱买来的访客在页面上下定决心下单，而不是看完就走——把流量变成转化。</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>首屏黄金区：</strong>主图/视频 + 产品名 + 价格 + 一句利益点标题 + 加购按钮 + 信任标识（评分、销量、发货时效）必须同屏可见，任何一项下沉都掉转化。</li>
+                <li><strong>信任证据的排序：</strong>带图评价 &gt; 数据/规格 &gt; 售后政策 &gt; 品牌背书；评价放在购买决策点（加购按钮附近），而不是沉在页底。</li>
+                <li><strong>逐条拆解购买疑虑：</strong>运费、退换政策、尺码/规格适配、材质安全、使用场景——每个高频问题在 FAQ 有明确答案就是砍掉一个流失节点。</li>
+                <li><strong>价格心理与 AOV：</strong>划线价锚定、免邮门槛提示、套装/多件优惠抬升客单价（AOV）；把「买 1 件」变成「买 2 件更划算」。</li>
+                <li><strong>改版前先有数据：</strong>用 GA4 的加购/结账漏斗和免费热图（Microsoft Clarity）定位流失点，再动手改，不要凭感觉推翻页面。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>安装 Microsoft Clarity（免费热图/录屏）并确认 GA4 增强电商事件已上报，收集 7 天 / 50+ 次会话的基线数据。</li>
+                <li>画出你的购买漏斗：浏览 → 加购 → 开始结账 → 支付成功，标出每步人数与流失率，锁定最大漏洞在哪一环。</li>
+                <li>整改首屏：主图换成「演示核心卖点」的 1–3 张图或 15 秒短视频；标题改成「结果 + 对象」句式（例：30 分钟缓解久坐肩颈酸痛）。</li>
+                <li>把所有真实评价搬到产品页，带图评价置顶；没有评价就启动首单激励（返现/赠品）机制积累口碑，严禁用假评价。</li>
+                <li>写 5–10 条 FAQ（尺码/材质/发货时效/退换/保修/使用），放在加购按钮下方，一条对应一个真实高频问题。</li>
+                <li>补齐信任元素：发货时效承诺（如 2–5 天包邮）、30 天退换、支付/SSL 标识、真实公司信息；用 Google PageSpeed Insights 测分并压缩最大图片，移动端目标 80+。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>CXL 博客</b> <span class="type">· 营销课程平台（CRO 方法论）</span></span>
+                  <span class="resource-item"><b>Microsoft Clarity</b> <span class="type">· 微软免费热图工具</span></span>
+                  <span class="resource-item"><b>Google PageSpeed Insights</b> <span class="type">· 官方免费测速工具</span></span>
+                  <span class="resource-item"><b>Shopify Blog</b> <span class="type">· 官方博客（转化率主题）</span></span>
+                  <span class="resource-item"><b>Hotjar</b> <span class="type">· 行为分析工具</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模块 5 -->
+        <article class="module" id="m1-5">
+          <label class="module-head" for="m1-5-check">
+            <input type="checkbox" class="module-check" id="m1-5-check" aria-label="标记完成：基础数据分析（GA4 + Shopify 后台）">
+            <span class="module-num" aria-hidden="true">05</span>
+            <span class="module-head-text">
+              <h3>基础数据分析（GA4 + Shopify 后台）</h3>
+              <span class="module-sub">建议用时：1 周建立节奏 · 重要性：★★★★☆</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>不看感觉看数据——每天 10 分钟就知道店在变好还是变坏，以及该动哪里。</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>GA4 事件口径：</strong>确认四个关键事件（ViewContent / AddToCart / BeginCheckout / Purchase）真实上报；用实时报告和 DebugView 验证，别信「装了就一定有」。</li>
+                <li><strong>新手只盯一组数字：</strong>每日销售额、广告花费、ROAS；Shopify 后台看转化率与 AOV（客单价），GA4 看漏斗与来源渠道，不要一上来研究二十个指标。</li>
+                <li><strong>归因差异是常态：</strong>Meta 报的是自己的窗口归因，GA4 默认 30 天模型，两边数字不一致属正常；决策只用一方作为统一口径，避免被「平台更乐观的数字」误导。</li>
+                <li><strong>用利器不用大而全：</strong>Shopify 后台「Reports」可自定义流量来源 × 转化率视图；GA4 的「探索」保存常用报表，把看数动作收敛到 2–3 张固定报表。</li>
+                <li><strong>建立预警规则：</strong>连续 3 天无单、ROAS 跌破盈亏线、某渠道花费占比 &gt;60% 时立即检查素材/产品页/毛利，而不是等着月报。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>创建 GA4 媒体资源，通过 Shopify 的 Google &amp; YouTube 官方应用或手动 gtag 装好代码，用 DebugView 验证 Purchase 事件到达。</li>
+                <li>在 GA4 启用增强型电商衡量，确认 add_to_cart / begin_checkout / purchase 自动事件生效，并关联你的 Shopify 商店。</li>
+                <li>在 Shopify 后台制作 3 个常用视图：① 流量来源 × 转化率 ② 销售/订单/AOV 按天趋势 ③ 产品维度的销售与库存排名。</li>
+                <li>建立「每日三数字」记录习惯：今日销售额、今日广告花费、今日 ROAS，记在表格或笔记里，连续记 2 周形成基线。</li>
+                <li>每周五花 15 分钟做周复盘：漏斗哪一步流失最大、哪个渠道 ROAS 最高、哪个产品贡献最大，写下下周只调一件事。</li>
+                <li>设定预警：ROAS &lt; 盈亏线（用 1 ÷ 毛利率粗算）或连续 3 天无单时，按「素材 → 产品页 → 定价 → 受众」顺序排查，先诊断再动预算。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Google Analytics Academy</b> <span class="type">· 谷歌官方免费课程</span></span>
+                  <span class="resource-item"><b>Google Analytics 帮助中心</b> <span class="type">· 官方文档</span></span>
+                  <span class="resource-item"><b>Shopify Help Center</b> <span class="type">· 官方文档（Reports 功能）</span></span>
+                  <span class="resource-item"><b>Klaviyo Blog</b> <span class="type">· 官方博客（含数据复盘方法）</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============ 第二阶段 ============ -->
+      <section class="phase phase-2" id="phase-2" aria-labelledby="phase-2-title">
+        <div class="phase-head">
+          <span class="badge">STAGE 2</span>
+          <h2 id="phase-2-title">第二阶段 · 进阶内容<br><span class="principle">帕累托长尾：长期积累的护城河——品牌、私域、广告纵深与供应链</span></h2>
+        </div>
+
+        <!-- 模块 6 -->
+        <article class="module" id="m2-1">
+          <label class="module-head" for="m2-1-check">
+            <input type="checkbox" class="module-check" id="m2-1-check" aria-label="标记完成：品牌定位与视觉体系">
+            <span class="module-num" aria-hidden="true">06</span>
+            <span class="module-head-text">
+              <h3>品牌定位与视觉体系</h3>
+              <span class="module-sub">建议用时：长期沉淀 · 重要性：★★★★☆</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>如何让用户记住你、信任你，愿意为「你的品牌」而不是又一个白牌付费？</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>定位三角一句话说清：</strong>目标人群 × 独特价值（解决什么/凭什么） × 与竞品的差异；定位不清，后面所有视觉、文案、投放都会漂移。</li>
+                <li><strong>最小视觉系统：</strong>品牌名 + Slogan + Logo + 主色/辅色 + 2 种字体 + 统一的图片风格（明暗、构图、滤镜）；先定规则，再谈执行。</li>
+                <li><strong>品牌故事的真实性：</strong>创始人动机、产品为什么存在——真实的起源比华丽辞藻更能建立信任，About 页是转化页也是复购页。</li>
+                <li><strong>一致性就是品牌资产：</strong>首页、产品页、购物车、结账、包裹/感谢卡、邮件、客服话术必须用同一套颜色、口吻和价值主张，处处统一才有识别度。</li>
+                <li><strong>品牌是唯一难复制的壁垒：</strong>产品会被抄袭，品牌不会；用内容、社群和订阅体系沉淀用户关系，逐步摆脱纯流量依赖。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>写一页纸定位文档：目标人群（年龄/性别/场景）、核心痛点、独特卖点（USP）、3 个主要竞品及你的差异点，控制在 300 字内。</li>
+                <li>定 3 个品牌关键词（例：专业、轻盈、可持续），之后所有素材、文案、选图先用这三个词过滤，不符合的一律不用。</li>
+                <li>搭最小视觉规范：主色 1 + 辅色 2 + 中性色、标题/正文字体各 1、Logo 简版 + 应用示例，用 Canva 或 Figma 出一页规范参考。</li>
+                <li>把品牌语写进 4 个触点：首页 Hero、产品页标题、感谢页、欢迎邮件签名，保持同一句话。</li>
+                <li>写 200–300 字品牌故事（创始人动机 + 为什么做这个产品），发布到 About 页，并引用到首单邮件里。</li>
+                <li>检查前 6 个接触点一致性：首页、产品页、购物车、结账、包裹/感谢卡、邮件——每个都截图对比颜色与口吻，差异处逐条修正。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Canva</b> <span class="type">· 在线设计工具</span></span>
+                  <span class="resource-item"><b>Figma</b> <span class="type">· 设计协同工具</span></span>
+                  <span class="resource-item"><b>Shopify Blog</b> <span class="type">· 官方博客（品牌主题）</span></span>
+                  <span class="resource-item"><b>品牌星球BrandStar</b> <span class="type">· 中文品牌研究媒体</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模块 7 -->
+        <article class="module" id="m2-2">
+          <label class="module-head" for="m2-2-check">
+            <input type="checkbox" class="module-check" id="m2-2-check" aria-label="标记完成：私域运营与邮件营销（Klaviyo）">
+            <span class="module-num" aria-hidden="true">07</span>
+            <span class="module-head-text">
+              <h3>私域运营与邮件营销（Klaviyo）</h3>
+              <span class="module-sub">建议用时：2–4 周搭起 · 重要性：★★★★★</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>把已经花钱买来的访客与买家的终身价值拉起来，让「一次购买」变成「持续复购」。</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>邮件不是群发工具，是行为触发工具：</strong>核心由 Flow（自动化流程）+ Campaign（广播）组成；Flow 按收件人行为自动触发，表现通常远超广播。</li>
+                <li><strong>必配 5 个 Flow：</strong>欢迎流（Welcome，含首单折扣）、弃购流（Abandoned Checkout，30 分钟–24 小时–3 天三段）、下单后流（感谢 + 评价 + 复购提醒）、浏览丢弃流、补货/到货提醒流。</li>
+                <li><strong>列表收集是增长引擎：</strong>弹窗/嵌入表单 + 首单折扣，把访客的 20–40% 变成订阅者；按来源与购买行为分列表（广告来的、老客、VIP），不同列表发不同话术。</li>
+                <li><strong>分段与 RFM：</strong>按购买次数和金额分 VIP / 活跃 / 沉睡（90 天未购）；沉睡用户用召回流，VIP 用专属权益，不同段位不同激励。</li>
+                <li><strong>盯 3 个邮件指标：</strong>订阅率（收集能力）、打开/点击率（内容质量）、邮件营收占比（一般占全店 15–30%，低于说明流程没搭好）。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>Klaviyo 接入 Shopify，同步历史订单与客户数据，确认订阅者列表与「已购/未购」分段自动生成。</li>
+                <li>依次建 5 个标准 Flow：Welcome（首单 10% 折扣码）、Abandoned Checkout（3 封）、Post Purchase（感谢 + 求评价 + 30 天复购提醒）、Browse Abandonment、Back in Stock。</li>
+                <li>设计弹窗表单：进站 5–8 秒弹出，只收邮箱，用首单 10% 折扣做钩子，落地用嵌入表单兜底（不打扰的替代入口）。</li>
+                <li>完成 SPF / DKIM 域名认证（Klaviyo 引导页），用测试邮箱完整走一遍欢迎流和弃购流，检查到达率与排版。</li>
+                <li>拆列表：按「是否购买」「订阅来源」建独立受众，为 VIP（复购 2 次以上）单独准备一条高价值回馈序列。</li>
+                <li>定广播节奏：每周 1 封广播（新品 / 促销 / 教育内容轮换），连续跑 4 周后看 Klaviyo 的 Flow 营收报表，把贡献最高的流加大曝光、贡献低的流改标题再测。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Klaviyo Academy</b> <span class="type">· 官方免费课程</span></span>
+                  <span class="resource-item"><b>Klaviyo Help Center</b> <span class="type">· 官方文档</span></span>
+                  <span class="resource-item"><b>Klaviyo Blog</b> <span class="type">· 官方博客</span></span>
+                  <span class="resource-item"><b>Really Good Emails</b> <span class="type">· 邮件设计灵感站</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模块 8 -->
+        <article class="module" id="m2-3">
+          <label class="module-head" for="m2-3-check">
+            <input type="checkbox" class="module-check" id="m2-3-check" aria-label="标记完成：高阶广告优化与受众策略">
+            <span class="module-num" aria-hidden="true">08</span>
+            <span class="module-head-text">
+              <h3>高阶广告优化与受众策略</h3>
+              <span class="module-sub">建议用时：持续演进 · 重要性：★★★★★</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>在已验证的产品上，把广告效果从「及格」拉到「稳定盈利」，并安全地规模化。</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>账户三层结构：</strong>测品层（Test，小预算多素材）→ 放量层（Scale，胜出素材独立系列增量）→ 收割层（Retarget，浏览/加购再营销）；分层后才能既测新品又不伤已验证品。</li>
+                <li><strong>受众策略的现代打法：</strong>宽泛受众 + 算法优化为主，兴趣定位只作为变量参与测试；把测试对象从「人群包」转向「创意素材」，素材才是最大的变量。</li>
+                <li><strong>创意系统化管理：</strong>每周持续生产 5–10 条新素材（UGC、痛点演示、对比、评价朗读），记录每条 CTR / CPC / CPA / ROAS，胜出素材进放量，素材疲劳（CTR 持续下滑）即换新。</li>
+                <li><strong>出价与预算纪律：</strong>放量用 CBO 组预算或 ROAS 目标出价；预算增幅每次 ≤ 20–30%，避免算法重新学习；付费流量 + 邮件 + 自然流量形成循环，不单押一个渠道。</li>
+                <li><strong>盈亏平衡 ROAS 是决策线：</strong>盈亏线 = 1 ÷ 毛利率（含退款、手续费与税的真实口径）；高于它才加预算，低于它先砍再修，别被平台「目标 ROAS」带偏。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>按真实毛利率算出盈亏平衡 ROAS（例：毛利率 40%，盈亏线 = 2.5），把它写在你每天看的仪表盘上作为硬决策线。</li>
+                <li>重组账户为三层：测品层（每日 $50 级预算、2–3 条新素材/系列、CBO）、放量层（把测试中 ROAS 超出盈亏线的胜者移入，预算从 $100 起步）、收割层（浏览 + 加购 180 天再营销）。</li>
+                <li>建立素材生产节奏：每周至少 2–3 条 UGC/短视频，素材来源用真实买家评价与真实使用场景，一位素材换一个新的切入角度。</li>
+                <li>每 2–3 天记录素材数据表（CTR、CPC、CPA、ROAS、花费），每周淘汰垫底素材并补位新素材，不凭印象评判素材好坏。</li>
+                <li>数据积累足够后，测试 Advantage+ Shopping Campaign 对核心产品的放量效果，与手动结构对比 2 周数据再决定主用哪种。</li>
+                <li>月度复盘：超盈亏线的系列每次增预算 ≤ 20–30%；连续 2 周低于盈亏线的系列先降预算并换素材，而不是一次关停或一次翻倍。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Meta Blueprint</b> <span class="type">· Meta 官方进阶课程</span></span>
+                  <span class="resource-item"><b>Jon Loomer 博客</b> <span class="type">· 独立分析博客（Meta 广告）</span></span>
+                  <span class="resource-item"><b>Google Skillshop</b> <span class="type">· 谷歌官方免费课程</span></span>
+                  <span class="resource-item"><b>CXL</b> <span class="type">· 营销课程平台（广告与转化进阶）</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模块 9 -->
+        <article class="module" id="m2-4">
+          <label class="module-head" for="m2-4-check">
+            <input type="checkbox" class="module-check" id="m2-4-check" aria-label="标记完成：供应链管理与库存控制">
+            <span class="module-num" aria-hidden="true">09</span>
+            <span class="module-head-text">
+              <h3>供应链管理与库存控制</h3>
+              <span class="module-sub">建议用时：随规模持续优化 · 重要性：★★★★☆</span>
+            </span>
+            <span class="module-done">已完成</span>
+          </label>
+          <div class="module-body">
+            <p class="core-question"><strong>要解决的核心问题：</strong>既不断货丢单，也不积压现金——让库存成为赚钱的周转工具而不是吃利润的黑洞。</p>
+
+            <section class="block" aria-label="必掌握知识点">
+              <h4>必掌握知识点 <span class="tag">KNOW-HOW</span></h4>
+              <ul>
+                <li><strong>库存 = 现金占用：</strong>积压的货是无法产生收益的资金，还要付仓储、贬值和管理成本；补货决策的本质是「资金效率」决策。</li>
+                <li><strong>安全库存公式：</strong>日均销量 ×（生产周期 + 物流周期）× 1.5 缓冲系数 = 再订货点；到点就下单，靠数字不靠感觉。</li>
+                <li><strong>ABC 分类管理：</strong>头部 20% 的 SKU 贡献 80% 销售（又是帕累托），A 类重点保障不断货，连续 90 天无动销的 SKU 停止补货并降价清仓。</li>
+                <li><strong>多供应商与品控：</strong>至少 2 家备份供应商；每次到货抽检 10–20% 并记录次品率，次品率超 2% 时执行返工/换货条款；首单小批量试探供应商质量与配合度。</li>
+                <li><strong>物流组合拳：</strong>空运快但贵（适合测品与急补），海运便宜但慢（适合放量）；头程选择直接决定断货风险与占用资金量，两条腿走路。</li>
+              </ul>
+            </section>
+
+            <section class="block" aria-label="实操步骤">
+              <h4>立即执行的实操步骤 <span class="tag">ACTION</span></h4>
+              <ol>
+                <li>建一张 SKU 总表：SKU、成本、售价、日均销量、在库量、在途量、可售天数，每周更新一次，这是所有库存决策的唯一事实源。</li>
+                <li>为主销 SKU 算再订货点：日均销量 ×（生产 + 物流天数）× 1.5，低于阈值立即下单，并在 Shopify 设置低库存提醒。</li>
+                <li>做一次 ABC 分析：按销售额排序找出 A 类 SKU（累计 80% 销售），先保它们不断货；对 90 天无动销的 SKU 定清仓价，不再补货。</li>
+                <li>与 2 家以上供应商建立报价与交期对比表；首单控制在 500 件以内或可动用资金的 30% 以内，验证质量后再放量。</li>
+                <li>每次到货抽检 10–20%，记录次品率与问题类型；次品率 &gt; 2% 就启动与供应商的质量协议（返工/换货/折扣），保留过程记录。</li>
+                <li>规划头程组合：测试期用空运小批量，放量期评估海运周期与断货成本；在途 + 在库永远覆盖至少一个补货周期，最坏情况也有缓冲库存。</li>
+              </ol>
+            </section>
+
+            <div class="resources-wrap" aria-label="推荐学习资源">
+              <section class="block">
+                <h4>推荐学习资源 <span class="tag">REAL RESOURCES</span></h4>
+                <div class="resource-list">
+                  <span class="resource-item"><b>Shopify Blog</b> <span class="type">· 官方博客（库存/运营主题）</span></span>
+                  <span class="resource-item"><b>ShipBob 官网</b> <span class="type">· 3PL 物流服务商（库存方法论）</span></span>
+                  <span class="resource-item"><b>AfterShip</b> <span class="type">· 发货追踪工具</span></span>
+                  <span class="resource-item"><b>雨果跨境</b> <span class="type">· 中文跨境电商媒体（供应链栏目）</span></span>
+                </div>
+                <p class="note-mine">备注：资源为真实存在的名称与平台，未附 URL，请在各平台站内搜索全名定位。</p>
+              </section>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 使用说明 -->
+      <section class="footnote" id="notes">
+        <h3>使用说明</h3>
+        <ol>
+          <li><strong>学习顺序：</strong>先完成第一阶段的 5 个模块形成最小盈利闭环，再进入第二阶段按需深耕；进度勾选只反映「已完成」，可随时回填。</li>
+          <li><strong>进度保存：</strong>页面在浏览器沙箱中运行，勾选状态保存在本次会话内存中，刷新页面会回到初始值——属于预期行为，需要长期记录时请用外部笔记保存勾选结果。</li>
+          <li><strong>资源真实性：</strong>除侧边栏收藏站外，其余资源只标注了「名称 + 平台类型」，均为真实存在、可在对应平台站内搜索定位的内容，未附任何虚构链接。</li>
+          <li><strong>实操节奏：</strong>每个模块的实操步骤建议按顺序执行；遇到平台界面更新导致入口名称变化时，以「功能」为准定位，不必死扣按钮文字。</li>
+        </ol>
+        <ul>
+          <li>本页为学习工具，内容为行业通用方法论，不构成任何形式的保证；涉及平台政策与费率请以官方最新文档为准。</li>
+          <li>术语约定：ROAS（广告支出回报率）、AOV（客单价）、CAPI（转化 API）、CBO（组合预算优化）、3PL（第三方物流）等以英文原词为准。</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- 侧边栏 -->
+    <aside class="side-col" id="resources" aria-label="学习进度与收藏资源">
+      <section class="side-card" aria-label="学习进度">
+        <h2>学习进度 <span class="sub">PROGRESS</span></h2>
+        <div class="progress-total">
+          <div class="progress-num" id="progress-num" role="status" aria-live="polite">0<small> / 9</small></div>
+          <div class="progress-label">已完成模块 · 整体进度 <b id="progress-pct">0%</b></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" aria-label="整体学习进度"><i id="progress-bar"></i></div>
+        </div>
+        <div class="phase-progress">
+          <div class="row">
+            <span class="dot p1" aria-hidden="true"></span>
+            <span class="names"><b>第一阶段</b> 核心内容</span>
+            <span class="pct" id="p1-pct">0/5</span>
+          </div>
+          <div class="row">
+            <span class="dot p2" aria-hidden="true"></span>
+            <span class="names"><b>第二阶段</b> 进阶内容</span>
+            <span class="pct" id="p2-pct">0/4</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="side-card" aria-label="我的收藏资源">
+        <h2>我的收藏资源 <span class="sub">BOOKMARKS</span></h2>
+        <a class="fav-site" href="https://frankknow.com/" target="_blank" rel="noopener">
+          <span class="name">frankknow.com</span>
+          <span class="desc">台湾 SEO 博主个人站，内容实用有「活人味」，含成功案例——适合作为 SEO 与内容营销的常驻参考。</span>
+        </a>
+        <p class="fav-note">后续补充的收藏网址会追加在这里，作为你的固定资源位。</p>
+      </section>
+
+      <section class="side-card" aria-label="学习顺序建议">
+        <h2>学习顺序建议 <span class="sub">ROADMAP</span></h2>
+        <p style="font-size:13px;color:var(--ink-soft);line-height:1.7;">
+          第一阶段的 5 个模块建议按编号顺序推进：<strong>先选品再建站</strong>，建完站立刻投放测试，同时把产品页和 GA4 数据分析立起来——两周内跑通整个闭环。第二阶段的 4 个模块不要求顺序，按你当前最痛的点切入（缺复购就先做 Klaviyo，缺利润就先做广告结构，缺资金周转就先做库存）。
+        </p>
+      </section>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    'use strict';
+
+    // 会话内存状态源：刷新即回到初始值，属沙箱交付预期。
+    var state = { checked: {} };
+
+    var checkboxes = Array.prototype.slice.call(document.querySelectorAll('.module-check'));
+
+    function totals() {
+      var overall = 0, p1 = 0, p2 = 0;
+      checkboxes.forEach(function (cb) {
+        var done = !!state.checked[cb.id];
+        if (done) overall++;
+        if (cb.id.indexOf('m1-') === 0 && done) p1++;
+        if (cb.id.indexOf('m2-') === 0 && done) p2++;
+      });
+      return { overall: overall, p1: p1, p2: p2 };
+    }
+
+    function render() {
+      var t = totals();
+      var pct = Math.round(t.overall / checkboxes.length * 100);
+
+      var num = document.getElementById('progress-num');
+      var pctEl = document.getElementById('progress-pct');
+      var bar = document.getElementById('progress-bar');
+      var barRole = document.querySelector('.bar');
+      var p1El = document.getElementById('p1-pct');
+      var p2El = document.getElementById('p2-pct');
+
+      num.innerHTML = t.overall + '<small> / ' + checkboxes.length + '</small>';
+      pctEl.textContent = pct + '%';
+      bar.style.width = pct + '%';
+      barRole.setAttribute('aria-valuenow', String(t.overall));
+      p1El.textContent = t.p1 + '/5';
+      p2El.textContent = t.p2 + '/4';
+
+      checkboxes.forEach(function (cb) {
+        var mod = document.getElementById(cb.id.replace('-check', ''));
+        if (mod) {
+          var done = !!state.checked[cb.id];
+          mod.classList.toggle('done', done);
+        }
+      });
+    }
+
+    checkboxes.forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        if (cb.checked) {
+          state.checked[cb.id] = true;
+        } else {
+          delete state.checked[cb.id];
+        }
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解剖现代大型企业：个人、小团队、小生意可借鉴的组织机制</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2A32'/%3E%3Ccircle cx='16' cy='9' r='3.2' fill='%23C8402A'/%3E%3Ccircle cx='9' cy='23' r='3' fill='%23F4F3EE'/%3E%3Ccircle cx='23' cy='23' r='3' fill='%23F4F3EE'/%3E%3Cpath d='M16 12.2 9 20m7-7.8 7 7.8' stroke='%23F4F3EE' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{
+  --paper:#F4F3EE; --ink:#1B2A32; --ink2:#3A4C56; --muted:#71808A;
+  --line:#D9D6CB; --card:#FFFFFF; --red:#C0392A; --red-tint:#FBEEEA;
+  --blue:#2E5A6B; --blue-tint:#EAF1F3; --gold:#A97E2B; --gold-tint:#F6EFD9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.serif{font-family:"Noto Serif SC","Songti SC",serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+a{color:var(--blue);text-decoration:none}
+
+/* ===== masthead ===== */
+.masthead{border-bottom:2px solid var(--ink);padding:64px 0 40px}
+.kicker{font-size:13px;letter-spacing:.18em;color:var(--red);font-weight:700}
+h1.title{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(30px,5.2vw,58px);
+  line-height:1.18;margin:14px 0 10px;letter-spacing:-.01em}
+.subtitle{font-family:"Noto Serif SC",serif;font-size:clamp(16px,2.2vw,22px);color:var(--ink2);font-weight:600}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:22px}
+.chip{font-size:12.5px;padding:4px 11px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink2)}
+.howto{margin-top:28px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);padding:18px 22px;font-size:14.5px;color:var(--ink2)}
+.howto b{color:var(--ink)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* ===== toc ===== */
+.toc{padding:26px 0;border-bottom:1px solid var(--line)}
+.toc ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px 0;counter-reset:t}
+.toc li{width:50%}
+.toc a{display:block;padding:7px 12px;font-size:14px;color:var(--ink2);border-left:2px solid transparent}
+.toc a:hover{border-left-color:var(--red);background:#fff}
+.toc .n{font-family:"Noto Serif SC",serif;color:var(--red);font-weight:700;margin-right:8px}
+
+/* ===== chapters ===== */
+.chap{padding:56px 0 8px}
+.chap-head{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:8px}
+.chap-no{font-family:"Noto Serif SC",serif;font-size:40px;font-weight:900;color:var(--red);line-height:1}
+.chap-title{font-family:"Noto Serif SC",serif;font-size:clamp(22px,3vw,30px);font-weight:900}
+.chap-lead{color:var(--muted);font-size:14.5px;margin:10px 0 6px}
+
+/* mechanism card */
+.mech{background:var(--card);border:1px solid var(--line);margin:20px 0;padding:22px 24px}
+.mech h3{font-size:18.5px;font-weight:700;line-height:1.4}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#fff;
+  background:var(--ink);padding:2px 9px;border-radius:2px;margin-right:9px;vertical-align:2px}
+.tag.amazon{background:#254E8C}.tag.google{background:#3367D6}.tag.huawei{background:#C0392A}
+.tag.toyota{background:#B23A48}.tag.byted{background:#1F7A5C}.tag.netflix{background:#5B2D8E}
+.tag.ali{background:#C74B12}.tag.meta{background:#1877F2}.tag.cross{background:#5A6B5B}
+.mech p{font-size:14.5px;color:var(--ink2);margin-top:9px}
+.mech p b{color:var(--ink)}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin:14px 0 4px}
+.takes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.take{padding:13px 16px;font-size:14px;line-height:1.65;border:1px solid transparent}
+.take.person{background:var(--blue-tint);border-color:#C9DBE0}
+.take.team{background:var(--gold-tint);border-color:#E5D6A8}
+.take .k{font-weight:700;font-size:12.5px;letter-spacing:.06em;display:block;margin-bottom:3px}
+.take.person .k{color:var(--blue)}
+.take.team .k{color:var(--gold)}
+
+/* figures */
+.fig{margin:30px 0;background:var(--card);border:1px solid var(--line);padding:24px}
+.fig h4{font-family:"Noto Serif SC",serif;font-size:17px;font-weight:700}
+.fig .cap{font-size:12.5px;color:var(--muted);margin:6px 0 18px}
+.org3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.orgcol{border:1px solid var(--line);padding:16px;background:#FBFAF6}
+.orgcol h5{font-size:14px;font-weight:700;text-align:center}
+.orgcol .sub{text-align:center;font-size:11.5px;color:var(--muted);margin-bottom:12px}
+.node{border:1.5px solid var(--ink);background:#fff;padding:7px 8px;text-align:center;font-size:12.5px;border-radius:2px;margin:6px 0}
+.node.lead{background:var(--ink);color:#fff;font-weight:700}
+.node.hl{border-color:var(--red);color:var(--red);font-weight:700}
+.row{display:flex;gap:6px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.row .node{flex:1;min-width:0;margin:0}
+.dn{text-align:center;color:var(--red);font-weight:700;line-height:1;margin:2px 0;font-size:12px}
+.onote{font-size:11.8px;color:var(--ink2);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;line-height:1.55}
+
+/* flow stepper */
+.flow{display:flex;align-items:stretch;gap:0;margin-top:10px;flex-wrap:wrap}
+.step{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);padding:13px 14px}
+.step .st{font-size:12px;color:var(--red);font-weight:700}
+.step b{display:block;font-size:14px;margin:3px 0 4px}
+.step p{font-size:12px;color:var(--ink2);line-height:1.55}
+.farr{display:flex;align-items:center;color:var(--red);font-weight:700;padding:0 6px;font-size:18px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.door{padding:15px 18px;border:1px solid}
+.door.oneway{background:var(--red-tint);border-color:#E4B7AE}
+.door.twoway{background:#E9F2EC;border-color:#BFD6C6}
+.door b{font-size:14.5px}
+.door p{font-size:13px;color:var(--ink2);margin-top:5px;line-height:1.6}
+
+/* table matrix */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);background:#fff}
+table.matrix{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12.8px;min-width:760px}
+table.matrix th,table.matrix td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;line-height:1.55}
+table.matrix thead th{background:var(--ink);color:#fff;font-weight:700;font-size:12.5px}
+table.matrix td.co{font-weight:700;background:#FBFAF6}
+table.matrix tbody tr:nth-child(even) td:not(.co){background:#FAF9F4}
+
+/* chart */
+.chartbox{width:100%;height:360px}
+.chartnote{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.roadcol{border:1px solid var(--line);background:#fff;padding:18px}
+.roadcol h5{font-size:15px;font-weight:700;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.roadcol.r1 h5{border-color:var(--blue)}.roadcol.r2 h5{border-color:var(--gold)}.roadcol.r3 h5{border-color:var(--red)}
+.roadcol ol{margin:12px 0 0 18px;font-size:13.5px;color:var(--ink2);line-height:1.7}
+.roadcol ol li{margin-bottom:9px}
+
+.pit{background:var(--red-tint);border:1px solid #E4B7AE;padding:20px 24px}
+.pit h4{color:var(--red);font-size:16px;margin-bottom:10px}
+.pit ul{margin-left:20px;font-size:14px;color:var(--ink2);line-height:1.75}
+
+/* sources */
+.src{font-size:13.2px;color:var(--ink2);line-height:1.8}
+.src li{margin-bottom:7px;list-style:none;padding-left:1.4em;text-indent:-1.4em}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.badge.ok{background:var(--blue);color:#fff}
+.badge.part{background:#fff;color:var(--gold);border:1px solid var(--gold)}
+.foot{border-top:2px solid var(--ink);margin-top:60px;padding:28px 0 60px;color:var(--muted);font-size:12.5px}
+
+/* responsive */
+@media(max-width:820px){
+  .wrap{padding:0 18px}
+  .masthead{padding:40px 0 28px}
+  .takes,.road,.doors{grid-template-columns:1fr}
+  .org3{grid-template-columns:1fr}
+  .toc li{width:100%}
+  .flow{flex-direction:column}
+  .farr{transform:rotate(90deg);justify-content:center;padding:2px 0}
+  .chartbox{height:320px}
+  .chap-no{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ===== 刊头 ===== -->
+  <header class="masthead">
+    <div class="kicker">组织机制解剖 · 研究简报</div>
+    <h1 class="title">解剖现代大型企业</h1>
+    <div class="subtitle">个人、3–10 人小团队、小生意可借鉴的组织机制</div>
+    <div class="meta-row">
+      <span class="chip">Amazon</span><span class="chip">Google</span><span class="chip">华为</span>
+      <span class="chip">丰田</span><span class="chip">字节跳动</span><span class="chip">Netflix</span>
+      <span class="chip">阿里巴巴</span><span class="chip">Meta</span>
+    </div>
+    <div class="howto">
+      <b>为什么解剖大公司：</b>几万人的公司没有靠「老板更聪明」运转，而是靠一套把决策、目标、协作、招聘沉淀成系统的机制。这些机制剥离行业外壳后，绝大多数能搬到一个人、一个小团队、一家小生意上。
+      <br><b>怎么读这份报告：</b>每节每条机制按同一结构展开——<b>真实做法（哪家公司、具体怎么做）→ 为什么有效 → 可借鉴动作</b>。
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>蓝色块＝个人可直接照做的动作</span>
+        <span><i style="background:var(--gold)"></i>金色块＝小团队 / 小生意可照做的动作</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 目录 ===== -->
+  <nav class="toc">
+    <ol>
+      <li><a href="#ch1"><span class="n">01</span>组织设计：怎么切团队与权力</a></li>
+      <li><a href="#ch2"><span class="n">02</span>目标与绩效：怎么定目标、怎么评人</a></li>
+      <li><a href="#ch3"><span class="n">03</span>流程与运营：会议、节奏与协作仪式</a></li>
+      <li><a href="#ch4"><span class="n">04</span>决策机制：信息怎么流、板谁来拍</a></li>
+      <li><a href="#ch5"><span class="n">05</span>人才与协作：怎么招人、怎么留人、怎么配权</a></li>
+      <li><a href="#ch6"><span class="n">06</span>管理工具与系统：把判断写进系统</a></li>
+      <li><a href="#matrix"><span class="n">07</span>跨公司机制对比矩阵</a></li>
+      <li><a href="#road"><span class="n">08</span>借鉴路线图与别踩的坑</a></li>
+      <li><a href="#src"><span class="n">09</span>来源附录</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===== 01 组织设计 ===== -->
+  <section class="chap" id="ch1">
+    <div class="chap-head"><span class="chap-no">01</span><span class="chap-title">组织设计：怎么切团队与权力</span></div>
+    <p class="chap-lead">核心问题：团队怎么切小、权力怎么分配、什么时候该重组。八家公司殊途同归——把团队切到一个负责人能罩住的大小。</p>
+
+    <div class="mech">
+      <h3><span class="tag amazon">Amazon</span>双披萨小队 + 单线程负责人</h3>
+      <p><b>真实做法：</b>团队切到「两个披萨能喂饱」（约 6–10 人），每个团队由一个「不兼任其他职责」的负责人全权负责一个服务。Jeff Wilke 提出「可分离」标准——组织要像软件 API 一样能拆开，尽量消除跨团队依赖。<b>对照华为：</b>2009 年借 LTC（线索到回款）变革，在一线设客户经理 AR、解决方案专家 SR、交付专家 FR 三人「铁三角」，从单兵作战改成小团队作战。</p>
+      <p><b>为什么有效：</b>沟通成本随人数近似平方级上升，小队把协调开销压到最低；「单线程负责人」消灭责任稀释——一件事找不到第二个负责人，就等于没人负责。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>每件重要事只写一个名字在上面；个人并行项目超过 3 个就合并或砍掉。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>把一个客户 / 一条产品线交给三人小组端到端负责（开发→交付→回款），同一人别同时背两条线；超过 8 人就拆。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag google">Google</span>按产品切事业部（BU 制），而非按职能</h3>
+      <p><b>真实做法：</b>2011 年 Page 回任 CEO 后做著名 reorg，把按职能（工程、产品管理）划分改成按产品线：Search、Android、Chrome、Social、YouTube、Ads，全部升为 SVP；高层压缩成约 15 人的「L-team」直接向 Page 汇报，目的是「减少一个决策需要多少人进房间」。2015 年再拆成 Alphabet。</p>
+      <p><b>为什么有效：</b>职能墙会把「一个产品」切成七段、每段只对自己的职能指标负责；按产品切，就有人对完整的客户结果负责。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>列事项时按「客户 / 项目」分组，而不是按「写代码 / 做设计 / 做运营」分组。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>同时服务两类客户就切成两条独立小线，各配负责人、各记各的账，别共用一摊人却各算各的期望。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag huawei">华为</span>平台 + 前线：后台做资源池，前端做突击队</h3>
+      <p><b>真实做法：</b>一线建「陆战队」式铁三角，后台建「重装旅」——由解决方案、交付专家组成的机动部队和后备干部池。任正非：「让听得见炮声的人呼唤炮火，前方有责有权，后方赋能监管」，靠 LTC/IPD/IFS 流程和「数出一孔」的数据平台做底座。2021 年又按行业成立「军团」，把跨行业专家垂直编成一支队伍打一个行业。</p>
+      <p><b>为什么有效：</b>全配给前线会重复造轮子；全塞进后台会远离战场。资源池让专业能力沉淀一次、被多条前线复用。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>把高频复用的报价单、方案模板、答疑库沉淀成自己的「后台资源池」，接新活直接调用。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>1–2 个多面手顶在客户前线，财务、设计、技术做成共享资源（兼职 / 外包池），谁需要谁调。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag cross">Google / 华为</span>矩阵式汇报与「薄管理」</h3>
+      <p><b>真实做法：</b>华为 2014 年「基于客户、产品、区域三个维度」的组织架构调整到位——一线贴近客户、产品线提供方案、区域线管经营。Google 的工程体系刻意做「薄管理」：3.7 万人时只有约 5000 个经理、1000 个总监、100 个 VP，一个工程经理带约 30 个直接汇报是常态——「直接汇报太多，你想 micromanage 也没精力」。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>给自己设两条线：「专业成长线」和「交付线」，每季度各打一次分，避免只赶活不成长。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>不必上复杂矩阵，但要明确「谁对专业质量负责、谁对客户结果负责」两个角色。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag byted">字节跳动</span>什么时候该重组：看触发信号，不为变而变</h3>
+      <p><b>真实做法：</b>Google 2011 重组的触发点是决策链过长、产品线重叠内耗；华为 2009 LTC 变革的触发点是「组织变大、部门化严重、市场响应变慢」；字节 2023 年把运行多年的「双月 OKR + 公司级双月会」改为「季度 OKR + 季度会」，梁汝波内部信的理由是「大部分业务相对成熟复杂，双月变化不明显，频繁复盘反而影响节奏」。</p>
+      <p><b>为什么有效：</b>重组成本极高，只有当「响应速度」和「决策数量」成为瓶颈时才划算。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>连续两周被同类跨环节扯皮卡住、或某个节奏复盘了却看不到变化时，再调自己的工作结构。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>把「多久复盘一次」和「业务变化多快」绑定：高速试错期双周复盘，进入稳定期改月度 / 季度。</div>
+      </div>
+    </div>
+
+    <!-- 图 a：组织结构对比 -->
+    <figure class="fig">
+      <h4>图 a · 三种组织结构示意（按机制简化，非官方架构图）</h4>
+      <div class="cap">同样是「把团队切小」，三家公司切法不同：Amazon 按服务切小队，华为按客户拉铁三角，字节靠透明网络压平层级。</div>
+      <div class="org3">
+        <div class="orgcol">
+          <h5>Amazon · 双披萨小队</h5>
+          <div class="sub">单一服务 · 可像 API 一样拆分</div>
+          <div class="node lead">单线程负责人 STL</div>
+          <div class="dn">↓</div>
+          <div class="node hl">小队成员 ×6–10</div>
+          <div class="row"><span class="node">服务A</span><span class="node">服务B</span></div>
+          <div class="onote">团队 ≤10 人；负责人「除本团队宪章外没有其他职责」；尽量消除跨团队依赖。</div>
+        </div>
+        <div class="orgcol">
+          <h5>华为 · 一线铁三角</h5>
+          <div class="sub">AR / SR / FR 三人共背一个客户</div>
+          <div class="node lead">同一客户 · 同一合同</div>
+          <div class="dn">↑↓</div>
+          <div class="row"><span class="node hl">AR 客户经理</span><span class="node hl">SR 解决方案</span><span class="node hl">FR 交付</span></div>
+          <div class="dn">↑ 呼唤炮火</div>
+          <div class="node">后台「重装旅」资源池</div>
+          <div class="onote">三人不是固定编制，按项目拉起；奖金打包，对客户就是同一张脸。</div>
+        </div>
+        <div class="orgcol">
+          <h5>字节跳动 · 扁平网状</h5>
+          <div class="sub">靠飞书透明连接，无中间层级</div>
+          <div class="node lead">公司级 OKR（全员可见可对齐）</div>
+          <div class="dn">↓ 对齐 / 删减同步通知</div>
+          <div class="row"><span class="node">小作战单元</span><span class="node">小作战单元</span><span class="node">小作战单元</span></div>
+          <div class="onote">任何员工能看到任何人的 OKR 与汇报线；实时数据看板自动生成执行报告。</div>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ===== 02 目标与绩效 ===== -->
+  <section class="chap" id="ch2">
+    <div class="chap-head"><span class="chap-no">02</span><span class="chap-title">目标与绩效：怎么定目标、怎么评人</span></div>
+    <p class="chap-lead">核心问题：目标工具怎么选、复盘节奏怎么定、绩效分布怎么搞、钱和晋升怎么挂钩。</p>
+
+    <div class="mech">
+      <h3><span class="tag google">Google</span>OKR vs KPI：分工而非替代</h3>
+      <p><b>真实做法：</b>OKR 源自 Intel 的 Andy Grove——把「做什么」拆成 O（定性、有挑战）和 KR（定量、可验证）。Grove 的关键判断：<b>一个目标如果你 100% 有把握完成，就不够挑战；70% 完成度就算合格</b>。1999 年 Doerr 用 90 分钟向 Page/Brin 介绍 OKR，此后 Google 全员公开、公司级每季度定。<b>字节跳动明确「OKR 不直接考核」</b>：飞书官方指南原话——「分数和个人绩效不存在绝对因果关系……打分是自我评价的过程」。KPI 适合业务成熟、结果可线性预测的岗位；华为的 PBC 本质是 KPI 升级版，年初签责任书、半年一评。</p>
+      <p><b>为什么有效：</b>OKR 解决「大家都很忙但不知道往哪打」的对齐问题；因为不直接挂钩奖金，员工敢定高目标。<b>最常见死法：</b>管理层一旦把 OKR 分数当考核用，立刻退化成「讨价还价的 KPI」。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>每季度写 1 个 O（一句有方向感的话）+ 3 个可量化 KR；季度末自评，0.6–0.7 算合格，别追 1.0。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>3–10 人每季度写一份共享 OKR（一张表即可），O 写客户价值、KR 写可验证数字；<b>不要把 OKR 分数直接和工资挂钩</b>。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag cross">字节 / Google / Amazon</span>滚动目标节奏：双月 → 季度 → 年度</h3>
+      <p><b>真实做法：</b>字节早期用<b>双月 OKR</b>：写 OKR → 双月规划会对齐 → 双月末自评 → 主管复核 → 1on1 聊「为什么是这个分、目标合不合理、下阶段怎么调」；2023 年 2 月梁汝波发全员信改为季度。Google 公司级 OKR 季度定、周会 / 双周会跟踪 KR 进度、年度做战略与资源。Amazon 年度规划用「六页备忘录」代替 PPT，新产品用 <b>PR/FAQ</b>（假想新闻稿 + 客户 / 内部 FAQ）倒推，过不了 S-team 这关的项目不立项。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>年度只写 3–5 个方向词；每季度 1 张 OKR 表；每月 30 分钟做一次「KR 红绿灯」检查。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>年度先列「今年不做什么」；每季度半天规划会定 1 O + 3 KR；每月 30 分钟站会式复盘，<b>别每周开目标复盘会</b>。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag cross">Google / 阿里 / 华为 / Netflix</span>绩效校准 + 强制分布：好用但副作用极强</h3>
+      <p><b>真实做法：</b><b>Google</b> 把工作相似的主管组成评议小组，为每个职级定「标杆员工」统一标尺，再把人往档级里排；晋升与绩效打分刻意解耦。<b>阿里巴巴</b>经典 271（后改 361）：30% 高绩效 / 60% 合格 / 10% 低绩效，业绩 50% + 价值观 50%，政委（HRBP）介入校准，年度 3.25 及以下不涨薪不晋升。<b>华为</b>半年一评 A/B+/B/C/D，普通员工末位 5%、干部末位 10% 硬淘汰，A 级年终可加薪 30–50%。<b>Amazon</b> 2016 年放弃正式强制排名，转向连续反馈，尾部约 10% 仍进 3 个月 PIP。<b>Netflix（反例）</b>：不打分、不做正式评审、不强制分布，只做持续反馈 + 年度非匿名 360。</p>
+      <p><b>为什么有效 / 副作用：</b>校准解决「主管手松手紧」的公平性；强制分布解决「没人愿当恶人」，但会催生内部博弈、信息隐瞒、为凑比例错杀。微软 2013 年、GE、Amazon 先后松绑，都是因为它摧毁协作。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>季度末做「三段式复盘」：哪件事超预期、哪件低于预期、下季度只改一件事；用「超出 / 符合 / 低于期望」三档，别给自己打 1–5 分。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>5 人以下<b>不要搞强制分布</b>——凑不出合理的 271，硬凑就是制造对立；5 人以上半年排一次「不可替代性」，只用于谁涨薪、谁谈话。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag cross">Google / Amazon</span>晋升委员会：用结构化对抗主管一言堂</h3>
+      <p><b>真实做法：</b>Google 候选人写自评 → 主管收集 360 评价 → 主管写「下一级评估」→ 校准委员会（主管本人 + 2–3 名其他同级主管）看材料辩论决定；硬性要求持续两个以上考核周期表现出下一级水平。Amazon 要求候选人「在当前级别就已经稳定做出下一级 80% 以上的贡献」。华为干部走 AT 集体决议、任期三年、每年 10% 末位调整，「在战壕里提拔」。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>每年给自己做一次「晋升档案」：过去 12 个月 3 件最有代表性的事，每件用 STAR 格式写 200 字。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>不需要委员会，但要定一条<b>书面涨薪 / 晋升规则</b>（如「独立扛过 2 个项目 + 客户点名表扬 + 带过 1 个新人」），写在文档里。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag cross">六家对照</span>目标 → 钱与位置：弱挂钩、强挂钩还是脱钩</h3>
+      <p><b>真实做法：</b>字节 / Google 是<b>弱挂钩</b>——OKR 分数只是绩效输入之一。华为 / 阿里是<b>强挂钩</b>——PBC 完成度直接对应等级与奖金。Netflix 是<b>完全脱钩</b>——薪酬直接给市场顶薪，理由是「如果你需要靠奖金来激励，那你招错人了」。没有最优解，只有和业务阶段、人才密度匹配的解。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>定「季度目标 → 季度奖励」小回路：KR 完成 70% 以上奖励自己一件具体的事，低于 40% 不许奖，奖励要提前写下来。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>早期学 Netflix：尽量给顶薪、减少浮动；生意稳了再学华为 / 阿里强挂钩，但留 20–30% 给协作和带新人。</div>
+      </div>
+    </div>
+
+    <!-- 图 d-1：目标节奏 -->
+    <figure class="fig">
+      <h4>图 d-1 · 各公司目标与绩效复盘周期对比</h4>
+      <div class="cap">横轴为「公司级目标 / 绩效复盘周期（月）」。周期越短迭代越快，但要和业务成熟度匹配——字节正是把双月放宽到季度。数据来自各公司公开做法。</div>
+      <div id="chart-cadence" class="chartbox"></div>
+      <p class="chartnote">注：Google 为公司级 OKR 季度定、周度跟踪 KR；Amazon 为年度规划 + S-team 周会；华为 PBC 半年一评；阿里季度跟踪 + 年度绩效；字节 2023 年 2 月起由双月改为季度。</p>
+    </figure>
+
+    <!-- 图 d-2：绩效分布 -->
+    <figure class="fig">
+      <h4>图 d-2 · 绩效「低端处理 / 强制分布」强度对比</h4>
+      <div class="cap">各公司对绩效最底部人群的处理比例（%）。Netflix 为 0——不打分、不强制分布，靠人才密度和顶薪替代。</div>
+      <div id="chart-dist" class="chartbox"></div>
+      <p class="chartnote">注：阿里 361 中低绩效占 10%（高绩效 30%）；华为按干部口径末位 10%（普通员工 5%）；Amazon 尾部约 10% 进 3 个月 PIP；Netflix 无正式绩效评审。</p>
+    </figure>
+  </section>
+
+  <!-- ===== 03 流程与运营 ===== -->
+  <section class="chap" id="ch3">
+    <div class="chap-head"><span class="chap-no">03</span><span class="chap-title">流程与运营：会议、节奏与协作仪式</span></div>
+    <p class="chap-lead">核心问题：怎么开会、怎么定项目节奏、怎么把决策沉淀成可复用的文档和仪式。</p>
+
+    <div class="mech">
+      <h3><span class="tag amazon">Amazon</span>六页纸叙事 Memo + 会议开场默读</h3>
+      <p><b>真实做法：</b>2004 年 Bezos 在 S-team 周会上禁用 PPT，要求用不超过 6 页、完整成段的叙事体备忘录。会议开始无人主讲，所有人（含 CEO）默读 15–30 分钟并在页边批注，<b>最资深者最后发言</b>，避免压制 junior。附录不计入 6 页。阅读速度约是讲述的 3 倍。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>做超过 3 人、要决策的讨论前，先写 ≤2 页「叙述文」（背景 / 现状 / 选项 / 建议 / 风险），发出去再开会。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>把周报、提案、复盘都改成段落式文档，禁用 PPT；约定「没读完文档就不开会」，会议时长砍半。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag amazon">Amazon</span>Working Backwards：PR/FAQ 反向工作法</h3>
+      <p><b>真实做法：</b>写任何代码之前，先写一份假想的产品新闻稿（标题、客户痛点、解决方案、一段「只有产品真的好才写得出来」的客户引语）+ FAQ（外部 FAQ：客户会问什么；内部 FAQ：工程 / 财务 / 法务会问什么）。写不下去的点子直接砍掉。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>启动新项目前先写 1 页 PR + 10 个 FAQ（5 个客户视角、5 个自己最不想回答的问题）；写不出客户引语就先别动手。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>上线新产品前先写「下周发布什么」的公关稿和客户问答发到客户群看反应；反应冷淡就砍掉。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag amazon">Amazon</span>固定节奏：S-team 周会 + WBR / MBR / QBR</h3>
+      <p><b>真实做法：</b>高管层每周固定时间（早期 4 小时）开决策会，业务团队轮流带六页 memo 上来；执行层每周 WBR 看数据看板，每月 / 季度对 VP 做 MBR/QBR。固定节奏 + 固定材料格式，让决策不被「谁声音大」绑架。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>每周固定 1 小时「自我复盘会」，看上周三件事的进度和数据，写 5 行结论。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>每周一 30 分钟站会（只看 3 个指标 + 3 件 blocking 的事），每月 1 小时复盘（看数字、砍一个无效动作）。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag google">Google</span>Design Doc 异步评审 + TGIF 全员会</h3>
+      <p><b>真实做法：</b>写代码前先写设计文档，记录「考虑过哪些方案、为什么选这个、放弃了什么」，在团队内公开、评论异步进行，评论沉淀为决策记录；Google Cloud 要求每个变更逐人 approves 后才动手。1999 年起的 TGIF 全员会上，创始人现场回答任何员工问题（2019 年因规模与隐私问题改制——这是个反向教训：透明做大了会变表演）。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>写代码 / 写方案前先写 1 页「备选方案 A/B/C + 各自取舍」，再动手。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>任何超过 1 周的活，先写半页设计稿发群里，24 小时内收评论再开工；每周五 30 分钟老板公开答任何问题。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag toyota">丰田</span>A3 一页纸 + 根回し（会前一对一共识）</h3>
+      <p><b>真实做法：</b>A3 一张纸讲清八个板块：背景 / 现状（贴数据图表）/ 目标 / 根因（连问 5 个为什么）/ 对策 / 实施计划（每条带 owner + 日期）/ 效果确认 / 标准化。作者不会一次写完，而是通过 <b>根回し（nemawashi，给树根松土）</b>逐版迭代 v1→v5：会前带草稿找每个关键人一对一对齐、把反对意见消化掉，会上只做最终确认。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>遇到反复出现的问题，用一张纸写全 8 个栏目；写不下就说明还没想清楚。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>开周会前，owner 提前 1 天找每个参会人单独过一遍议题；客户投诉、流程出错都用同一张 A3 模板写，挂在墙上下次直接翻。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag toyota">丰田</span>看板 Kanban + 安灯 Andon + 反省 Hansei</h3>
+      <p><b>真实做法：</b>看板是「后工序拉动前工序」的可视化卡片——没有看板不领料、看板附在实物上、不接受不良品。安灯：任何工人发现异常可拉头顶的绳，黄灯亮起，组长在一个节拍（约 60 秒）内响应，处理不了就在下一个「固定停止位」停线。Hansei 反省会只问「哪一步可以做得更好」，不追究个人责任。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>用看板把任务分成 To Do / Doing / Blocked / Done，WIP 上限 = 同时在做 ≤3 件；卡住立刻写出来不硬扛。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>墙上贴「红黄绿」状态板，任何一线员工有权喊停一个错误订单；每月开一次「反省会」只讨论流程不骂人。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag huawei">华为</span>IPD 阶段门：DCP 投资决策 + TR 技术评审双轨</h3>
+      <p><b>真实做法：</b>集成产品开发（IPD）把产品切成概念 / 计划 / 开发 / 验证 / 发布 / 生命周期 6 个阶段，设 4 道投资决策闸（CDCP 立项 → PDCP 投钱 → ADCP 上市 → LDCP 生命周期）。<b>DCP 问「值不值得做」，TR 问「能不能做成」</b>，两者分开；DCP 不通过钱立刻停。LTC 则把线索到回款拉成端到端一条线，每个节点指定唯一 owner。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>给自己的项目设 3 道闸：要不要做 / 要不要加码 / 要不要上市；每道闸问一次「如果今天重新决定，我还会投吗」。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>超过 1 个月的项目设 3 个检查点（立项 / 投入 / 上线），过不了就砍，别因已投入就继续。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag byted">字节跳动</span>飞阅会 + RACI 决策权限表 + 1-on-1</h3>
+      <p><b>真实做法：</b>飞阅会——会前用飞书文档整理材料发链接，会议开始 15 分钟全员默读 + 评论，评论即议题，逐条达成共识后散会；工作文档默认四段：背景 / 目标 / 思路与过程 / 任务与排期。配套的 <b>RACI</b> 表把每个决策标成 R（执行）/ A（最终担责，每行只能一个）/ C（事前咨询）/ I（事后知会）。Andy Grove 的 <b>1-on-1</b>：经理与下属定期、由下属主导议程、至少 1 小时的一对一。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>每周日晚用在线文档写 4 段（背景 / 目标 / 做了什么 / 下周做什么）；找一个信任的同行每两周互相 1-on-1，你只问不评。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>列一张 RACI 表，把过去一个月吵架的 10 个决策点填进去，发现某行没有 A 或有两个 A 当场定下来；每个员工每两周 1 小时一对一，禁止在里面做 status report。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 决策机制 ===== -->
+  <section class="chap" id="ch4">
+    <div class="chap-head"><span class="chap-no">04</span><span class="chap-title">决策机制：信息怎么流、板谁来拍</span></div>
+    <p class="chap-lead">核心问题：怎么让决策建立在同一高分辨率上下文上、怎么给决策分类、怎么把板拍到离现场最近的人手里。</p>
+
+    <!-- 图 b：决策流程 -->
+    <figure class="fig">
+      <h4>图 b · Amazon「六页纸 → 静默阅读 → 辩论 → 决策」流程</h4>
+      <div class="cap">把「对着 PPT 过一遍」换成「先写清楚、再一起读、只讨论分歧」。</div>
+      <div class="flow">
+        <div class="step"><span class="st">步骤 1</span><b>写六页叙事 memo</b><p>禁 PPT；完整段落 + 信条（Tenets）+ 预判质疑的 FAQ。</p></div>
+        <div class="farr">→</div>
+        <div class="step"><span class="st">步骤 2</span><b>开场全员静默读</b><p>含 CEO 在内读 20–30 分钟，边读边在页边批注。</p></div>
+        <div class="farr">→</div>
+        <div class="step"><span class="st">步骤 3</span><b>逐段辩论</b><p>最资深者最后发言；只讨论分歧点，逻辑漏洞当场暴露。</p></div>
+        <div class="farr">→</div>
+        <div class="step"><span class="st">步骤 4</span><b>决策 + 行动项留痕</b><p>形成可追踪 action item，书面结论可搜索、可复盘。</p></div>
+      </div>
+      <div class="doors">
+        <div class="door oneway"><b>单向门（不可逆）——慢做</b><p>选错撤不回来：签长约、裁人、押全部积蓄。走深度分析、六页纸、委员会流程。</p></div>
+        <div class="door twoway"><b>双向门（可逆）——快做</b><p>选错能撤回：换 SKU、投一条广告、换客服话术。掌握约 70% 信息就拍板，尽量下放一线，错了快速回滚。</p></div>
+      </div>
+      <p class="chartnote">Bezos 2015 股东信提出单向 / 双向门模型，2016 年补充「多数决策掌握约 70% 想要的信息就该做了，等 90% 多半已经太慢；关键是擅长快速纠错」。</p>
+    </figure>
+
+    <div class="mech">
+      <h3><span class="tag toyota">丰田 / 华为</span>授权边界：让离炮火最近的人拍板</h3>
+      <p><b>真实做法：</b>华为把定价权、资源调用权授予一线「班长」，要求一线 24 小时内出方案。丰田把这条推到极致——<b>安灯绳 / 自働化（Jidoka）</b>：任何工位工人发现异常可拉绳，把「是否停线、是否往下流」的质量否决权直接交给一线工人。丰田内部估算：当场停线修正的成本约为终检才发现的 1%。</p>
+      <p><b>为什么有效：</b>信息会随层级上传而衰减失真，等总部拍板时现场已经变了；把否决权交给一线，异常才会在源头被拦住。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>把「什么事我自己就能定、什么事必须问别人」列成两栏清单贴出来，减少每次都请示的内耗。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>给一线明确的「叫停权」——客服 / 店员发现质量或客诉问题有权立刻暂停发货 / 下架；同时定好「叫停后多久必须复盘」。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag amazon">Amazon</span>异议与承诺仪式：Disagree and Commit</h3>
+      <p><b>真实做法：</b>Amazon 领导力准则「Have Backbone; Disagree and Commit」：不同意时有义务 respectful 地挑战，但决策一旦定了就 wholeheartedly 执行。Bezos 的话术：「我知道我们在这点上有分歧，但你愿意陪我赌一把吗？Disagree and commit？」前高管 John Rossman 观察到：员工学会了「反对上级反而对职业有利」。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>和搭档约定「吵到点上为止，定了就不许翻旧账」；各自把「我为什么反对」写一句留档，三个月后回看谁判断对。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>定方向后当众问一句「还有谁不同意？现在说」，说完按决议干；复盘时先回看当时的反对意见，而不是互相追责。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag netflix">Netflix / 字节</span>上下文驱动，而非控制（Context, Not Control）</h3>
+      <p><b>真实做法：</b>Netflix 2009 年《Culture Deck》（127 页）提出 Freedom & Responsibility：取消假期政策、取消报销审批、不设差旅上限，用「像成年人一样对待员工」换责任；配套 <b>Keeper Test</b>——管理者自问「如果这人要跳槽去对手，我会多努力挽留？」答案是否就给优厚补偿走人。字节把它比作「分布式计算」对「集中式计算」，靠飞书落地：任何人能看到任何人的 OKR 和汇报线。</p>
+      <p><b>为什么有效：</b>控制式管理的瓶颈是「决策必须流经老板」，公司一大就堵死；把上下文做透明，等于把决策能力复制给每个人。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>和合作者同步「我为什么这么想、全局目标是什么」，而不是只派活「你去做 X」。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>把经营目标、关键数据（哪怕一个简单看板）和决策规则告诉全员；定期自问 Keeper Test 做去留判断，而不是等出问题再炒。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag google">Google</span>高效团队的可测量条件：Project Aristotle</h3>
+      <p><b>真实做法：</b>Google 用两年研究 180 个团队、分析 250 项属性后，排出五个动态，按重要性：①<b>心理安全</b>（敢担人际风险、不怕被当傻子）、②可靠性（按时按质交付）、③结构与清晰（目标 / 角色 / 计划清楚）、④意义、⑤影响。结论是心理安全是压倒一切的第一变量，比成员资历、能力、人数都重要。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>每季度自评：我在这个团队里敢不敢说「我错了 / 我不懂」？不敢就先改这个，比换人换工具都管用。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>开会固定设「本周哪件事我判断错了」环节，老板先示范认错；把「可靠性」落成一句话——答应的事到期前一天主动报进度。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 05 人才与协作 ===== -->
+  <section class="chap" id="ch5">
+    <div class="chap-head"><span class="chap-no">05</span><span class="chap-title">人才与协作：怎么招人、怎么留人、怎么配权</span></div>
+    <p class="chap-lead">核心问题：怎么防止招聘标准越招越低、怎么用结构化打分代替第一印象、怎么主动做去留判断。</p>
+
+    <div class="mech">
+      <h3><span class="tag amazon">Amazon</span>Bar Raiser：跨部门面试官一票否决</h3>
+      <p><b>真实做法：</b>每个招聘 loop 强制加入一名「与用人团队无关、经过认证」的资深面试官。每人针对 2 条左右领导力原则做行为化提问——只问「你过去具体做过什么、怎么决策」，不问假设题。面试后每人提交书面反馈打分；在 debrief 会上，Bar Raiser 作为「公司标准的守门人」与用人经理共同决定，他认为达不到长期标准，即使团队想要也可拒掉。</p>
+      <p><b>为什么有效：</b>单靠用人经理招人，天然倾向「赶紧找到能干活的人」，标准会系统性下移；引入一个没有「立刻缺人」压力、只对公司水位负责的第三方，等于给招聘装了校准阀。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>找合伙人 / 外包时，永远拉一个「不想要这个人、只在乎质量」的第三方做最后把关，并提前说清「他的否决权我尊重」。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>把招聘标准写成 5–8 条可观察行为（而非学历头衔）；每个候选人至少 2 人独立书面打分；关键岗位硬性要求一名外部顾问参与终面。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag google">Google</span>招聘委员会 + 结构化面试 + 六档评分</h3>
+      <p><b>真实做法：</b>现场轮通常 4 场、每场约 45 分钟，覆盖通用认知能力、岗位知识、领导力、Googleyness 四个维度；每位面试官用标准化反馈表记录回答，给「Strong no hire → Strong hire」六档评分。所有反馈打成 packet，交给与候选人无交集的招聘委员会冷读，委员会做 hire/no-hire 建议——用人经理只有输入、不能推翻。People Analytics 还发现脑筋急转弯、GPA 与工作表现几乎不相关，于是正式废弃。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>重大选择（跳槽 / 投钱 / 合作）前，写一页纸把背景、正反证据、自己倾向讲清楚，分别问 2–3 个持不同立场的人，再自己综合。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>为每个岗位建一张评分 rubric（3–4 维度，每维 1–5 分并写清 3 分长什么样），2–3 人独立打分后开 15 分钟校准会；坚决不录「只有一个面试官特别想招」的人。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag netflix">Netflix</span>Keeper Test：主动做去留判断</h3>
+      <p><b>真实做法：</b>管理者每年对每个人跑一次：「如果他说要离职去竞争对手那里，我会多努力挽留？」答案是「不太会」，就坦诚沟通或给丰厚补偿请他离开。配套把薪酬锚定在市场顶薪、不用繁琐审批。最被误读的一句「合格的表现拿到丰厚遣散费」，本意不是冷酷，而是停止对「不再成长、团队已超越」的人做无效绩效管理。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>定期问自己：「如果客户 / 合作方要换掉我，我自己想不想被留下？」用来逼自己判断是否在原地踏步。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>每年对每个核心伙伴诚实地问这一句；把钱花在「留住最强的那两三个」上，而不是平均撒。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 06 管理工具与系统 ===== -->
+  <section class="chap" id="ch6">
+    <div class="chap-head"><span class="chap-no">06</span><span class="chap-title">管理工具与系统：把判断写进系统</span></div>
+    <p class="chap-lead">核心问题：大厂机制的共性不是「更先进的工具」，而是把判断标准、书面结论、可看的数字、可回滚的实验从个人脑子里搬到系统里。</p>
+
+    <div class="mech">
+      <h3><span class="tag amazon">Amazon</span>输入指标仪表盘 + WBR</h3>
+      <p><b>真实做法：</b>与其盯「销售额、满意度」这类滞后结果，不如找出能被团队直接影响的「输入指标（input metrics）」——如减少缺货、缩短配送时长、降低退货、提升客服首次解决率，放进每周 WBR 仪表盘，按红黄绿逐条过：哪个掉了、为什么、谁负责、下周动作。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>定 1 个北极星 + 3 个可直接控制的输入指标，每周看一次，别只看月底收入。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>仪表盘只放 5–7 个数，区分领先（询盘量、首次响应时长、交付准时率）与滞后（月营收、复购率）；每周 30 分钟只对掉红的指标讨论动作。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag byted">字节</span>飞书文档驱动的知识沉淀</h3>
+      <p><b>真实做法：</b>把「写下来」当工作默认形态——决策、方案、复盘都落在可多人实时协同、可搜索复用的云文档 / 知识库里。字节把 IM、云文档、多维表格、仪表盘、OKR 串在一个工作区，推崇「context not control」：把背景、数据、结论写成文档并 @相关人，让信息靠文档流动而非开会传话。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>建 3 个固定文件夹：「决策记录」「踩坑清单」「常用模板」，做完一件事当天花 5 分钟写一句结论 + 一句下次怎么做。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>建「项目主页 = 目标 + 数据仪表盘 + 会议纪要 + 待办」单页结构，新成员只看这一页就能接手。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag byted">字节 / Meta</span>A/B 实验闭环：用实验代替拍脑袋</h3>
+      <p><b>真实做法：</b>字节把 A/B 测试做成基础设施——据其副总裁杨震原公开分享，内部每天新增约 1500 个实验、服务 400 多项业务，用户分桶离线做好、线上按 5%/5% 分给基线组与实验组，准实时每小时看数据。Meta 同样把实验平台化（Ax 自适应实验平台），靠快速灰度 + 回滚支撑「快速行动」。一个最小可行增长团队约 3–5 人（产品 + 数据 + 开发）。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>别同时改三件事；任何重要调整先写一句假设，只改一个变量，跑够样本再下结论。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>广告 / 文案 / 定价至少两版随机各投一半，跑 7 天、每版几十个转化再决定；把结论记进「实验日志」，半年就有自己的因果库。</div>
+      </div>
+    </div>
+
+    <div class="mech">
+      <h3><span class="tag meta">Meta</span>快速发布与回滚工具链</h3>
+      <p><b>真实做法：</b>「快速行动」背后不是快而糙，而是一整套 CI（构建—静态分析—自动测试三层：Buck / Infer / MobileLab）、灰度发布和快速回滚工具，代码提交即自动跑；用工具把「质量门禁」自动化，而不是靠人 review 时的责任心。核心是：当测试和回滚足够便宜时，团队才敢小步快跑。</p>
+      <div class="takes">
+        <div class="take person"><span class="k">个人可借鉴</span>建「一键备份 / 回滚」习惯——改重要文件前先复制一份、发内容前先存草稿，任何改动 5 分钟内能退回去。</div>
+        <div class="take team"><span class="k">小团队可借鉴</span>上线改动先小流量灰度（如先发 10% 老客户），并提前写好「出问题怎么一键切回旧版」；把重复踩过的坑做成 checklist。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 07 跨公司对比矩阵 ===== -->
+  <section class="chap" id="matrix">
+    <div class="chap-head"><span class="chap-no">07</span><span class="chap-title">跨公司机制对比矩阵</span></div>
+    <p class="chap-lead">八家公司 × 六个维度。移动端可左右滑动查看完整表格。</p>
+    <div class="tblwrap">
+      <table class="matrix">
+        <colgroup>
+          <col style="width:14%"><col style="width:17.2%"><col style="width:17.2%"><col style="width:17.2%">
+          <col style="width:17.2%"><col style="width:17.2%"><col style="width:17.2%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>公司</th><th>组织设计</th><th>目标与绩效</th><th>流程与会议</th>
+            <th>决策与一线授权</th><th>招聘与人才</th><th>工具与系统</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="co">Amazon</td>
+            <td>双披萨小队（≤10人）+ 单线程负责人</td>
+            <td>六页 memo + PR/FAQ 立项；2016 弃强制排名，尾部约 10% 进 PIP</td>
+            <td>S-team 周会 4h，开场默读 20–30 分钟；WBR/MBR/QBR</td>
+            <td>单向门慢 / 双向门快，70% 信息即拍板；Disagree & Commit</td>
+            <td>Bar Raiser 跨部门面试官，可一票否决</td>
+            <td>输入指标仪表盘 + 客户痴迷指标</td></tr>
+          <tr><td class="co">Google</td>
+            <td>2011 按产品切 BU，高层约 15 人 L-team；薄管理（约 30 人/经理）</td>
+            <td>OKR（季度），校准会议统一标尺，绩效与晋升解耦</td>
+            <td>Design Doc 异步评论；TGIF 全员会（2019 改制）</td>
+            <td>Project Aristotle：心理安全为团队第一要素</td>
+            <td>招聘委员会冷读 packet + 四场结构化面试六档评分</td>
+            <td>People Analytics 量化人效，弃用 brainteaser</td></tr>
+          <tr><td class="co">华为</td>
+            <td>前端铁三角 AR/SR/FR + 后台重装旅；客户/产品/区域三维矩阵；行业军团</td>
+            <td>PBC 半年一评 A/B+/B/C/D；干部末位 10%、员工 5% 硬淘汰</td>
+            <td>IPD 六阶段四道 DCP 闸；LTC 线索到回款端到端</td>
+            <td>让听得见炮声的人呼唤炮火；一线班长握定价权，24h 出方案</td>
+            <td>干部 AT 集体决议 + 任期制，「在战壕里提拔」</td>
+            <td>LTC/IPD/IFS 全流程 IT 化，「数出一孔」数据平台</td></tr>
+          <tr><td class="co">丰田</td>
+            <td>现场为中心的小工位团队，标准作业</td>
+            <td>—（现场改善为主，非目标考较型）</td>
+            <td>A3 一页纸八板块；根回し会前一对一共识；看板拉动</td>
+            <td>任何工人可拉安灯绳停线，握质量否决权；现地现物</td>
+            <td>内部培养、师徒制，重一线现场判断</td>
+            <td>纸质看板 + 安灯灯柱 + 现场 SOP</td></tr>
+          <tr><td class="co">字节跳动</td>
+            <td>扁平网状小作战单元，靠飞书透明连接</td>
+            <td>飞书 OKR；2023 起双月改季度；OKR 分数只是绩效输入之一</td>
+            <td>飞阅会：会前发文档、开场 15 分钟默读+评论；四段式文档</td>
+            <td>Context not Control，目标全员可见可对齐，数据看板实时纠偏</td>
+            <td>数据 / 增长导向，A/B 思维选人</td>
+            <td>飞书文档/多维表格/OKR 一体化；每天约 1500 个 A/B 实验</td></tr>
+          <tr><td class="co">Netflix</td>
+            <td>极小总部、精干小团队，去管控层级</td>
+            <td>不打分、不做正式评审、不强制分布；持续反馈 + 年度 360</td>
+            <td>Culture Deck 成文准则，少开会</td>
+            <td>Freedom & Responsibility，取消审批，靠自律成年人</td>
+            <td>Keeper Test 主动去留 + 市场顶薪现金</td>
+            <td>少 KPI，靠人才密度和顶薪替代管控</td></tr>
+          <tr><td class="co">阿里巴巴</td>
+            <td>—</td>
+            <td>KPI + 价值观双轨；271/361 强制分布；业绩 50% + 价值观 50%</td>
+            <td>政委（HRBP）介入绩效校准</td>
+            <td>—</td>
+            <td>委员会 + 政委把关价值观，防「野路子」被提拔</td>
+            <td>3.25 及以下不涨薪不晋升</td></tr>
+          <tr><td class="co">Meta</td>
+            <td>—</td>
+            <td>—</td>
+            <td>强工程文化下的发布节奏</td>
+            <td>快速灰度 + 回滚，支撑快速行动</td>
+            <td>强工程文化面试 + 内推</td>
+            <td>CI（Buck/Infer/MobileLab）+ Ax 实验平台 + Fix Fast 性能门禁</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="chartnote">「—」表示该维度在所依据的研究底稿中未作为主要做法展开。本表仅为跨公司对照速查，细节以前述各节为准。</p>
+  </section>
+
+  <!-- ===== 08 路线图 ===== -->
+  <section class="chap" id="road">
+    <div class="chap-head"><span class="chap-no">08</span><span class="chap-title">借鉴路线图与别踩的坑</span></div>
+    <p class="chap-lead">按三种规模，各取最便宜、最高杠杆的几个动作落地。</p>
+    <div class="road">
+      <div class="roadcol r1">
+        <h5>个人（一个人）</h5>
+        <ol>
+          <li>每季度 1 个 O + 3 个 KR，0.6–0.7 算合格，不追 1.0。</li>
+          <li>并行项目砍到 ≤2 个，每件重要事只写一个主人。</li>
+          <li>做重要决定前先写一页 PR/FAQ 或「为什么这么做」，放一晚再定。</li>
+          <li>把报价单、模板、答疑库沉淀成自己的「后台资源池」。</li>
+          <li>给自己定「目标→奖励」小回路，奖励提前写下来。</li>
+        </ol>
+      </div>
+      <div class="roadcol r2">
+        <h5>小团队（3–10 人）</h5>
+        <ol>
+          <li>每个项目只设一个 owner，端到端全权负责，不搞委员会。</li>
+          <li>开会不做 PPT：会前发一页文档，开场 10–15 分钟默读。</li>
+          <li>每季度共享 1 份 OKR，分数不直接挂钩工资。</li>
+          <li>看板分 To Do/Doing/Blocked/Done，WIP 上限 ≤3。</li>
+          <li>写一张 RACI 表，把过去吵架的决策点填进去定 A。</li>
+        </ol>
+      </div>
+      <div class="roadcol r3">
+        <h5>小生意</h5>
+        <ol>
+          <li>仪表盘只放 5–7 个数，区分领先指标（询盘/准时率）与滞后指标（营收）。</li>
+          <li>给一线「叫停权」：发现质量/客诉问题可立刻暂停发货下架。</li>
+          <li>可逆的尝试一线自己拍，不可逆的（签长约/压库存）才升级。</li>
+          <li>招聘写 5–8 条可观察标准，关键岗拉一个外部人把关。</li>
+          <li>广告/文案/定价两版各投一半，跑 7 天再定，结论记实验日志。</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="pit" style="margin-top:24px">
+      <h4>别踩的坑</h4>
+      <ul>
+        <li><b>把 OKR 分数直接挂钩奖金</b>——下季度所有人都会把目标往低了写，立刻退化成讨价还价的 KPI。</li>
+        <li><b>5 人以下硬凑 271 强制分布</b>——凑不出合理比例，硬凑就是制造对立和内耗。</li>
+        <li><b>事事请示、事事升级</b>——把双向门也套上慢流程，是小组织变慢的主因。</li>
+        <li><b>照搬 Netflix「顶薪 + 无管控」</b>——前提是人才密度极高 + 现金牛，普通团队学不来。</li>
+        <li><b>机械固定复盘频率</b>——不随业务成熟度调，成熟业务双月复盘就是「为改而改」。</li>
+        <li><b>没有回滚能力却想快速试错</b>——改一个东西要等一周人工验证，就别学 Meta「move fast」。</li>
+        <li><b>靠「对着 PPT 过一遍」做决策</b>——要点式幻灯片掩盖逻辑漏洞，逻辑要写进成段文档才会暴露。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 09 来源附录 ===== -->
+  <section class="chap" id="src">
+    <div class="chap-head"><span class="chap-no">09</span><span class="chap-title">来源附录</span></div>
+    <p class="chap-lead">本报告全部事实与数字来自以下研究底稿所引来源。<span class="badge ok">已查证</span>＝有公开书籍 / 官方文档 / 一手高管访谈可核；<span class="badge part">一方称述</span>＝二手分析或匿名爆料。</p>
+    <ul class="src" style="margin-top:14px">
+      <li><span class="badge ok">已查证</span>Colin Bryar &amp; Bill Carr《Working Backwards》(2021)——六页纸、PR/FAQ、S-team、双披萨小队、STL。</li>
+      <li><span class="badge ok">已查证</span>Bezos 2015/2016 股东信（aboutamazon.com）；Andy Jassy 2024 股东信；AWS《Elements of Amazon's Day 1 Culture》——单向/双向门、70% 信息。</li>
+      <li><span class="badge ok">已查证</span>Amazon 官方《What is an Amazon bar raiser?》https://www.aboutamazon.com/news/workplace/amazon-bar-raiser ；《How Amazon hires》https://www.aboutamazon.eu/news/working-at-amazon/how-amazon-hires 。</li>
+      <li><span class="badge ok">已查证</span>Amazon 官方《An insider look at Amazon's culture and processes》https://www.aboutamazon.com/news/workplace/an-insider-look-at-amazons-culture-and-processes ；领导力原则 PDF https://assets.aboutamazon.com/45/5c/57a07ee347fdb61383b530843dfe/amazon-leadership-principles-02162021d.pdf 。</li>
+      <li><span class="badge ok">已查证</span>Google re:Work《Aristotle findings》；NYT Charles Duhigg 报道——Project Aristotle 五要素。</li>
+      <li><span class="badge ok">已查证</span>HBR《How Google Sold Its Engineers on Management》(2013)——薄管理层级；Search Engine Land / Silicon Republic 2011 reorg 报道。</li>
+      <li><span class="badge ok">已查证</span>Google 官方招聘页 https://careers.google.cn/how-we-hire/decide/ ；IGotAnOffer 六档评分拆解 https://igotanoffer.com/blogs/tech/google-interview-process ；《Design Docs at Google》官方 PDF。</li>
+      <li><span class="badge ok">已查证</span>John Doerr《Measure What Matters》；Andy Grove《High Output Management》(1983)——OKR 70% 原则、1-on-1。</li>
+      <li><span class="badge ok">已查证</span>Reed Hastings &amp; Erin Meyer《No Rules Rules》(2020)；Patty McCord《Powerful》(2018)；Netflix Culture Deck 要点 https://www.stratrix.com/vault/netflix-culture-deck-strategy ；书摘 https://startupbooks.com/no-rules-rules 。</li>
+      <li><span class="badge ok">已查证</span>丰田全球官网 TPS https://global.toyota/en/company/vision-and-philosophy/production-system/ ；大野耐一《Toyota Production System》(1988)；ASQ《A3 Report》；Toyota e-Learning BCR 教材——A3、根回し、安灯；安灯机制 https://www.teepchina.com/en/andon-2026/ 。</li>
+      <li><span class="badge ok">已查证</span>华为 2009/2013/2014 年年报、2015 新年献词、任正非 2020 讲话——LTC、铁三角、重装旅、三维矩阵、PBC 末位淘汰、AT 决议。</li>
+      <li><span class="badge ok">已查证</span>证券时报 / 界面《字节跳动放慢节奏：双月 OKR 改季度》(2023.2)；飞书官方《飞阅会》最佳实践、飞书 OKR 行动指南 https://www.feishu.cn/product/docs 。</li>
+      <li><span class="badge ok">已查证</span>Meta Engineering《Rapid release at massive scale》https://engineering.fb.com/2017/08/31/web/rapid-release-at-massive-scale/ ；《Fix Fast》https://engineering.fb.com/2021/02/17/developer-tools/fix-fast/ ；《MobileLab》https://engineering.fb.com/2018/10/19/android/mobilelab/ ；Ax 平台 https://engineering.fb.com/2025/11/18/open-source/efficient-optimization-ax-open-platform-adaptive-experimentation/ 。</li>
+      <li><span class="badge part">一方称述</span>字节杨震原《A/B 测试不是万能的》https://www.volcengine.com/docs/6316/68798 、《提升业务科学决策》https://www.volcengine.com/docs/6316/68808 ；字节分桶原理 https://www.bytedance.com/zh/news/5e478d90085243ad16f78ffb 。</li>
+      <li><span class="badge part">一方称述</span>虎嗅《复盘谷歌 OKR 得失与绩效新方案》；经济观察网《阿里 CPO 童文红谈绩效考核制》；John Rossman《The Amazon Way》；Steven Levy《In the Plex》；36氪《OKR 不 OK 了》。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    组织机制解剖研究简报 · 内容取自 4 份研究底稿（组织设计与决策 / 目标与绩效 / 流程与会议 / 管理工具与人才），已按主题去重归位。所有公司做法、年份与数字均来自上述来源，未做臆造；示意结构图仅作机制说明，非官方架构图。
+  </footer>
+</div>
+
+<script>
+(function(){
+  function init(){
+    if(typeof echarts === 'undefined'){
+      var f=document.createElement('div');
+      f.style.cssText='padding:18px;color:#71808A;font-size:13px';
+      f.textContent='图表库未加载，请联网后刷新查看。';
+      ['chart-cadence','chart-dist'].forEach(function(id){
+        var el=document.getElementById(id); if(el){el.innerHTML='';el.appendChild(f.cloneNode(true));}
+      });
+      return;
+    }
+    var ink='#1B2A32', muted='#71808A', line='#D9D6CB';
+    var baseGrid={left:8,right:40,top:24,bottom:8,containLabel:true};
+    var baseAxis={axisLine:{lineStyle:{color:line}},axisLabel:{color:ink,fontSize:12},splitLine:{lineStyle:{color:'#ECEAE2'}}};
+
+    var c1=document.getElementById('chart-cadence');
+    if(c1){
+      var ch1=echarts.init(c1);
+      ch1.setOption({
+        grid:baseGrid,
+        tooltip:{trigger:'axis',triggerOn:'click',renderMode:'richText',confine:true,axisPointer:{type:'shadow'}},
+        xAxis:{type:'value',name:'月',max:14,axisLabel:{color:muted,fontSize:11},splitLine:{lineStyle:{color:'#ECEAE2'}}},
+        yAxis:{type:'category',inverse:true,data:['字节(2023前双月)','字节(2023起季度)','Google(季度定+周跟踪)','华为(半年PBC)','Amazon(年度规划+周会)','阿里(季度跟踪+年度绩效)'],axisLabel:{color:ink,fontSize:12},axisLine:{lineStyle:{color:line}}},
+        series:[{type:'bar',barWidth:16,itemStyle:{color:'#2E5A6B'},
+          label:{show:true,position:'right',color:ink,fontSize:12,formatter:'{c} 个月'},
+          data:[2,3,3,6,12,12]}]
+      });
+      window.addEventListener('resize',function(){ch1.resize();});
+    }
+
+    var c2=document.getElementById('chart-dist');
+    if(c2){
+      var ch2=echarts.init(c2);
+      ch2.setOption({
+        grid:baseGrid,
+        tooltip:{trigger:'axis',triggerOn:'click',renderMode:'richText',confine:true,axisPointer:{type:'shadow'}},
+        legend:{bottom:0,textStyle:{color:ink,fontSize:12},itemWidth:14,itemHeight:10},
+        xAxis:{type:'value',name:'占团队比例(%)',max:100,axisLabel:{color:muted,fontSize:11},splitLine:{lineStyle:{color:'#ECEAE2'}}},
+        yAxis:{type:'category',inverse:true,data:['Netflix','Amazon','华为(干部口径)','阿里361'],axisLabel:{color:ink,fontSize:12},axisLine:{lineStyle:{color:line}}},
+        series:[
+          {name:'高绩效',type:'bar',stack:'t',barWidth:18,itemStyle:{color:'#1F7A5C'},data:[0,0,0,30]},
+          {name:'合格',type:'bar',stack:'t',itemStyle:{color:'#B9C4C9'},data:[0,90,90,60]},
+          {name:'低端/处理',type:'bar',stack:'t',itemStyle:{color:'#C0392A'},
+            label:{show:true,position:'inside',color:'#fff',fontSize:11,formatter:function(p){return p.value>0?p.value+'%':'';}},
+            data:[0,10,10,10]}
+        ]
+      });
+      window.addEventListener('resize',function(){ch2.resize();});
+    }
+  }
+  if(document.readyState!=='loading'){init();}else{document.addEventListener('DOMContentLoaded',init);}
+})();
+</script>
+</div>
+</body>
+</html>

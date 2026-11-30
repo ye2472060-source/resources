@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亚马逊选品分析策略白皮书</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='19' rx='3' fill='%23E0701A'/%3E%3Cpath d='M10 13h12M10 17h12M10 21h7' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --paper:#F4F6F8;
+  --surface:#FFFFFF;
+  --ink:#17263A;
+  --ink-2:#46586D;
+  --ink-3:#7C8BA0;
+  --line:#E1E6ED;
+  --line-2:#CBD3DD;
+  --accent:#E0701A;
+  --accent-deep:#B9550F;
+  --accent-soft:#FBEBDD;
+  --teal:#1F6F8B;
+  --teal-soft:#E3EFF4;
+  --green:#2E7D5B;
+  --green-soft:#E6F1EC;
+  --red:#B93A32;
+  --red-soft:#F8E9E7;
+  --amber:#B97A14;
+  --amber-soft:#F7EFDF;
+  --navy:#13263C;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(23,38,58,.05),0 8px 24px rgba(23,38,58,.06);
+  --serif:"Noto Serif SC",Georgia,"Songti SC","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.75;font-size:15.5px}
+::selection{background:var(--accent-soft)}
+img,svg{max-width:100%;vertical-align:middle}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:0 0 .9em}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.35;font-weight:700}
+ul,ol{padding-left:1.4em;margin:0 0 1em}
+li{margin-bottom:.35em}
+strong{font-weight:700}
+.small{font-size:.85em;color:var(--ink-3)}
+.tnum{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+
+/* ============ 布局骨架 ============ */
+.layout{display:grid;grid-template-columns:276px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.sidebar{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:26px 20px 60px 30px;border-right:1px solid var(--line);background:var(--paper)}
+.main{min-width:0;padding:0 44px 90px}
+.content{max-width:900px;margin:0 auto}
+
+/* ============ 侧边目录 ============ */
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.brand-mark{width:38px;height:38px;border-radius:9px;background:var(--accent);display:grid;place-items:center;flex:none}
+.brand-mark svg{width:22px;height:22px}
+.brand-name{font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.3}
+.brand-name small{display:block;font-family:var(--sans);font-weight:400;color:var(--ink-3);font-size:11px;letter-spacing:.08em}
+.toc-title{font-size:11px;letter-spacing:.14em;color:var(--ink-3);margin:0 0 10px;font-weight:500}
+.toc{list-style:none;margin:0;padding:0;border-left:1px solid var(--line-2)}
+.toc li{margin:0}
+.toc a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--ink-2);font-size:13.5px;line-height:1.45}
+.toc a:hover{color:var(--accent-deep);text-decoration:none}
+.toc a.on{color:var(--accent-deep);border-left-color:var(--accent);font-weight:700}
+.toc .toc-sub{padding-left:26px;font-size:12.5px;color:var(--ink-3)}
+.side-foot{margin-top:26px;font-size:11.5px;color:var(--ink-3);line-height:1.7}
+.side-foot .chip{display:inline-block;border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;margin:0 6px 6px 0;font-size:11px}
+
+/* ============ 封面 ============ */
+.cover{padding:64px 0 36px;border-bottom:3px solid var(--ink)}
+.cover .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.16em;color:var(--accent-deep);font-weight:700;margin-bottom:18px}
+.cover .kicker::before{content:"";width:26px;height:2px;background:var(--accent)}
+.cover h1{font-size:42px;line-height:1.2;font-weight:900;letter-spacing:.01em;margin-bottom:14px}
+.cover h1 .amp{color:var(--accent)}
+.cover .sub{font-size:17px;color:var(--ink-2);max-width:640px;margin-bottom:26px}
+.cover-meta{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:13px;color:var(--ink-2);margin-bottom:30px}
+.cover-meta b{font-weight:700;color:var(--ink)}
+.workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 6px}
+.wf-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;box-shadow:var(--shadow)}
+.wf-card .num{font-family:var(--serif);font-weight:900;color:var(--accent);font-size:22px;display:block;line-height:1}
+.wf-card h3{font-size:14.5px;margin:8px 0 4px}
+.wf-card p{font-size:12.5px;color:var(--ink-2);margin:0;line-height:1.6}
+.cover-note{margin-top:26px;font-size:12.5px;color:var(--ink-3);border-top:1px dashed var(--line-2);padding-top:12px}
+
+/* ============ 章节 ============ */
+section.chapter{padding:46px 0 14px;border-bottom:1px solid var(--line)}
+.ch-head{display:flex;align-items:baseline;gap:16px;margin-bottom:22px;scroll-margin-top:24px}
+.ch-num{font-family:var(--serif);font-weight:900;font-size:15px;color:var(--accent);letter-spacing:.1em;flex:none;padding-top:.2em}
+.ch-title{font-size:27px;font-weight:900}
+.ch-lead{font-size:15.5px;color:var(--ink-2);max-width:760px;margin:-6px 0 24px 47px}
+h3.sub-h{font-size:18.5px;font-weight:700;margin:30px 0 10px;padding-left:12px;border-left:3px solid var(--accent)}
+h4.mini-h{font-size:15px;font-weight:700;margin:20px 0 8px;color:var(--ink)}
+
+/* ============ 组件 ============ */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.card.accent{border-left:3px solid var(--accent)}
+.card.teal{border-left:3px solid var(--teal)}
+.card.green{border-left:3px solid var(--green)}
+.card.red{border-left:3px solid var(--red)}
+.card .card-t{font-family:var(--serif);font-weight:700;font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.tag.g{background:var(--green-soft);color:var(--green)}
+.tag.o{background:var(--accent-soft);color:var(--accent-deep)}
+.tag.r{background:var(--red-soft);color:var(--red)}
+.tag.b{background:var(--teal-soft);color:var(--teal)}
+.tag.y{background:var(--amber-soft);color:var(--amber)}
+.callout{display:flex;gap:12px;background:var(--teal-soft);border:1px solid #CBE1EA;border-radius:var(--radius);padding:14px 16px;margin:16px 0;font-size:13.5px}
+.callout.warn{background:var(--amber-soft);border-color:#EAD9B8}
+.callout.danger{background:var(--red-soft);border-color:#EDCFCC}
+.callout .ico{flex:none;width:18px;height:18px;margin-top:2px}
+.callout b{color:var(--ink)}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pill{border:1px solid var(--line-2);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--ink-2);background:var(--surface)}
+
+/* ============ 表格 ============ */
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+thead th{background:#EEF1F5;color:var(--ink);font-weight:700;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6;color:var(--ink-2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#F8FAFC}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.center,th.center{text-align:center}
+
+/* ============ 图表 ============ */
+.chart-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 6px;margin:16px 0;box-shadow:var(--shadow)}
+.chart-box .chart-t{font-family:var(--serif);font-weight:700;font-size:14.5px;padding:2px 6px 0}
+.chart-box .chart-src{font-size:11.5px;color:var(--ink-3);padding:2px 6px 10px}
+.chart{width:100%;height:340px}
+.chart.tall{height:380px}
+.chart.short{height:280px}
+
+/* ============ 步骤流 ============ */
+.stepflow{position:relative;margin:20px 0 10px;padding-left:0}
+.stepflow .step{position:relative;padding:0 0 26px 46px}
+.stepflow .step::before{content:"";position:absolute;left:15px;top:34px;bottom:0;width:2px;background:var(--line-2)}
+.stepflow .step:last-child::before{display:none}
+.stepflow .dot{position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(224,112,26,.35)}
+.stepflow .step-body{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow)}
+.stepflow .step-body h4{margin-bottom:6px}
+.step-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-3);margin-bottom:6px}
+.step-meta b{color:var(--teal);font-weight:700}
+
+/* ============ 时间轴 ============ */
+.timeline{display:grid;grid-template-columns:92px 24px 1fr;gap:0;margin:20px 0}
+.tl-row{display:contents}
+.tl-time{padding:0 12px 0 0;text-align:right;font-size:12.5px;color:var(--ink-2);font-weight:700;padding-top:2px;font-variant-numeric:tabular-nums}
+.tl-axis{position:relative;display:grid;justify-items:center}
+.tl-axis::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line-2)}
+.tl-dot{position:relative;z-index:1;width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid var(--paper);justify-self:center;align-self:start;margin-top:5px}
+.tl-content{padding:0 0 26px 16px}
+.tl-content b{font-size:13.5px}
+.tl-content p{font-size:12.5px;color:var(--ink-2);margin:2px 0 0;line-height:1.6}
+
+/* ============ 清单 ============ */
+.checklist{list-style:none;padding:0;margin:0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:var(--surface);font-size:13.5px}
+.checklist input{width:17px;height:17px;margin-top:3px;accent-color:var(--accent);flex:none;cursor:pointer}
+.checklist li.done{background:var(--green-soft);border-color:#C4DCCF;color:var(--ink-2)}
+.checklist li.done .ck-text{text-decoration:line-through;color:var(--ink-3)}
+.ck-text b{color:var(--ink)}
+
+/* ============ 打分计算器 ============ */
+.calc{background:var(--navy);color:#EAF0F7;border-radius:14px;padding:24px 24px 20px;margin:20px 0;box-shadow:var(--shadow)}
+.calc h3{color:#fff;font-size:18px;margin-bottom:4px}
+.calc .calc-sub{font-size:12.5px;color:#9FB0C4;margin-bottom:18px}
+.calc-row{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.calc-row label{font-size:13.5px;font-weight:500}
+.calc-row output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
+.calc-row .w{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.calc-row .w input{width:52px;text-align:right;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:6px;padding:3px 6px;font-size:12.5px}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--fill,50%),rgba(255,255,255,.18) var(--fill,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:pointer}
+.calc-result{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:18px}
+.calc-score{font-family:var(--serif);font-weight:900;font-size:52px;line-height:1;color:#fff}
+.calc-score small{font-size:14px;color:#9FB0C4;font-weight:500}
+.calc-verdict{font-size:13.5px;color:#DCE6F0}
+.calc-verdict .v-tier{font-size:16px;font-weight:700;color:#fff;display:block;margin-bottom:4px}
+.calc-btns{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#EAF0F7;border-radius:8px;padding:5px 14px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.solid:hover{background:var(--accent-deep)}
+
+/* ============ 页脚与打印 ============ */
+.foot{margin-top:54px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+.src-item{font-size:12.5px;color:var(--ink-2);margin-bottom:7px;word-break:break-all}
+.src-item .n{color:var(--accent-deep);font-weight:700;font-family:var(--mono);font-size:11px}
+.fn{font-size:11px;color:var(--ink-3);vertical-align:super}
+.backtop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;border:none;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(19,38,60,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.backtop.show{opacity:1;pointer-events:auto}
+.backtop:hover{background:var(--accent-deep)}
+.mobile-toc{display:none}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:0 20px 70px}
+  .mobile-toc{display:block;margin:22px 0 6px}
+  .mobile-toc details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+  .mobile-toc summary{font-weight:700;cursor:pointer;font-size:14px}
+  .mobile-toc ol{margin:10px 0 0;padding-left:20px;font-size:13px}
+  .workflow{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .cover h1{font-size:32px}
+  .ch-title{font-size:22px}
+  .ch-lead{margin-left:0}
+  .calc-row{grid-template-columns:1fr;gap:6px}
+  .calc-row .w{justify-content:flex-start}
+  .calc-result{grid-template-columns:1fr;gap:10px}
+  .timeline{grid-template-columns:70px 20px 1fr}
+}
+@media (max-width:480px){
+  body{font-size:15px}
+  .main{padding:0 14px 60px}
+  .workflow{grid-template-columns:1fr}
+  .chart{height:300px}
+  .stepflow .step{padding-left:40px}
+  .stepflow .dot{width:28px;height:28px;font-size:12px}
+  .stepflow .step::before{left:13px}
+  .timeline{grid-template-columns:58px 18px 1fr}
+  .tl-time{font-size:11px}
+}
+@media (max-width:640px){
+  .card p{font-size:14px !important}
+  .grid-2 .card, .grid-3 .card{font-size:13.5px}
+  .wf-card p{font-size:14px !important}
+  .cover-meta{font-size:14px}
+  .cover-note{font-size:13px}
+  table{font-size:13px}
+  .checklist li{font-size:14px;padding:10px 12px}
+  .checklist input{width:24px;height:24px;margin-top:2px}
+  .calc-row label{font-size:14px}
+  .calc-row .w input{font-size:16px}
+  input[type=number]{font-size:16px !important}
+  .btn{padding:11px 18px;font-size:14px}
+  .tl-content p{font-size:12.5px}
+  .src-item{font-size:12.5px}
+  .stepflow .step-body p,.stepflow .step-body li{font-size:13.5px}
+}
+@media print{
+  .sidebar,.backtop,.mobile-toc{display:none}
+  .layout{display:block}
+  .main{padding:0}
+  .chapter{page-break-inside:avoid}
+  body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="backtop" href="#top" aria-label="返回顶部" title="返回顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+
+<div class="layout" id="top">
+
+<!-- ==================== 侧边目录 ==================== -->
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#fff" stroke-width="1.8"/><path d="M3 9h18M9 5v14" stroke="#fff" stroke-width="1.8"/></svg></span>
+    <span class="brand-name">亚马逊选品分析策略白皮书<small>品类优劣 · 趋势发现</small></span>
+  </div>
+  <p class="toc-title">目 录</p>
+  <ul class="toc">
+    <li><a href="#ch0" class="toc-link">导读 · 如何使用本白皮书</a></li>
+    <li><a href="#ch1" class="toc-link">01 选品底层逻辑</a></li>
+    <li><a href="#ch2" class="toc-link">02 品类机会扫描</a></li>
+    <li><a href="#ch3" class="toc-link">03 品类五维分析模型</a></li>
+    <li><a href="#ch4" class="toc-link">04 数据化分析操作手册</a></li>
+    <li><a href="#ch5" class="toc-link">05 趋势发现方法论</a></li>
+    <li><a href="#ch6" class="toc-link">06 决策、验证与资金测算</a></li>
+    <li><a href="#ch7" class="toc-link">07 风险与合规避坑</a></li>
+    <li><a href="#app" class="toc-link">附录 · 模板与速查</a></li>
+    <li><a href="#src" class="toc-link toc-sub">参考来源</a></li>
+    <li><a href="#disc" class="toc-link toc-sub">口径与声明</a></li>
+  </ul>
+  <div class="side-foot">
+    <span class="chip">适用：美国站 / 欧洲站</span>
+    <span class="chip">角色：中级运营</span>
+    <span class="chip">版本：V1.0</span>
+    <br>编制日期：2026-10-04
+  </div>
+</aside>
+
+<!-- ==================== 正文 ==================== -->
+<main class="main">
+<div class="content">
+
+<!-- ==================== 封面 ==================== -->
+<header class="cover">
+  <div class="kicker">AMAZON PRODUCT SELECTION WHITEPAPER</div>
+  <h1>亚马逊选品分析策略白皮书</h1>
+  <p class="sub">一套让运营像「中级操盘手」一样照着做的品类分析流程：判断品类优劣、量化五维评分、识别真伪趋势、给出可复算的决策依据。</p>
+  <div class="cover-meta">
+    <span>版本：<b>V1.0</b></span>
+    <span>更新：<b>2026-10-04</b></span>
+    <span>适用市场：<b>美国站为主，欧洲站可类推</b></span>
+    <span>目标读者：<b>亚马逊运营、选品岗、创业者</b></span>
+  </div>
+  <div class="workflow">
+    <div class="wf-card"><span class="num">1</span><h3>扫描</h3><p>六条渠道建立候选品类池，粗筛五问快速淘汰，10 分钟出第一轮清单。</p></div>
+    <div class="wf-card"><span class="num">2</span><h3>分析</h3><p>五维模型（需求/竞争/利润/壁垒/供应链）打分加权，用打分卡统一口径。</p></div>
+    <div class="wf-card"><span class="num">3</span><h3>验证</h3><p>数据手册逐项核算，MVP 小批量验证，30–60 天看真实转化。</p></div>
+    <div class="wf-card"><span class="num">4</span><h3>决策</h3><p>四象限定位 + 决策清单，产出《品类分析报告》并给出明确的进/退结论。</p></div>
+  </div>
+  <p class="cover-note">本文为方法论白皮书：涉及金额、费率、榜单数据均为「示例」或「截至编制日期的公开信息」，实际操作请以卖家后台、亚马逊官方费率表与所选工具的实时数据为准。</p>
+</header>
+
+<!-- 移动端目录 -->
+<nav class="mobile-toc">
+  <details>
+    <summary>目录</summary>
+    <ol>
+      <li><a href="#ch0">导读 · 如何使用本白皮书</a></li>
+      <li><a href="#ch1">01 选品底层逻辑</a></li>
+      <li><a href="#ch2">02 品类机会扫描</a></li>
+      <li><a href="#ch3">03 品类五维分析模型</a></li>
+      <li><a href="#ch4">04 数据化分析操作手册</a></li>
+      <li><a href="#ch5">05 趋势发现方法论</a></li>
+      <li><a href="#ch6">06 决策、验证与资金测算</a></li>
+      <li><a href="#ch7">07 风险与合规避坑</a></li>
+      <li><a href="#app">附录 · 模板与速查</a></li>
+      <li><a href="#src">参考来源</a></li>
+    </ol>
+  </details>
+</nav>
+
+<!-- ==================== 导读 ==================== -->
+<section class="chapter" id="ch0">
+  <div class="ch-head"><span class="ch-num">导读</span><h2 class="ch-title">如何使用本白皮书</h2></div>
+  <p class="ch-lead">这份白皮书不是「知识介绍」，而是一套可执行的工作流。你的任务不是读完，而是拿着一个真实品类走完一遍。</p>
+
+  <h3 class="sub-h">角色定位：中级运营的分析标准</h3>
+  <p>「中级运营」与初级运营最大的区别，不是会看更多数据，而是<b>每一个判断都有出处、可复算、可被追问</b>。本白皮书围绕三条标准设计：</p>
+  <ul>
+    <li><strong>有数据</strong>：每个维度至少给出 1 个可量化的指标和 1 个判断阈值，不靠「感觉这个市场不错」；</li>
+    <li><strong>有动作</strong>：每章结束都对应一个可交付物（候选池清单、五维打分卡、品类分析报告）；</li>
+    <li><strong>有边界</strong>：明确哪些判断属于「已查证事实」，哪些属于「运营经验值」，哪些需要你用自己的账号数据复核。</li>
+  </ul>
+
+  <h3 class="sub-h">分析的三层递进</h3>
+  <div class="card teal">
+    <div class="card-t">品类层（本白皮书覆盖） → 产品层 → 变体/关键词层</div>
+    <p style="margin:0">先选对<b>赛道</b>（品类），再选<b>赛马</b>（具体产品），最后优化<b>骑法</b>（变体与关键词）。多数失败选品的根因在品类层——赛道本身拥挤、利润被费用结构吃掉，产品做得再好也救不回来。本白皮书聚焦第一层，并在第 4 章给出与第二、三层衔接的验证动作。</p>
+  </div>
+
+  <h3 class="sub-h">建议的使用节奏</h3>
+  <table class="tbl-wrap" style="table-layout:fixed">
+    <colgroup><col style="width:18%"><col style="width:30%"><col style="width:26%"><col style="width:26%"></colgroup>
+    <thead><tr><th>阶段</th><th>章节</th><th>耗时（首次）</th><th>产出</th></tr></thead>
+    <tbody>
+      <tr><td>建立认知</td><td>第 1–2 章</td><td>1–2 小时</td><td>候选品类池（20–50 个）</td></tr>
+      <tr><td>量化分析</td><td>第 3–4 章</td><td>每个品类 2–4 小时</td><td>五维打分卡 + 数据底稿</td></tr>
+      <tr><td>趋势与决策</td><td>第 5–6 章</td><td>半天</td><td>品类分析报告 + 进/退结论</td></tr>
+      <tr><td>风控收尾</td><td>第 7 章</td><td>30 分钟</td><td>风险自查清单</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><div><b>关于文中数字的约定：</b>标注「示例」的数字是教学用假设值，用于演示计算过程；标注「官方/截至 2026-10」的数字来自亚马逊官方或公开报道，已附来源；其余为行业通行经验值（如 BSR 换算系数），不同工具口径不同，务必用你自己的工具校准。</div></div>
+</section>
+
+<!-- ==================== 01 选品底层逻辑 ==================== -->
+<section class="chapter" id="ch1">
+  <div class="ch-head"><span class="ch-num">01</span><h2 class="ch-title">选品底层逻辑</h2></div>
+  <p class="ch-lead">选品决定生意的上限：流量、转化、利润三大杠杆里，只有选品是「上线前」就能基本确定的变量。</p>
+
+  <h3 class="sub-h">1.1 为什么选品是运营的第一课</h3>
+  <p>亚马逊单品的生命周期通常遵循：<b>上架 → 冷启动 → 增长 → 稳定 → 衰退</b>。运营能优化的空间（关键词、广告、Listing、评论）全部建立在一个前提下：<b>这个产品本身被市场需要、且有钱可赚</b>。用公式拆解：</p>
+  <div class="card accent">
+    <div class="card-t">单品利润模型（选品阶段就要算）</div>
+    <p style="font-family:var(--mono);font-size:13.5px;margin:0">净利润 = 销量 ×（售价 − 采购成本 − 头程 − FBA配送费 − 佣金 − 广告 − 退货损失 − 其他杂费）</p>
+  </div>
+  <p>选品阶段的核心任务，就是在上架前把公式右侧的每一项都<b>估算到 ±20% 以内</b>，并把「销量」背后的<b>需求真实性</b>验证到六成以上把握。本白皮书后面所有步骤都在为这两个目标服务。</p>
+
+  <h3 class="sub-h">1.2 三个基本盘：机会 = 需求 ∩ 竞争 ∩ 资源</h3>
+  <p>任何「好品类」的判断都逃不出三个圈的交集。只看需求会掉进红海，只看竞争会错过市场，只看资源会被供应商绑架。</p>
+  <div class="card">
+    <svg viewBox="0 0 720 240" style="width:100%;height:auto" role="img" aria-label="需求、竞争、资源三圈交集示意">
+      <circle cx="240" cy="122" r="92" fill="#FBEBDD" stroke="#E0701A" stroke-width="2"/>
+      <circle cx="360" cy="122" r="92" fill="#E3EFF4" stroke="#1F6F8B" stroke-width="2" fill-opacity=".85"/>
+      <circle cx="300" cy="78" r="92" fill="#E6F1EC" stroke="#2E7D5B" stroke-width="2" fill-opacity=".85"/>
+      <text x="182" y="170" font-size="15" fill="#B9550F" font-weight="700" text-anchor="middle" font-family="Noto Sans SC,sans-serif">市场需求</text>
+      <text x="417" y="170" font-size="15" fill="#1F6F8B" font-weight="700" text-anchor="middle" font-family="Noto Sans SC,sans-serif">竞争结构</text>
+      <text x="300" y="42" font-size="15" fill="#2E7D5B" font-weight="700" text-anchor="middle" font-family="Noto Sans SC,sans-serif">自身资源</text>
+      <text x="300" y="120" font-size="17" fill="#17263A" font-weight="900" text-anchor="middle" font-family="Noto Serif SC,serif">机会</text>
+      <text x="120" y="30" font-size="11.5" fill="#7C8BA0" font-family="Noto Sans SC,sans-serif">只看需求 → 红海</text>
+      <text x="570" y="210" font-size="11.5" fill="#7C8BA0" font-family="Noto Sans SC,sans-serif">只看竞争 → 错失市场</text>
+      <text x="600" y="30" font-size="11.5" fill="#7C8BA0" font-family="Noto Sans SC,sans-serif">只看资源 → 被供应商绑架</text>
+    </svg>
+    <p class="small" style="margin:2px 0 0">三圈交集示意：需求（是否有人买、是否持续）、竞争（能不能进得去、能不能站住）、资源（资金/供应链/合规能力是否匹配）。</p>
+  </div>
+  <ul>
+    <li><strong>需求</strong>：市场规模、需求稳定性、增长趋势——对应第 3 章维度一、第 5 章趋势。</li>
+    <li><strong>竞争</strong>：头部集中度、评论壁垒、新品存活率、价格烈度——对应第 3 章维度二。</li>
+    <li><strong>资源</strong>：资金预算、供应商、认证资质、团队能力——对应第 3 章维度四、五与第 6 章资金测算。</li>
+  </ul>
+
+  <h3 class="sub-h">1.3 品类、产品、变体：先选赛道再选赛马</h3>
+  <p>用一个例子说明层级：<b>「宠物出行」是品类，「宠物车载防污坐垫」是产品，「黑色中号 + 防滑款」是变体组合</b>。本白皮书的五维模型回答「宠物出行值不值得做」；第 4 章的关键词与竞争分析回答「哪个细分产品有缺口」；变体与关键词优化属于上架后运营，不在本白皮书范围。</p>
+  <div class="card green"><div class="card-t">本章可交付物</div><p style="margin:0">一张「三圈自查表」：写下目标品类，用三句话分别回答需求、竞争、资源各自成立吗？哪一圈最弱？最弱的那一圈就是后续分析要重点验证的对象。</p></div>
+</section>
+
+<!-- ==================== 02 品类机会扫描 ==================== -->
+<section class="chapter" id="ch2">
+  <div class="ch-head"><span class="ch-num">02</span><h2 class="ch-title">品类机会扫描：建立候选池</h2></div>
+  <p class="ch-lead">扫描阶段的原则是「宽进严出」：先广撒网拿到 20–50 个候选品类，再用粗筛五问快速砍到 5–10 个进入深度分析。这个阶段不追求精确，追求覆盖。</p>
+
+  <h3 class="sub-h">2.1 六个扫描渠道（按效率排序）</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-t"><span class="tag o">站内</span>① 类目树 + BSR 榜单</div>
+      <p style="font-size:13px">从首页进入 <b>Best Sellers</b>（bsr 榜单），逐级点开大类目看 Top 100：记录哪些子类目出现「陌生小品牌占位」、哪些被大牌垄断。Movers &amp; Shakers 看 24 小时排名涨幅最大的商品，是趋势扫描最快的入口。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag o">站内</span>② New Releases / 新品区</div>
+      <p style="font-size:13px">New Releases 展示「近期上架且卖得好的商品」。连续两周出现在新品榜前 20 的品类，说明新品有机会；持续 3 个月霸榜的，说明窗口正在关闭。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag o">站内</span>③ 商机探测器（官方）</div>
+      <p style="font-size:13px">亚马逊官方「商机探测器 / Product Opportunity Explorer」按关键词聚合市场细分：直接看<b>搜索量、销售额中位数、平均价格、新品点击份额</b>四个字段，官方口径，是新手判断品类友好度的第一工具。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag b">站外</span>④ 社媒与短视频热品</div>
+      <p style="font-size:13px">TikTok 话题量、带货直播间商品、Pinterest 收藏增长、Instagram 开箱视频。社媒「先火、亚马逊后热」通常有 3–12 个月传导期，是发现萌芽期趋势的主渠道（见第 5 章）。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag b">供应链</span>⑤ 供应链端扫描</div>
+      <p style="font-size:13px">1688 热搜/榜单、行业展会（广交会等）的新品陈列、工厂报价单变化：工厂开始推的品类 = 供应链端已在押注。反向验证：某品类在 1688 供应充足但亚马逊竞争还不激烈，是典型的信息差窗口。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag b">搜索</span>⑥ 搜索趋势工具</div>
+      <p style="font-size:13px">Google Trends 看 5 年曲线与地区分布，Google Keyword Planner 看搜索量级。关键词搜索量是「品类需求」的代理变量，见第 4 章 Step 1。</p>
+    </div>
+  </div>
+
+  <h3 class="sub-h">2.2 粗筛五问（任一不过即淘汰）</h3>
+  <p>扫描会拿到大量「看着不错」的品类，用下面五问做第一轮机械过滤。把答案记进候选池登记表，淘汰时写一句原因，避免 3 天后重复分析同一品类。</p>
+  <ul class="checklist" id="ck-scan">
+    <li><input type="checkbox" id="s1"><label class="ck-text" for="s1"><b>需求存在且可验证？</b> 至少有一个核心关键词月搜索量 ≥ 1 万（美国站参考值），且不是单一事件驱动的暴涨。</label></li>
+    <li><input type="checkbox" id="s2"><label class="ck-text" for="s2"><b>竞争可进入？</b> Top 10 里不存在单一品牌占 5 席以上；Top 10 平均评论数没有高到不可逾越（新手阶段参考：平均 &gt; 2000 条需谨慎）。</label></li>
+    <li><input type="checkbox" id="s3"><label class="ck-text" for="s3"><b>毛利空间 &gt; 30%？</b> 用第 4 章 Step 4 的公式粗算：售价 − 采购 − 头程 − FBA − 佣金 ≥ 售价的 30%（低价品建议 &gt; 35%）。</label></li>
+    <li><input type="checkbox" id="s4"><label class="ck-text" for="s4"><b>合规与专利风险可控？</b> 不涉及需要认证的类目（除非你已有资质）；初步检索无明显外观专利/发明专利雷区（详见第 7 章）。</label></li>
+    <li><input type="checkbox" id="s5"><label class="ck-text" for="s5"><b>供应链可得？</b> 1688 能找到 ≥ 3 家供应商，支持小批量（300 件以内）起订，能接受你的定制需求。</label></li>
+  </ul>
+
+  <h3 class="sub-h">2.3 候选池漏斗（数量参考）</h3>
+  <div class="chart-box">
+    <div class="chart-t">候选品类漏斗：从扫描到首批（示例数量，按实际工作量调整）</div>
+    <div id="chart-funnel" class="chart short"></div>
+    <div class="chart-src">数据为流程示意（示例），非真实统计。各环节的留存率由你的分析深度决定。</div>
+  </div>
+
+  <div class="card teal"><div class="card-t">候选池登记表（表头，复制到表格工具使用）</div>
+    <table style="table-layout:fixed">
+      <colgroup><col style="width:14%"><col style="width:16%"><col style="width:18%"><col style="width:14%"><col style="width:14%"><col style="width:24%"></colgroup>
+      <thead><tr><th>候选品类</th><th>来源渠道</th><th>核心关键词/月搜索量</th><th>粗筛结论</th><th>初判毛利</th><th>淘汰/进入原因</th></tr></thead>
+      <tbody><tr><td>（例）宠物出行</td><td>BSR + TikTok</td><td>pet car seat cover / 1.2万</td><td>进入</td><td>32%（估）</td><td>需求稳定、无巨头垄断、需核专利</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== 03 五维分析模型 ==================== -->
+<section class="chapter" id="ch3">
+  <div class="ch-head"><span class="ch-num">03</span><h2 class="ch-title">品类五维分析模型</h2></div>
+  <p class="ch-lead">这是全书的分析内核：把「这个品类好不好」拆成五个可打分、可加权、可复算的维度。每个维度都定义「看什么指标、怎么拿数据、什么值算好」。</p>
+
+  <h3 class="sub-h">3.1 模型总览与默认权重</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:16%"><col style="width:12%"><col style="width:34%"><col style="width:38%"></colgroup>
+    <thead><tr><th>维度</th><th>默认权重</th><th>要回答的问题</th><th>核心指标（详见各小节）</th></tr></thead>
+    <tbody>
+      <tr><td>① 市场需求</td><td class="center">25%</td><td>有没有人买？买得多不多？会不会一直有人买？</td><td>月搜索量、市场规模（月销售额）、季节指数、同比增速</td></tr>
+      <tr><td>② 竞争格局</td><td class="center">25%</td><td>进得去吗？新品能活吗？会不会被价格战卷死？</td><td>头部集中度 CR10、评论壁垒、新品点击份额、价格带</td></tr>
+      <tr><td>③ 利润空间</td><td class="center">25%</td><td>卖一件到底赚多少？广告和退货吃掉多少？</td><td>毛利率、广告占比、退货率、FBA 费用占比</td></tr>
+      <tr><td>④ 进入壁垒</td><td class="center">15%</td><td>资金/认证/专利门槛是否与你匹配？</td><td>首批投入、认证要求、专利风险、类目审核</td></tr>
+      <tr><td>⑤ 供应链履约</td><td class="center">10%</td><td>货供得上吗？体积重量会不会吃掉利润？</td><td>供应商数量、起订量、头程占比、生产周期</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><div><b>计分规则：</b>每个维度打 1–5 分（整数或 0.5 步进），<b>分数越高对新手越有利</b>。注意：②竞争格局按「对新手友好度」计分（竞争越温和分越高）；④进入壁垒按「与你资源匹配度」计分（壁垒低且你资源够 → 5 分；壁垒高但你有资质 → 也是 5 分）。加权总分 = Σ（维度分 × 权重），满分 5。</div></div>
+
+  <div class="chart-box">
+    <div class="chart-t">五维评分示例：候选 A（蓝海型）vs 候选 B（红海型）</div>
+    <div id="chart-radar" class="chart"></div>
+    <div class="chart-src">示例数据，用于演示雷达图读法：A 的「竞争格局」与「利润空间」显著占优，B 需求虽大但竞争与利润拖垮总分。</div>
+  </div>
+
+  <h3 class="sub-h">3.2 维度一：市场需求（权重 25%）</h3>
+  <p>需求的本质不是「有多少人聊这个话题」，而是<b>「有多少人搜索并准备购买」</b>。四个指标按优先级排序：</p>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:22%"><col style="width:30%"><col style="width:26%"><col style="width:22%"></colgroup>
+    <thead><tr><th>指标</th><th>怎么拿数据</th><th>参考阈值（美国站）</th><th>口径提示</th></tr></thead>
+    <tbody>
+      <tr><td>核心词月搜索量</td><td>ABA / 商机探测器 / 第三方工具</td><td>≥ 1 万（细分品类可放宽到 5 千）</td><td>取「购买意图词」，过滤「how to / what is」类信息词</td></tr>
+      <tr><td>市场规模（月销售额）</td><td>Top 100 月销 × 均价（第 4 章 Step 2）</td><td>≥ $5 万/月 起步；&lt; $2 万 除非高毛利否则偏小</td><td>含非标与标品差异，大件品类另算</td></tr>
+      <tr><td>季节指数</td><td>Keepa / Google Trends 3 年曲线</td><td>单月峰值 &gt; 全年均值 2 倍 → 强季节，谨慎</td><td>强季节品类要求现金流与备货纪律</td></tr>
+      <tr><td>同比增速</td><td>商机探测器 / 工具历史对比</td><td>YoY +20% 以上为增长型，负增长直接降级</td><td>对比同期，避开疫情/政策基数效应</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><div><b>常见误区：</b>用社媒点赞量、媒体报道量代替购买需求。判断口诀：<b>搜索量 × 购买意图占比 × 类目承接能力</b>，三者缺一不可。</div></div>
+
+  <h3 class="sub-h">3.3 维度二：竞争格局（权重 25%）</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:22%"><col style="width:30%"><col style="width:26%"><col style="width:22%"></colgroup>
+    <thead><tr><th>指标</th><th>怎么拿数据</th><th>参考阈值（美国站）</th><th>判断含义</th></tr></thead>
+    <tbody>
+      <tr><td>头部集中度 CR10</td><td>Top 100 按品牌统计销量占比</td><td>Top10 占全类目销量 &lt; 40% 较健康；&gt; 60% 激烈</td><td>CR10 越高，新品牌越难出头</td></tr>
+      <tr><td>评论壁垒</td><td>Top 10 平均评论数</td><td>平均 &lt; 500 友好；500–2000 中等；&gt; 2000 需重度投入</td><td>评论差 = 你需要先补的推广成本</td></tr>
+      <tr><td>新品点击份额</td><td>商机探测器「新品」视图</td><td>新品点击份额 &gt; 10% 说明平台在给新品流量</td><td>官方口径，最直接的新手友好度信号</td></tr>
+      <tr><td>价格带集中度</td><td>Top 100 价格分布直方图</td><td>60%+ 商品挤在 ±20% 价格带 → 价格战烈度高</td><td>价格带离散 = 差异化空间大</td></tr>
+      <tr><td>品牌垄断度</td><td>Top 10 品牌归属</td><td>单一品牌 ≥ 5 席 → 直接放弃（除非你有大牌资源）</td><td>品牌化品类：广告位、流量都被锁死</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><div><b>经验值：</b>竞争格局分析的目标不是找「零竞争」品类（那通常意味着没需求），而是找<b>「头部存在但新品能进前 100」</b>的品类——用新品点击份额和近 12 个月新品上榜数量验证。</div></div>
+
+  <h3 class="sub-h">3.4 维度三：利润空间（权重 25%）</h3>
+  <p>利润 = 售价 − 采购 − 头程 − FBA 配送费 − 佣金 − 广告 − 退货损失 − 杂费。选品阶段至少要把前六项估到 ±20% 以内：</p>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:26%"><col style="width:20%"><col style="width:30%"><col style="width:24%"></colgroup>
+    <thead><tr><th>费用项</th><th>示例值（$）</th><th>怎么估</th><th>口径提示</th></tr></thead>
+    <tbody>
+      <tr><td>售价</td><td class="num">19.99</td><td>对标 Top 20 中位数</td><td>预留促销位（通常 −15%~20%）</td></tr>
+      <tr><td>采购成本</td><td class="num">3.50</td><td>1688 报价 × 1.1 损耗系数</td><td>含包装，问清 MOQ 与阶梯价</td></tr>
+      <tr><td>头程</td><td class="num">1.20</td><td>体积重 × 运费单价</td><td>抛货按体积重计费，务必算体积</td></tr>
+      <tr><td>FBA 配送费</td><td class="num">4.05</td><td>查亚马逊 2026 官方费率表</td><td>按尺寸/重量分段，2026 年有 3.5% 附加费（见第 7 章）</td></tr>
+      <tr><td>佣金</td><td class="num">3.00</td><td>类目佣金率 × 售价（此处 15%）</td><td>部分类目 8%–22% 不等</td></tr>
+      <tr><td>广告（估）</td><td class="num">3.00</td><td>按售价 15% 预留</td><td>新品期常 20%–30%，成熟期回落</td></tr>
+      <tr><td>退货损失</td><td class="num">0.40</td><td>退货率 × 单件损失</td><td>按品类平均退货率，服装/大件偏高</td></tr>
+    </tbody>
+  </table>
+  <div class="card accent"><div class="card-t">本例毛利率（示例口径）</div><p style="font-family:var(--mono);font-size:13.5px;margin:0">毛利 = 19.99 − 3.50 − 1.20 − 4.05 − 3.00 − 3.00 − 0.40 = 4.84 美元<br>毛利率 = 4.84 / 19.99 ≈ <b>24.2%</b> → 低于 30% 红线，除非广告能做到 10% 以内，否则该定价不成立。</p></div>
+  <ul>
+    <li><strong>判定红线：</strong>毛利率 ≥ 30% 才进入候选（低价品 &lt; $15 建议 ≥ 35%，因为低价品的广告占比天然更高）；</li>
+    <li><strong>动态校验：</strong>把售价下调 20%（促销常态）重算一次，若毛利率跌破 15%，说明定价没有缓冲；</li>
+    <li><strong>2026 特别提醒：</strong>大件商品配送费与退货处理费上调、低价品配送费优惠扩大（官方 2026 费率调整），意味着「小件低价」和「标准件中价」的利润结构在变好，大件需更保守。</li>
+  </ul>
+
+  <h3 class="sub-h">3.5 维度四：进入壁垒（权重 15%）</h3>
+  <p>壁垒不是越低越好。没有壁垒的品类，你的成功也会被立刻复制；壁垒过高你又进不去。<b>理想的壁垒是「中等且与你现有资源重合」</b>：</p>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup>
+    <thead><tr><th>壁垒类型</th><th>低壁垒信号</th><th>高壁垒信号</th></tr></thead>
+    <tbody>
+      <tr><td>资金门槛</td><td>首批 100–300 件 + 月广告预算 $500–1500 即可启动</td><td>MOQ 上千件、大件备货资金数十万起</td></tr>
+      <tr><td>认证合规</td><td>无强制认证，普通家居/配件类</td><td>电子（FCC）、儿童（CPC）、食品接触（FDA）、化妆品备案、危险品</td></tr>
+      <tr><td>知识产权</td><td>初步检索无外观/实用新型专利覆盖（详见第 7 章）</td><td>头部品牌专利墙，改进空间被封锁</td></tr>
+      <tr><td>类目审核</td><td>无 Gated（受限）类目限制</td><td>需要专业资质/发票/历史绩效才能销售</td></tr>
+    </tbody>
+  </table>
+  <p>打分建议：<b>壁垒匹配度高给 4–5 分</b>（你恰好有资质或资源，别人没有）；壁垒过低（完全无门槛）给 3 分封顶——因为你要预支「被跟卖/被卷」的成本；壁垒过高给 1–2 分。</p>
+
+  <h3 class="sub-h">3.6 维度五：供应链与履约（权重 10%）</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup>
+    <thead><tr><th>检查项</th><th>健康信号</th><th>危险信号</th></tr></thead>
+    <tbody>
+      <tr><td>供应商数量</td><td>1688 可找到 ≥ 3 家可替代供应商</td><td>独家供应、被大卖包产能</td></tr>
+      <tr><td>起订量与周期</td><td>支持 300 件小批量，交期 ≤ 30 天</td><td>MOQ ≥ 2000 件或交期 ≥ 60 天</td></tr>
+      <tr><td>体积重量</td><td>头程占比 ≤ 售价 10%；标准件为主</td><td>大件/抛货，头程 + FBA 吃掉 30%+ 售价</td></tr>
+      <tr><td>退货率</td><td>品类平均退货率 ≤ 8%</td><td>服装（20%+）、易碎、尺寸敏感类目</td></tr>
+      <tr><td>差异化能力</td><td>支持改模具/改包装/改颜色</td><td>只能白牌贴标，无任何改进空间</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><div><b>供应链自检：</b>下单前必须拿到样品并实测（尺寸、重量、包装体积、跌落测试）。「样品没测过」是选品失败的第一大事故源，比看错数据更致命。</div></div>
+
+  <h3 class="sub-h">3.7 加权打分与判定（交互工具）</h3>
+  <p>把五个维度分填入下方计算器，权重可调（默认 25/25/25/15/10）。总分 ≥ 4.0 优先进入下一步深度验证；3.4–3.99 谨慎进入（补齐短板项）；&lt; 3.4 暂缓或放弃。保存计算结果的格式见附录 A。</p>
+  <div class="calc" id="calc">
+    <h3>品类五维打分计算器</h3>
+    <div class="calc-sub">分数含义：1=很不利 / 2=偏不利 / 3=中性 / 4=偏有利 / 5=很有利。权重总和应为 100，非 100 时按实际占比归一化计算。</div>
+    <div class="calc-row">
+      <label for="d1">① 市场需求</label>
+      <input type="range" id="d1" min="1" max="5" step="0.5" value="4">
+      <span class="w"><output id="d1v">4.0</output>分 <span class="small">权重</span><input type="number" id="w1" value="25" min="0" max="100"></span>
+    </div>
+    <div class="calc-row">
+      <label for="d2">② 竞争格局</label>
+      <input type="range" id="d2" min="1" max="5" step="0.5" value="4">
+      <span class="w"><output id="d2v">4.0</output>分 <span class="small">权重</span><input type="number" id="w2" value="25" min="0" max="100"></span>
+    </div>
+    <div class="calc-row">
+      <label for="d3">③ 利润空间</label>
+      <input type="range" id="d3" min="1" max="5" step="0.5" value="3.5">
+      <span class="w"><output id="d3v">3.5</output>分 <span class="small">权重</span><input type="number" id="w3" value="25" min="0" max="100"></span>
+    </div>
+    <div class="calc-row">
+      <label for="d4">④ 进入壁垒</label>
+      <input type="range" id="d4" min="1" max="5" step="0.5" value="3.5">
+      <span class="w"><output id="d4v">3.5</output>分 <span class="small">权重</span><input type="number" id="w4" value="15" min="0" max="100"></span>
+    </div>
+    <div class="calc-row">
+      <label for="d5">⑤ 供应链履约</label>
+      <input type="range" id="d5" min="1" max="5" step="0.5" value="4">
+      <span class="w"><output id="d5v">4.0</output>分 <span class="small">权重</span><input type="number" id="w5" value="10" min="0" max="100"></span>
+    </div>
+    <div class="calc-result">
+      <div><span class="calc-score" id="calcScore">3.88</span><small> / 5.00</small></div>
+      <div class="calc-verdict" id="calcVerdict"><span class="v-tier" id="calcTier">B · 谨慎进入</span>总分落在 3.4–3.99 区间。进入前必须补齐短板：优先改善利润空间（重算定价或供应链）或竞争策略。</div>
+    </div>
+    <div class="calc-btns">
+      <button class="btn solid" id="btnExA" type="button">载入示例 A（蓝海候选）</button>
+      <button class="btn" id="btnExB" type="button">载入示例 B（红海候选）</button>
+    </div>
+  </div>
+  <div class="card green"><div class="card-t">本章可交付物</div><p style="margin:0">每候选品类一张「五维打分卡」（附录 A 模板）：五个维度分 + 权重 + 总分 + 三条核心证据（每个维度写清数据来源与数值），证据不足的维度标注「待补」而不是猜分。</p></div>
+</section>
+
+<!-- ==================== 04 数据化分析操作手册 ==================== -->
+<section class="chapter" id="ch4">
+  <div class="ch-head"><span class="ch-num">04</span><h2 class="ch-title">数据化分析操作手册</h2></div>
+  <p class="ch-lead">第 3 章定义了「看什么」，本章回答「怎么照着做」。每个 Step 都按「输入 → 操作 → 输出 → 判定」四段组织，你可以拿着任意一个真实品类逐步执行。</p>
+
+  <div class="stepflow">
+    <div class="step">
+      <span class="dot">0</span>
+      <div class="step-body">
+        <h4>Step 0 · 准备工具与统一口径</h4>
+        <div class="step-meta"><span>耗时：30 分钟</span><span>输出：工具清单 + 口径说明</span></div>
+        <p>官方免费：亚马逊前台（搜索页、BSR、New Releases、Movers &amp; Shakers）、商机探测器（Product Opportunity Explorer）、品牌分析 ABA（需品牌备案）。付费增强：卖家精灵 / Helium10 / Jungle Scout（市场容量与关键词）、Keepa（价格与 BSR 历史）。</p>
+        <p><b>统一口径（避免不同时间查的数据互相打架）：</b>① 全部数据拉取近 90 天窗口；② BSR 取近 7 天均值而非瞬时值；③ 类目节点统一到同一叶子节点；④ 记录查询日期，报告里标注数据截止日。</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="dot">1</span>
+      <div class="step-body">
+        <h4>Step 1 · 关键词需求分析</h4>
+        <div class="step-meta"><span>耗时：40 分钟</span><span>输出：关键词清单 + 需求判断</span></div>
+        <ul>
+          <li><b>收集</b>：从亚马逊搜索下拉框、ABA 高频词、竞品标题提取 20–30 个词，分「核心词 / 长尾词 / 属性词」三组；</li>
+          <li><b>量化</b>：记录每词月搜索量、ABA 排名、点击份额、转化份额（商机探测器/ABA 有该字段）；</li>
+          <li><b>判断真实需求</b>：核心词搜索量 ≥ 1 万，且「点击份额 ÷ 搜索份额」不过度偏离（说明不是被无效曝光撑大的）；长尾词合计能贡献 ≥ 40% 预计流量，说明需求分散、对新品友好。</li>
+        </ul>
+        <div class="callout warn" style="margin:10px 0 4px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><div><b>伪需求特征：</b>搜索量高但首页商品销量普遍差（需求未被承接）、关键词被大量「信息类内容」占据、搜索词与商品相关性弱。</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <span class="dot">2</span>
+      <div class="step-body">
+        <h4>Step 2 · 市场规模估算</h4>
+        <div class="step-meta"><span>耗时：40 分钟</span><span>输出：月销售额估算 + 容量判定</span></div>
+        <p><b>方法一（Top 100 法，工具辅助）</b>：拉取核心词下 Top 100 商品的近 30 天月销量，求和得到<b>类目月销量</b>；月销售额 ≈ 月销量 × 均价。美国站经验参考：月销量总和 ≥ 3 万件说明类目容量足够（细分品类可放宽）。</p>
+        <p><b>方法二（BSR 系数法，粗略校验）</b>：BSR → 日销量用类目系数换算（不同类目系数差异大，工具会内置）。记住：<b>BSR 只在同一类目内可比</b>——电子类的 BSR 500 和收藏品的 BSR 5000 不代表同一销量级。</p>
+        <p><b>方法三（商机探测器）</b>：直接读「销售额中位数 / 平均价格 / 买家数」，官方口径，优先采用。</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="dot">3</span>
+      <div class="step-body">
+        <h4>Step 3 · 竞争结构分析</h4>
+        <div class="step-meta"><span>耗时：1 小时</span><span>输出：竞争结构表（品牌/评论/价格/上架时间）</span></div>
+        <p>对 Top 20 商品逐条记录：品牌、评论数、评分、价格、上架时间（Keepa）、是否 FBA、是否品牌备案。然后算四件事：</p>
+        <ul>
+          <li><b>CR10 集中度</b>：Top 10 销量之和 ÷ 类目总销量（&lt; 40% 健康）；</li>
+          <li><b>评论壁垒</b>：Top 10 平均评论数；并单独看「近 12 个月上架且评论 &lt; 200 的商品数」，这是「新品存活率」的代理指标；</li>
+          <li><b>价格带分布</b>：把 Top 20 价格画成直方图，看是否集中在 ±20% 窄带；</li>
+          <li><b>上架时间分布</b>：如果 Top 20 里 60%+ 上架超过 3 年，说明该品类新品难出头；如果有 3 个以上近 1 年新品进入 Top 20，说明窗口存在。</li>
+        </ul>
+        <div class="chart-box" style="margin-top:14px">
+          <div class="chart-t">评论壁垒对比示例：品类甲 vs 品类乙（Top 1–3 / 4–10 / 近 12 个月新品）</div>
+          <div id="chart-bar" class="chart short"></div>
+          <div class="chart-src">示例数据：品类乙新品区平均评论数更低、头部评论更少，结构上对新手更友好。</div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <span class="dot">4</span>
+      <div class="step-body">
+        <h4>Step 4 · 利润测算（上架前必须做）</h4>
+        <div class="step-meta"><span>耗时：30 分钟</span><span>输出：利润测算表 + 三个敏感性场景</span></div>
+        <p>用第 3.4 节的八项费用公式填表（附录 B 模板）。务必做三个场景：<b>乐观</b>（广告 10%）、<b>基准</b>（广告 15%）、<b>悲观</b>（广告 25% + 降价 15%），看悲观场景是否还能覆盖回本周期。FBA 配送费按 2026 年官方费率表实查，不要用旧费率。</p>
+        <div class="callout"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><div><b>利润的隐藏陷阱：</b>① 退货商品的 FBA 配送费不退，还叠加退货处理费；② 长期仓储费/低库存水平费（2026 年口径为供货天数 &lt; 28 天触发）；③ 广告竞价在旺季会上浮 30%+。测算时留出 10% 的「费用波动缓冲」。</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <span class="dot">5</span>
+      <div class="step-body">
+        <h4>Step 5 · 趋势判断（与第 5 章衔接）</h4>
+        <div class="step-meta"><span>耗时：30 分钟</span><span>输出：趋势定性结论（萌芽/增长/成熟/衰退）</span></div>
+        <ul>
+          <li>搜索量 3 年曲线：上升 / 平稳 / 下降；</li>
+          <li>新品占比：近 12 个月新品在 Top 100 中的数量变化；</li>
+          <li>Movers &amp; Shakers 上榜频率：是否反复出现；</li>
+          <li>社媒信号：TikTok 相关话题量是否在爬坡。</li>
+        </ul>
+        <p>结论记入打分卡「市场需求」维度的增速项：上升期 +1 档，平稳期 0，下降期直接扣到该维度 ≤ 2 分。</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="dot">6</span>
+      <div class="step-body">
+        <h4>Step 6 · 汇总打分并写报告</h4>
+        <div class="step-meta"><span>耗时：1 小时</span><span>输出：《品类分析报告》</span></div>
+        <p>把 Step 1–5 的结果填入第 3 章计算器得到总分，然后写一份一页纸报告：品类结论（进/退/观察）、五维得分与证据、TOP 3 风险、下一步验证动作（MVP 方案，见第 6 章）。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card teal"><div class="card-t">数据底稿要求</div><p style="margin:0">所有数字保留来源与日期：<b>「2026-09-30 商机探测器：核心词搜索量 1.2 万 / 月」</b>这样的完整记录，而不是只有数字。这是「可复算」的最低要求，也是汇报时经得起追问的底气。</p></div>
+</section>
+
+<!-- ==================== 05 趋势发现方法论 ==================== -->
+<section class="chapter" id="ch5">
+  <div class="ch-head"><span class="ch-num">05</span><h2 class="ch-title">趋势发现方法论</h2></div>
+  <p class="ch-lead">趋势不是玄学，而是「需求在时间轴上的位移」。本章给出四个信号源、一套生命周期定位方法、一份真伪鉴别清单，以及截至编制日期的平台趋势速览。</p>
+
+  <h3 class="sub-h">5.1 趋势信号的四个来源</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-t"><span class="tag o">站内</span>销量与榜单位移</div>
+      <p style="font-size:13px">Movers &amp; Shakers 反复上榜、New Releases 长期占位、某个细分词的搜索量三个月环比 +30%、类目节点下出现「新兴子类」。站内信号滞后但最实，是所有趋势的最终验证层。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag b">站外社媒</span>短视频与话题</div>
+      <p style="font-size:13px">TikTok 话题播放量爬坡、达人带货品类扩散、Pinterest 收藏增速。社媒通常领先亚马逊 3–12 个月，适合发现萌芽期品类——但必须回站内验证，社媒热度 ≠ 站内购买力。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag b">搜索平台</span>搜索意图迁移</div>
+      <p style="font-size:13px">Google Trends 5 年曲线 + 地区分布 + 相关查询：判断是「全球性需求」还是「单一市场事件」，是「持续爬坡」还是「脉冲一次」。Google 搜索词的上涨常领先亚马逊站内搜索 2–6 个月。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag b">供应链</span>产业端押注</div>
+      <p style="font-size:13px">1688 热搜新品、展会主推、工厂主动推样、新材料/新工艺出现（如某材质在多个类目同时出现 = 产业端在迁移）。供应链领先信号最早期，也最不稳定，适合用来「储备观察清单」。</p>
+    </div>
+  </div>
+
+  <h3 class="sub-h">5.2 品类生命周期定位与进入策略</h3>
+  <p>同一个品类，在生命周期不同阶段进入，打法完全不同。核心原则：<b>最佳进入窗口在增长期前段</b>——萌芽期太早（教育市场成本高、数据不足以验证），成熟期太晚（广告贵、价格卷）。</p>
+  <div class="chart-box">
+    <div class="chart-t">品类生命周期与进入窗口（示意曲线）</div>
+    <div id="chart-life" class="chart tall"></div>
+    <div class="chart-src">示意模型：横轴为品类从萌芽到衰退的时间进程，纵轴为需求热度；阴影分段为四个阶段，曲线为示意数据。</div>
+  </div>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:14%"><col style="width:26%"><col style="width:32%"><col style="width:28%"></colgroup>
+    <thead><tr><th>阶段</th><th>典型信号</th><th>进入策略</th><th>主要风险</th></tr></thead>
+    <tbody>
+      <tr><td>萌芽期<br><span class="tag o">0–6 月</span></td><td>社媒先火、站内供给少、搜索量基数低但增速快</td><td>仅适合有供应链优势/愿意教育的团队，小批量试水</td><td>需求证伪、教育成本高、数据不足以验证</td></tr>
+      <tr><td>增长期<br><span class="tag g">6–18 月</span></td><td>搜索量连续 3 月环比 +20%+，新品陆续上榜，评论数普遍偏低</td><td><b>最佳窗口</b>：快速上架、抢关键词、建立评论壁垒</td><td>窗口期短，供应链慢半拍就错过</td></tr>
+      <tr><td>成熟期<br><span class="tag b">18 月+</span></td><td>头部稳定、广告 CPC 上涨、价格战常态化</td><td>仅在能做出显著差异化（功能/设计/细分人群）时进入</td><td>广告占比高、利润被摊薄</td></tr>
+      <tr><td>衰退期<br><span class="tag r">—</span></td><td>搜索量同比转负、头部商品降价清货、新品几乎绝迹</td><td>不进入；在售的考虑退出与库存清理</td><td>库存积压、低价清货亏损</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">5.3 真趋势 vs 伪需求：五问鉴别</h3>
+  <ul class="checklist" id="ck-trend">
+    <li><input type="checkbox" id="t1"><label class="ck-text" for="t1"><b>搜索量是真涨还是基数低？</b> 三个月环比 +30% 且绝对量已过万，比「从 100 涨到 500」更可信。</label></li>
+    <li><input type="checkbox" id="t2"><label class="ck-text" for="t2"><b>有没有「内容热度 → 购买转化」的承接？</b> 话题火但站内搜索与转化没跟上 = 只有流量没有需求。</label></li>
+    <li><input type="checkbox" id="t3"><label class="ck-text" for="t3"><b>是不是一次性事件？</b> 节日、新闻、单次爆款视频带动的暴涨，通常 1–2 个月回落，需要用 3 年曲线排除。</label></li>
+    <li><input type="checkbox" id="t4"><label class="ck-text" for="t4"><b>供给端是否已反应？</b> 若 1688 已铺天盖地而亚马逊上还很少，说明窗口存在；若两边都已饱和，趋势已进成熟期。</label></li>
+    <li><input type="checkbox" id="t5"><label class="ck-text" for="t5"><b>你的差异化角度是什么？</b> 趋势品类如果没有你能站住的细分角度（人群/场景/功能），追热点只会成为炮灰。</label></li>
+  </ul>
+
+  <h3 class="sub-h">5.4 2026 平台与渠道趋势速览</h3>
+  <p>以下为截至 2026-10-04 的公开信息摘录，全部标注来源，用于校准你的趋势雷达（详情见文末参考来源）：</p>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-t"><span class="tag o">平台</span>AI 购物助手接管搜索入口</div>
+      <p style="font-size:13px">2026-05-13，亚马逊将 Rufus 并入新的「Alexa for Shopping」购物代理，直接嵌入亚马逊搜索框与 App，免费向美国用户开放<span class="fn">[8]</span>。对选品的影响：<b>评论深度、结构化详情页、Prime/FBA 履约标识、品牌内容</b>对搜索曝光的重要性继续上升——第三方分析口径显示，其推荐集中度高评论、高履约商品<span class="fn">[9]</span>。选品时把「是否 FBA、能否快速积累评论、详情页能否结构化表达」纳入评分。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag o">费用</span>FBA 费用结构重调</div>
+      <p style="font-size:13px">2026-04-17 起，美加 FBA 配送费加收 3.5% 燃料与物流附加费；同时低价商品（&lt; $10）配送费平均折扣提升至约 $0.86/件，&gt; $50 标准件配送费平均提高 $0.31/件<span class="fn">[1][2]</span>。2026-01-15 起入库配置服务费标准件平均上调约 $0.05/件<span class="fn">[3]</span>。含义：<b>小件低价与标准件中价位的利润结构改善，大件与高价标准件更贵</b>——选品定价与体积决策直接影响利润率。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag g">扶持</span>2026 新品入仓优惠升级</div>
+      <p style="font-size:13px">运营中心收到首件商品后 120 天内，每个新父 ASIN 的前 200 件商品：免除月度仓储费、免仓储利用率附加费与低量库存费、免费退货处理<span class="fn">[6]</span>。含义：<b>新品期的库存成本显著降低，小批量多频次测款策略更可行</b>——支持第 6 章的 MVP 打法。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag b">渠道</span>社媒电商分流加速</div>
+      <p style="font-size:13px">TikTok Shop 2026 上半年美国 GMV 约 $32B<span class="fn">[7]</span>；行业预测五个品类（彩妆、护发、手机配件、厨房小工具、&lt; $150 健身器材）到 2026 年底将从亚马逊/品牌站抢走两位数份额，共同特征是<b>视频可演示、标准快递袋可装、毛利率 &gt; 55%</b><span class="fn">[7]</span>。含义：这类「社媒友好」品类的亚马逊窗口在收窄，要么做亚马逊差异化，要么把社媒当放大器。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag g">方向</span>高需求方向参考</div>
+      <p style="font-size:13px">亚马逊官方 2026 热销方向盘点，以及第三方整理的高增长细分：宠物安抚与健康、环保宠物配件、居家办公人体工学、厨房美学、可持续生活、Boomer 科技适老用品<span class="fn">[4][5]</span>。注意：方向清单只用于扩充候选池，<b>任何方向都必须走完第 3–4 章的五维验证</b>，榜单本身不是结论。</p>
+    </div>
+    <div class="card">
+      <div class="card-t"><span class="tag y">方法</span>官方工具升级</div>
+      <p style="font-size:13px">商机探测器（Product Opportunity Explorer）提供搜索量、新品点击份额、平均 BSR、销售额中位数等字段，是官方口径的品类分析入口<span class="fn">[10]</span>；使用其数据的卖家在采纳后销售额有正向提升的第三方研究口径<span class="fn">[5]</span>。把它列为每个品类的第一数据源。</p>
+    </div>
+  </div>
+
+  <h3 class="sub-h">5.5 2026 年平台事件时间轴</h3>
+  <div class="timeline">
+    <div class="tl-row"><div class="tl-time">2026-01-15</div><div class="tl-axis"><span class="tl-dot"></span></div><div class="tl-content"><b>入库配置服务费调整生效</b><p>标准件平均 +$0.05/件，新增多个重量分档<span class="fn">[3]</span>。备货前先算头程与入库费。</p></div></div>
+    <div class="tl-row"><div class="tl-time">2026-04-17</div><div class="tl-axis"><span class="tl-dot"></span></div><div class="tl-content"><b>美加 FBA 配送费加收 3.5% 附加费</b><p>同时低价商品折扣扩大、高价标准件上调<span class="fn">[1][2]</span>。利润测算表必须用新费率。</p></div></div>
+    <div class="tl-row"><div class="tl-time">2026-05-13</div><div class="tl-axis"><span class="tl-dot"></span></div><div class="tl-content"><b>Rufus 并入 Alexa for Shopping</b><p>搜索入口全面 AI 化，评论与履约权重上升<span class="fn">[8]</span>。</p></div></div>
+    <div class="tl-row"><div class="tl-time">2026-06</div><div class="tl-axis"><span class="tl-dot"></span></div><div class="tl-content"><b>TikTok Shop 美国上半年 GMV $32B</b><p>五类目预计年底从亚马逊/品牌站抢走两位数份额<span class="fn">[7]</span>。</p></div></div>
+    <div class="tl-row"><div class="tl-time">2026-07-31</div><div class="tl-axis"><span class="tl-dot"></span></div><div class="tl-content"><b>2026 新品入仓优惠升级</b><p>前 200 件免月仓储费、免低量库存费、免费退货处理<span class="fn">[6]</span>。支持小批量测款。</p></div></div>
+    <div class="tl-row"><div class="tl-time">2026-10-04</div><div class="tl-axis"><span class="tl-dot"></span></div><div class="tl-content"><b>本白皮书编制</b><p>以上政策均以官方最新发布为准，使用前请复核。</p></div></div>
+  </div>
+</section>
+
+<!-- ==================== 06 决策、验证与资金测算 ==================== -->
+<section class="chapter" id="ch6">
+  <div class="ch-head"><span class="ch-num">06</span><h2 class="ch-title">决策、验证与资金测算</h2></div>
+  <p class="ch-lead">打分只是中间产物，本章把分数变成决策：先做象限定位，再做 MVP 验证，最后算清楚钱，才允许下单。</p>
+
+  <h3 class="sub-h">6.1 四象限定位：机会区 / 深耕区 / 陷阱区 / 观察区</h3>
+  <p>把「市场需求」和「竞争强度」两个维度（来自第 3 章评分）投到四象限，定位决定打法：</p>
+  <div class="chart-box">
+    <div class="chart-t">市场需求 × 竞争强度 定位矩阵（示意）</div>
+    <div id="chart-quad" class="chart"></div>
+    <div class="chart-src">示例点位用于演示判读方法，请用你分析品类的真实评分替换。</div>
+  </div>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:18%"><col style="width:30%"><col style="width:30%"><col style="width:22%"></colgroup>
+    <thead><tr><th>象限</th><th>特征</th><th>打法</th><th>进入优先级</th></tr></thead>
+    <tbody>
+      <tr><td>机会区<br><span class="tag g">高需求 · 低竞争</span></td><td>搜索量高、头部不垄断、新品能上榜</td><td>全力进入，快速上架抢占关键词与评论</td><td class="center">优先进入</td></tr>
+      <tr><td>观察区<br><span class="tag b">低需求 · 低竞争</span></td><td>蓝海小品类，容量有限</td><td>适合小团队/高毛利单品，做精不做大</td><td class="center">视资源而定</td></tr>
+      <tr><td>深耕区<br><span class="tag y">高需求 · 高竞争</span></td><td>红海，头部稳固、价格卷</td><td>只有显著差异化（功能/人群/设计）才进，否则放弃</td><td class="center">谨慎进入</td></tr>
+      <tr><td>陷阱区<br><span class="tag r">低需求 · 高竞争</span></td><td>存量市场互相抢，投入产出比极差</td><td>直接放弃</td><td class="center">放弃</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">6.2 MVP 最小验证：先测再投</h3>
+  <p>不验证就大批量下单，是新手最常见的亏钱方式。MVP 原则：<b>用最小货量 + 30–60 天数据，验证「转化」而不只是「有人搜」</b>。</p>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-t">首批货量参考（示例）</div>
+      <ul style="font-size:13px;margin:0">
+        <li>客单价 &lt; $20：首批 200–300 件；</li>
+        <li>客单价 $20–60：首批 100–200 件；</li>
+        <li>客单价 &gt; $60：首批 50–100 件；</li>
+        <li>大件/抛货：按资金上限的 40% 以内配置，宁可断货不可积压。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-t">30–60 天观察指标与通过线</div>
+      <ul style="font-size:13px;margin:0">
+        <li><b>Listing 转化率 ≥ 8%</b>（类目均值附近；用商机探测器/工具查类目基准）；</li>
+        <li><b>自然出单占比 ≥ 30%</b>（广告停掉后仍有点击出单）；</li>
+        <li><b>评论增速</b>：月自然评论 ≥ 3 条（或 Vine 后持续自然评论）；</li>
+        <li><b>ACOS ≤ 40%</b> 且呈下降趋势；</li>
+        <li><b>复购/连带信号</b>：出现多件购买或相关搜索词。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout danger"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><div><b>两条硬规则：</b>① 数据不达标就停，不追加预算「赌一把」——追加的前提是已定位到明确短板（图、词、价）且可修复；② 首批货不达预期时，把「为什么失败」写成复盘，比止损本身更有价值。</div></div>
+
+  <h3 class="sub-h">6.3 资金测算：下单前算清总额</h3>
+  <div class="card accent">
+    <div class="card-t">首批投入总额（示例口径）</div>
+    <p style="font-family:var(--mono);font-size:13.5px;margin:0">首批投入 = 采购成本 × 数量 ＋ 头程运费 ＋ FBA 入仓相关费用 ＋ 首月广告预算 ＋ 备用金（≈ 总额 20%）</p>
+    <table style="table-layout:fixed;margin-top:12px">
+      <colgroup><col style="width:34%"><col style="width:20%"><col style="width:26%"><col style="width:20%"></colgroup>
+      <thead><tr><th>项目</th><th>示例数量/金额</th><th>计算口径</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td>采购</td><td class="num">300 件 × $3.5</td><td class="num">$1,050</td><td>含包装与损耗</td></tr>
+        <tr><td>头程</td><td class="num">—</td><td class="num">$360</td><td>按体积重估算</td></tr>
+        <tr><td>首月广告</td><td class="num">—</td><td class="num">$800</td><td>新品期日预算 $25–30</td></tr>
+        <tr><td>杂费（Vine/工具/商标等）</td><td class="num">—</td><td class="num">$300</td><td>一次性</td></tr>
+        <tr><td>备用金</td><td class="num">20%</td><td class="num">$500</td><td>补货/意外</td></tr>
+        <tr><td><b>合计</b></td><td class="num" colspan="2"><b>$3,010</b></td><td>示例值</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>回本估算：</b>回本件数 = 首批总投入 ÷ 单件净利润（基准场景）。示例：$3,010 ÷ $4.84 ≈ 622 件，若 30–60 天平均日出 10 件，约 2 个月回本——回本期超过 3 个月需重新评估定价或流量结构。</p>
+
+  <h3 class="sub-h">6.4 最终决策清单（全部满足才下单）</h3>
+  <ul class="checklist" id="ck-final">
+    <li><input type="checkbox" id="f1"><label class="ck-text" for="f1"><b>五维总分 ≥ 3.4</b>，且没有单项 ≤ 2 分（如有，已写明补齐方案）。</label></li>
+    <li><input type="checkbox" id="f2"><label class="ck-text" for="f2"><b>利润测算悲观场景仍为正</b>（广告 25% + 降价 15% 后毛利率 ≥ 15%）。</label></li>
+    <li><input type="checkbox" id="f3"><label class="ck-text" for="f3"><b>专利/合规初步检索无红色预警</b>（见第 7 章检索清单）。</label></li>
+    <li><input type="checkbox" id="f4"><label class="ck-text" for="f4"><b>样品已实测</b>：尺寸、重量、包装体积、功能、开箱体验全部过关。</label></li>
+    <li><input type="checkbox" id="f5"><label class="ck-text" for="f5"><b>资金已锁定</b>：首批投入不超过可动用预算，且不影响其他在售品补货。</label></li>
+    <li><input type="checkbox" id="f6"><label class="ck-text" for="f6"><b>失败预案已写</b>：若 60 天不达标，清货渠道与止损金额已明确。</label></li>
+  </ul>
+  <div class="card green"><div class="card-t">本章可交付物</div><p style="margin:0">一份《品类分析报告》：象限定位图（截图）、MVP 方案（货量/指标/通过线）、资金测算表、决策清单勾选结果与结论。这份报告就是向团队/上级汇报的完整材料。</p></div>
+</section>
+
+<!-- ==================== 07 风险与合规避坑 ==================== -->
+<section class="chapter" id="ch7">
+  <div class="ch-head"><span class="ch-num">07</span><h2 class="ch-title">风险与合规避坑</h2></div>
+  <p class="ch-lead">选品阶段最容易忽略的三类损失：知识产权（下架+赔钱）、合规认证（被移除销售权）、库存结构（2026 费用新规放大慢周转成本）。本章给出矩阵与自查清单。</p>
+
+  <h3 class="sub-h">7.1 风险矩阵与规避动作</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:20%"><col style="width:18%"><col style="width:12%"><col style="width:24%"><col style="width:26%"></colgroup>
+    <thead><tr><th>风险</th><th>后果</th><th>概率</th><th>触发场景</th><th>规避动作</th></tr></thead>
+    <tbody>
+      <tr><td>专利侵权</td><td>下架、资金冻结、索赔</td><td class="center">高</td><td>直接仿头部外观/结构，未做检索</td><td>USPTO/Google Patents 检索 + 规避设计 + 供应商出具不侵权承诺</td></tr>
+      <tr><td>合规认证缺失</td><td>移除销售权、扣货</td><td class="center">中</td><td>电子/儿童/食品接触类目无认证上架</td><td>上架前查类目要求（见 7.3 速查）</td></tr>
+      <tr><td>库存积压</td><td>资金占用、仓储费吃掉利润</td><td class="center">中</td><td>首批下单过多、数据未验证</td><td>小批量 + 30–60 天验证（第 6 章）+ 监测供货天数</td></tr>
+      <tr><td>跟卖与恶意竞争</td><td>Buy Box 丢失、利润流失</td><td class="center">中</td><td>无品牌备案、热销后跟卖涌入</td><td>品牌备案 + 防跟卖监控 + 差异化变体</td></tr>
+      <tr><td>评论风险</td><td>差评轰炸、评论被删</td><td class="center">中</td><td>索评违规、产品体验差</td><td>只走合规渠道（Vine/请求评论按钮），质量先过关</td></tr>
+      <tr><td>广告成本失控</td><td>ACOS 飙升、利润转负</td><td class="center">高</td><td>新品期无预算纪律、盲目加词</td><td>分阶段预算（第 6 章），每周复盘否词</td></tr>
+      <tr><td>汇率/关税波动</td><td>利润缩水</td><td class="center">中</td><td>长账期、集中大额购汇</td><td>成本结构留 10% 缓冲，必要时锁汇</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">7.2 知识产权自查（下单前必做）</h3>
+  <ul class="checklist" id="ck-ip">
+    <li><input type="checkbox" id="ip1"><label class="ck-text" for="ip1"><b>外观专利检索</b>：Google Patents 用「品类英文关键词 + design patent」检索近 5 年外观专利，重点比对头部商品的造型特征。</label></li>
+    <li><input type="checkbox" id="ip2"><label class="ck-text" for="ip2"><b>发明专利检索</b>：检索功能/结构类专利（如折叠机构、加热原理），确认你的实现方式绕开权利要求。</label></li>
+    <li><input type="checkbox" id="ip3"><label class="ck-text" for="ip3"><b>商标与版权</b>：标题/图片不借用任何品牌词、角色形象、卡通图案；确认不在知名品牌保护范围内。</label></li>
+    <li><input type="checkbox" id="ip4"><label class="ck-text" for="ip4"><b>规避设计</b>：如果目标产品与头部高度相似，主动做 2 处以上可感知差异（造型/功能/材质），并记录设计变更文档。</label></li>
+    <li><input type="checkbox" id="ip5"><label class="ck-text" for="ip5"><b>供应商背书</b>：要求供应商书面确认产品不侵犯第三方知识产权，并保留沟通记录。</label></li>
+  </ul>
+
+  <h3 class="sub-h">7.3 合规认证速查（常见类目）</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:22%"><col style="width:28%"><col style="width:50%"></colgroup>
+    <thead><tr><th>产品类型</th><th>常见要求</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>电子/带电产品</td><td>FCC、UN38.3（含电池）</td><td>含蓝牙/WiFi 另需认证；电池运输需危包报告</td></tr>
+      <tr><td>儿童产品</td><td>CPC（儿童产品证书）、CPSIA</td><td>玩具/母婴类门槛极高，新手慎入</td></tr>
+      <tr><td>食品接触</td><td>FDA 注册/合规声明</td><td>厨具、杯具、食品包装类</td></tr>
+      <tr><td>化妆品/个护</td><td>化妆品备案、成分合规</td><td>美国站与欧盟口径不同，跨境销售需双线核查</td></tr>
+      <tr><td>服装纺织</td><td>成分标签、阻燃（部分品类）</td><td>退货率高（20%+），选品时计入利润测算</td></tr>
+      <tr><td>危险品/液体</td><td>危险品审核、MSDS</td><td>液体/气雾/酒精类入仓审核流程长，节奏需提前规划</td></tr>
+      <tr><td>加州 65</td><td>Proposition 65 合规</td><td>含铅/邻苯等物质需警示标签，跨境卖家常忽略</td></tr>
+    </tbody>
+  </table>
+  <div class="callout danger"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><div><b>2026 选品红线提醒（费用结构侧）：</b>① 低库存水平费按「历史供货天数 &lt; 28 天」触发，慢周转 SKU 与快周转混仓会互相牵制<span class="fn">[2]</span>；② 大件商品配送费与退货处理费处于上调周期，选品时把「体积重量」作为一票否决项复核；③ 低价小件（&lt; $10）配送费优惠扩大，但低价位的广告占比天然高，别只看费用不看流量成本。</div></div>
+
+  <div class="card green"><div class="card-t">本章可交付物</div><p style="margin:0">每个候选品类的「风险自查清单」：专利检索截图、合规要求清单、费用复核记录三项各留一份证据，随《品类分析报告》归档。</p></div>
+</section>
+
+<!-- ==================== 附录 ==================== -->
+<section class="chapter" id="app">
+  <div class="ch-head"><span class="ch-num">附录</span><h2 class="ch-title">模板与速查</h2></div>
+  <p class="ch-lead">以下模板可直接复制到表格工具或文档中使用，保持口径一致。</p>
+
+  <h3 class="sub-h">附录 A · 品类五维打分卡</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:16%"><col style="width:30%"><col style="width:22%"><col style="width:10%"><col style="width:22%"></colgroup>
+    <thead><tr><th>维度（权重）</th><th>核心证据（数据 + 来源 + 日期）</th><th>参考判定</th><th>得分 1–5</th><th>备注/待补</th></tr></thead>
+    <tbody>
+      <tr><td>① 市场需求（25%）</td><td>核心词月搜索量、月销售额、季节指数、同比增速</td><td>搜索量≥1万；月销≥$5万</td><td></td><td></td></tr>
+      <tr><td>② 竞争格局（25%）</td><td>CR10、Top10 平均评论、新品点击份额、价格带</td><td>CR10&lt;40%；新品份额&gt;10%</td><td></td><td></td></tr>
+      <tr><td>③ 利润空间（25%）</td><td>八项费用测算（乐观/基准/悲观）</td><td>基准毛利率≥30%</td><td></td><td></td></tr>
+      <tr><td>④ 进入壁垒（15%）</td><td>资金/认证/专利/类目审核清单</td><td>壁垒与资源匹配</td><td></td><td></td></tr>
+      <tr><td>⑤ 供应链履约（10%）</td><td>供应商数量、MOQ、交期、体积重、退货率</td><td>≥3家供应商；头程≤售价10%</td><td></td><td></td></tr>
+      <tr><td><b>加权总分</b></td><td colspan="2">Σ(得分×权重) ÷ Σ权重（满分 5）</td><td></td><td>≥4.0 优先 / 3.4–3.99 谨慎 / &lt;3.4 暂缓</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">附录 B · 利润测算模板（单位：美元）</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:26%"><col style="width:14%"><col style="width:32%"><col style="width:28%"></colgroup>
+    <thead><tr><th>项目</th><th>金额</th><th>计算口径</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>售价</td><td></td><td>对标 Top 20 中位数</td><td>预留 15–20% 促销空间</td></tr>
+      <tr><td>− 采购成本</td><td></td><td>1688 报价 × 1.1</td><td>含包装</td></tr>
+      <tr><td>− 头程</td><td></td><td>体积重 × 单价</td><td>抛货按体积重</td></tr>
+      <tr><td>− FBA 配送费</td><td></td><td>2026 官方费率表实查</td><td>含 3.5% 附加费口径</td></tr>
+      <tr><td>− 佣金</td><td></td><td>类目佣金率 × 售价</td><td>8%–22% 视类目</td></tr>
+      <tr><td>− 广告</td><td></td><td>售价 × 15%（基准）</td><td>新品期 20–30%</td></tr>
+      <tr><td>− 退货损失</td><td></td><td>退货率 × 单件损失</td><td>服装类另算</td></tr>
+      <tr><td>= 单件毛利</td><td></td><td>合计</td><td>毛利率 ≥ 30%</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">附录 C · 数据指标速查表</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:16%"><col style="width:34%"><col style="width:24%"><col style="width:26%"></colgroup>
+    <thead><tr><th>指标</th><th>含义</th><th>常用工具</th><th>美国站参考值</th></tr></thead>
+    <tbody>
+      <tr><td>月搜索量</td><td>关键词月度搜索次数，需求代理变量</td><td>ABA、商机探测器、第三方</td><td>核心词 ≥ 1 万</td></tr>
+      <tr><td>BSR</td><td>Best Sellers Rank，类目内销售排名</td><td>前台、Keepa</td><td>只在同类目内可比</td></tr>
+      <tr><td>CR10</td><td>Top10 销量占类目比重，集中度</td><td>第三方工具统计</td><td>&lt; 40% 健康</td></tr>
+      <tr><td>评论壁垒</td><td>Top10 平均评论数</td><td>第三方/前台</td><td>&lt; 500 友好</td></tr>
+      <tr><td>新品点击份额</td><td>新品获得的点击占比，新手友好度</td><td>商机探测器</td><td>&gt; 10% 友好</td></tr>
+      <tr><td>毛利率</td><td>（售价−总成本）÷售价</td><td>自算（附录 B）</td><td>≥ 30%</td></tr>
+      <tr><td>ACOS</td><td>广告花费 ÷ 广告销售额</td><td>广告后台</td><td>新品期 ≤ 40% 且下降</td></tr>
+      <tr><td>TACOS</td><td>总广告花费 ÷ 总销售额</td><td>广告后台+后台</td><td>成熟期 &lt; 10% 为佳</td></tr>
+      <tr><td>转化率</td><td>订单 ÷ 会话</td><td>后台业务报告</td><td>≥ 类目均值（8% 起参考）</td></tr>
+      <tr><td>退货率</td><td>退货订单 ÷ 总订单</td><td>后台报告</td><td>≤ 8%（服装另算）</td></tr>
+      <tr><td>季节指数</td><td>单月峰值 ÷ 年均值</td><td>Keepa、Google Trends</td><td>&lt; 2 较稳</td></tr>
+      <tr><td>MOQ</td><td>最小起订量</td><td>供应商报价</td><td>支持 300 件内为宜</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">附录 D · 术语表</h3>
+  <table style="table-layout:fixed">
+    <colgroup><col style="width:18%"><col style="width:82%"></colgroup>
+    <thead><tr><th>术语</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>BSR</td><td>Best Sellers Rank，商品在类目内的销售排名，数字越小销量越高，仅在同类目内可比。</td></tr>
+      <tr><td>ABA / 品牌分析</td><td>Amazon Brand Analytics，需品牌备案，提供搜索词排名、点击份额等官方数据。</td></tr>
+      <tr><td>商机探测器</td><td>Product Opportunity Explorer，官方市场细分研究工具（搜索量、新品点击份额等）。</td></tr>
+      <tr><td>CR10</td><td>类目销量前 10 名占总量的比重，衡量头部集中度。</td></tr>
+      <tr><td>ACOS / TACOS</td><td>广告销售成本率 / 总广告销售成本率，衡量广告效率。</td></tr>
+      <tr><td>MOQ</td><td>Minimum Order Quantity，供应商最小起订量。</td></tr>
+      <tr><td>Listing</td><td>商品详情页（标题、五点、图片、A+ 等）。</td></tr>
+      <tr><td>变体</td><td>同一 Listing 下的尺寸/颜色/规格组合。</td></tr>
+      <tr><td>Gated 类目</td><td>受限类目，需资质审核才能销售。</td></tr>
+      <tr><td>Vine</td><td>亚马逊官方评论计划，合规获取早期评论。</td></tr>
+      <tr><td>跟卖</td><td>共享 Listing 出单，通常挤占 Buy Box，需品牌备案与监控应对。</td></tr>
+      <tr><td>头程</td><td>从国内到目的国亚马逊仓的运输段，含海/空运与清关。</td></tr>
+      <tr><td>抛货</td><td>体积大重量轻的货，按体积重计费，头程成本高。</td></tr>
+      <tr><td>白帽运营</td><td>遵守平台规则的合规运营方式（相对黑帽）。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== 参考来源 ==================== -->
+<section class="chapter" id="src">
+  <div class="ch-head"><span class="ch-num">参考</span><h2 class="ch-title">参考来源</h2></div>
+  <p class="ch-lead">正文标注 <span class="fn">[n]</span> 的结论均可在下方找到原始链接；官方政策请以卖家后台最新发布为准。</p>
+  <div class="src-item"><span class="n">[1]</span> 亚马逊卖家中心《2026 年美国销售佣金和亚马逊物流费用变更一览》（zh_CN）— https://sellercentral.amazon.com/help/hub/reference/external/G201411300?mons_sel_locale=zh_CN</div>
+  <div class="src-item"><span class="n">[2]</span> 亚马逊卖家中心《2026 年美国亚马逊物流配送费用变更》（zh_CN，含 3.5% 附加费与低库存水平费口径）— https://sellercentral.amazon.com/help/hub/reference/external/GABBX6GZPA8MSZGW?locale=zh-CN</div>
+  <div class="src-item"><span class="n">[3]</span> 亚马逊卖家中心《FBA inbound placement service fee》（en_US，2026-01-15 调整）— https://sellercentral.amazon.com/help/hub/reference/external/GC3Q44PBK8BXQW3Z?language=en_US&amp;locale=en-US</div>
+  <div class="src-item"><span class="n">[4]</span> Amazon Sell《35 high-demand and trending products to sell online in 2026》— https://sell.amazon.com/pr/blog/products-to-sell?language=en_US</div>
+  <div class="src-item"><span class="n">[5]</span> SellerSprite《What to Sell on Amazon in 2026: The Trends Smart Sellers Are Already Using》（第三方整理）— https://www.sellersprite.ai/en/blog/what-to-sell-on-amazon-2026-trends</div>
+  <div class="src-item"><span class="n">[6]</span> 亚马逊全球开店《2026 亚马逊物流新品入仓优惠计划全面升级》— https://gs.amazon.cn/news/news-brand-260731</div>
+  <div class="src-item"><span class="n">[7]</span> Ecommerce Times《TikTok Shop's U.S. GMV Hits $32B in First Half of 2026》— https://ecommerce-times.com/tiktok-shops-u-s-gmv-hits-32b-in-first-half-of-2026/</div>
+  <div class="src-item"><span class="n">[8]</span> SentryKit《Amazon Just Killed Rufus. Here's What "Alexa for Shopping" Means for Your Buy Box》（2026-05-22）— https://sentrykit.com/blog/amazon-alexa-for-shopping-buy-box-impact/</div>
+  <div class="src-item"><span class="n">[9]</span> ZonFlip《How Amazon Rufus Is Rewiring the Way Shoppers Buy》（第三方分析口径）— https://zonflip.com/how-amazon-rufus-is-rewiring-the-way-shoppers-buy-and-what-every-seller-must-do-now/</div>
+  <div class="src-item"><span class="n">[10]</span> 亚马逊全球开店《跨境电商怎么选品（官方选品指南，商机探测器说明）》— https://gs.amazon.cn/category</div>
+  <div class="src-item"><span class="n">[11]</span> 雨果网《亚马逊选品实操步骤》— https://m.cifnews.com/article/101614</div>
+  <div class="src-item"><span class="n">[12]</span> WisePPC《How to Find Best Selling Products on Amazon in 2026》（BSR 跨类目可比性说明）— https://wiseppc.com/blog/how-to-find-best-selling-products-on-amazon/</div>
+  <div class="src-item"><span class="n">[13]</span> 亚马逊全球开店《亚马逊爆款选品怎么做（BSR / New Releases 用法）》— https://gs.amazon.cn/zhishi/article-250402-1</div>
+  <div class="src-item"><span class="n">[14]</span> SellerSprite《10 Best Products to Sell on Amazon FBA in 2026》（细分方向参考，第三方整理）— https://www.sellersprite.ai/en/blog/best-products-to-sell-amazon-fba-2026</div>
+</section>
+
+<!-- ==================== 口径与声明 ==================== -->
+<section class="chapter" id="disc">
+  <div class="ch-head"><span class="ch-num">声明</span><h2 class="ch-title">口径与声明</h2></div>
+  <ul style="font-size:13.5px">
+    <li><b>示例数据</b>：正文中所有标注「示例」的金额、销量、评分、点位均为教学假设，用于演示方法，不代表任何真实市场结论。</li>
+    <li><b>政策时效</b>：2026 年费用与政策信息截至 2026-10-04，来源已列出；亚马逊政策持续变化，下单与测算前请以卖家后台与官方费率表为准。</li>
+    <li><b>工具口径差异</b>：不同第三方工具的搜索量、BSR 换算、市场规模算法差异可达数倍，全文阈值均为「参考量级」，请先用自己工具的三个月数据校准。</li>
+    <li><b>非投资建议</b>：本白皮书是运营方法论，不构成任何投资、采购或经营决策建议；实际决策请结合自身资金、合规与团队情况。</li>
+  </ul>
+</section>
+
+<div class="foot">
+  <p>亚马逊选品分析策略白皮书 · V1.0 · 编制于 2026-10-04<br>适用市场：美国站为主，欧洲站请按当地费用结构与合规要求调整阈值。文中「示例」数据仅用于演示；官方政策链接见「参考来源」。</p>
+</div>
+
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ 返回顶部 ============ */
+  var backtop = document.querySelector('.backtop');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 600){ backtop.classList.add('show'); } else { backtop.classList.remove('show'); }
+  }, {passive:true});
+  backtop.addEventListener('click', function(e){
+    e.preventDefault();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  /* ============ 目录滚动高亮 ============ */
+  var secIds = ['ch0','ch1','ch2','ch3','ch4','ch5','ch6','ch7','app','src','disc'];
+  var tocLinks = {};
+  secIds.forEach(function(id){
+    var el = document.querySelector('.toc a[href="#'+id+'"]');
+    if(el){ tocLinks[id] = el; }
+  });
+  function onScrollSpy(){
+    var cur = secIds[0];
+    for(var i=0;i<secIds.length;i++){
+      var s = document.getElementById(secIds[i]);
+      if(s && s.getBoundingClientRect().top <= 130){ cur = secIds[i]; }
+    }
+    for(var k in tocLinks){
+      if(tocLinks[k].classList.contains('on')){ tocLinks[k].classList.remove('on'); }
+    }
+    if(tocLinks[cur]){ tocLinks[cur].classList.add('on'); }
+  }
+  window.addEventListener('scroll', onScrollSpy, {passive:true});
+  onScrollSpy();
+
+  /* ============ 清单勾选样式 ============ */
+  document.querySelectorAll('.checklist').forEach(function(list){
+    list.addEventListener('change', function(e){
+      var box = e.target;
+      if(box.type === 'checkbox'){
+        var li = box.closest('li');
+        if(box.checked){ li.classList.add('done'); } else { li.classList.remove('done'); }
+      }
+    });
+    list.querySelectorAll('input[type=checkbox]').forEach(function(box){
+      if(box.checked){ box.closest('li').classList.add('done'); }
+    });
+  });
+
+  /* ============ 打分计算器 ============ */
+  var dims = [1,2,3,4,5];
+  var sIn = {}, sOut = {}, wIn = {};
+  dims.forEach(function(n){
+    sIn[n] = document.getElementById('d'+n);
+    sOut[n] = document.getElementById('d'+n+'v');
+    wIn[n] = document.getElementById('w'+n);
+  });
+  var scoreEl = document.getElementById('calcScore');
+  var tierEl = document.getElementById('calcTier');
+  var verdictEl = document.getElementById('calcVerdict');
+
+  function fillRange(el){
+    var min = parseFloat(el.min||1), max = parseFloat(el.max||5), v = parseFloat(el.value);
+    var pct = ((v-min)/(max-min))*100;
+    el.style.setProperty('--fill', pct+'%');
+  }
+  function readScore(){
+    var sumW = 0, acc = 0;
+    dims.forEach(function(n){
+      var w = parseFloat(wIn[n].value) || 0;
+      sumW += w;
+      acc += (parseFloat(sIn[n].value)||0) * w;
+    });
+    var score = sumW > 0 ? acc/sumW : 0;
+    return score;
+  }
+  function render(){
+    dims.forEach(function(n){
+      sOut[n].textContent = parseFloat(sIn[n].value).toFixed(1);
+      fillRange(sIn[n]);
+    });
+    var score = readScore();
+    scoreEl.textContent = score.toFixed(2);
+    var tier, advice;
+    if(score >= 4.0){ tier = 'A · 优先进入'; advice = '总分 ≥ 4.0：结构与数据均支持进入，按第 4 章完成数据底稿、第 6 章 MVP 方案后即可推进。'; }
+    else if(score >= 3.4){ tier = 'B · 谨慎进入'; advice = '总分 3.4–3.99：可以进入，但必须先补齐短板——找出得分最低的维度，给出明确的改善动作与验证指标，否则不进入下一阶段。'; }
+    else { tier = 'C · 暂缓 / 放弃'; advice = '总分 < 3.4：当前品类结构不支撑进入。可保留到观察清单，待需求或竞争格局变化后重新评分。'; }
+    tierEl.textContent = tier;
+    verdictEl.innerHTML = advice;
+  }
+  dims.forEach(function(n){
+    sIn[n].addEventListener('input', render);
+    wIn[n].addEventListener('input', render);
+  });
+  function loadExample(label){
+    var sets = {
+      A: {d:[4,4.5,4,3.5,4], w:[25,25,25,15,10]},
+      B: {d:[5,2,2.5,3,3.5], w:[25,25,25,15,10]}
+    };
+    var s = sets[label];
+    dims.forEach(function(n,i){
+      sIn[n].value = s.d[i];
+      wIn[n].value = s.w[i];
+    });
+    render();
+  }
+  document.getElementById('btnExA').addEventListener('click', function(){ loadExample('A'); });
+  document.getElementById('btnExB').addEventListener('click', function(){ loadExample('B'); });
+  render();
+
+  /* ============ ECharts 加载与图表 ============ */
+  function initAllCharts(){
+    if(!window.echarts){
+      document.querySelectorAll('.chart').forEach(function(c){
+        c.innerHTML = '<div style="padding:20px;color:#7C8BA0;font-size:13px">图表库加载失败：请联网后刷新页面查看图表。正文数据不受影响。</div>';
+      });
+      return;
+    }
+    var charts = [];
+    var palette = ['#E0701A','#1F6F8B','#2E7D5B','#B97A14','#7C8BA0','#B93A32'];
+    function make(id, option){
+      var el = document.getElementById(id);
+      if(!el) return;
+      var c = echarts.init(el);
+      c.setOption(option);
+      charts.push(c);
+    }
+
+    /* 漏斗 */
+    make('chart-funnel', {
+      color: palette,
+      tooltip: {trigger:'item', triggerOn:'click', renderMode:'richText', confine:true},
+      series: [{
+        type:'funnel', top:8, bottom:8, left:'1%', width:'58%', sort:'descending', gap:3,
+        label:{show:true, position:'right', distance:10, color:'#46586D', fontSize:11.5, formatter:'{b}：{c} 个'},
+        labelLine:{length:14, length2:6, lineStyle:{color:'#CBD3DD'}},
+        itemStyle:{borderColor:'#FFFFFF', borderWidth:2},
+        data:[
+          {name:'扫描候选', value:50},
+          {name:'粗筛保留', value:15},
+          {name:'五维评分', value:6},
+          {name:'MVP 验证', value:2},
+          {name:'首批投入', value:1}
+        ]
+      }]
+    });
+
+    /* 雷达 */
+    make('chart-radar', {
+      color:['#E0701A','#1F6F8B'],
+      tooltip:{trigger:'item', triggerOn:'click', renderMode:'richText', confine:true},
+      legend:{data:['候选A（蓝海型）','候选B（红海型）'], bottom:0, textStyle:{color:'#46586D', fontSize:12}},
+      radar:{
+        indicator:[
+          {name:'市场需求', max:5},{name:'竞争格局', max:5},{name:'利润空间', max:5},{name:'进入壁垒', max:5},{name:'供应链履约', max:5}
+        ],
+        radius:'60%', center:['50%','46%'],
+        axisName:{color:'#46586D', fontSize:12},
+        splitLine:{lineStyle:{color:'#E1E6ED'}},
+        splitArea:{areaStyle:{color:['#FFFFFF','#F5F7FA']}}
+      },
+      series:[{
+        type:'radar',
+        areaStyle:{opacity:.14},
+        data:[
+          {value:[4,4.5,4,3.5,4], name:'候选A（蓝海型）'},
+          {value:[5,2,2.5,3,3.5], name:'候选B（红海型）'}
+        ]
+      }]
+    });
+
+    /* 评论壁垒对比 */
+    make('chart-bar', {
+      color:['#1F6F8B','#E0701A'],
+      tooltip:{trigger:'axis', triggerOn:'click', renderMode:'richText', confine:true},
+      legend:{data:['品类甲','品类乙'], bottom:0, textStyle:{color:'#46586D', fontSize:12}},
+      grid:{left:10,right:16,top:26,bottom:44,containLabel:true},
+      xAxis:{type:'category', data:['Top 1–3','Top 4–10','近12个月新品'], axisLabel:{color:'#46586D', fontSize:12}},
+      yAxis:{type:'value', name:'平均评论数', nameTextStyle:{color:'#7C8BA0'}, axisLabel:{color:'#7C8BA0'}, splitLine:{lineStyle:{color:'#E1E6ED'}}},
+      series:[
+        {name:'品类甲', type:'bar', data:[4200, 2100, 320], barWidth:'26%'},
+        {name:'品类乙', type:'bar', data:[860, 340, 120], barWidth:'26%'}
+      ]
+    });
+
+    /* 生命周期 */
+    make('chart-life', {
+      color:['#E0701A'],
+      tooltip:{trigger:'axis', triggerOn:'click', renderMode:'richText', confine:true},
+      grid:{left:10,right:24,top:14,bottom:30,containLabel:true},
+      xAxis:{type:'category', boundaryGap:false, data:['0','3','6','9','12','15','18','21','24'], name:'时间（月）', nameTextStyle:{color:'#7C8BA0'}, axisLabel:{color:'#7C8BA0'}},
+      yAxis:{type:'value', name:'需求热度', max:100, axisLabel:{color:'#7C8BA0'}, splitLine:{lineStyle:{color:'#E1E6ED'}}},
+      series:[{
+        type:'line', smooth:true, symbol:'circle', symbolSize:5,
+        data:[8,16,30,52,74,90,96,88,70],
+        lineStyle:{width:3, color:'#E0701A'},
+        itemStyle:{color:'#E0701A'},
+        markArea:{
+          silent:true,
+          itemStyle:{color:'rgba(31,111,139,.07)'},
+          label:{show:true, position:'insideTop', fontSize:11, color:'#1F6F8B', fontWeight:'bold'},
+          data:[
+            [{name:'萌芽期', xAxis:'0'},{xAxis:'6'}],
+            [{name:'增长期（最佳窗口）', xAxis:'6'},{xAxis:'15'}],
+            [{name:'成熟期', xAxis:'15'},{xAxis:'21'}],
+            [{name:'衰退期', xAxis:'21'},{xAxis:'24'}]
+          ]
+        },
+        markLine:{
+          silent:true, symbol:'none',
+          lineStyle:{type:'dashed', color:'#2E7D5B'},
+          data:[{yAxis:70, label:{formatter:'需求热度 70（窗口后半段）', position:'insideEndTop', color:'#2E7D5B', fontSize:11}}]
+        }
+      }]
+    });
+
+    /* 四象限 */
+    make('chart-quad', {
+      color:['#E0701A'],
+      tooltip:{trigger:'item', triggerOn:'click', renderMode:'richText', confine:true,
+        formatter:function(p){ return p.data[2] + String.fromCharCode(10) + '需求 ' + p.data[0] + ' / 竞争 ' + p.data[1]; }},
+      grid:{left:16,right:20,top:20,bottom:44,containLabel:true},
+      xAxis:{type:'value', name:'市场需求 →', min:0, max:5, nameLocation:'middle', nameGap:30, axisLabel:{color:'#7C8BA0'}, splitLine:{show:false}},
+      yAxis:{type:'value', name:'竞争强度 →', min:0, max:5, nameLocation:'middle', nameGap:34, axisLabel:{color:'#7C8BA0'}, splitLine:{show:false}},
+      series:[{
+        type:'scatter', symbolSize:15,
+        label:{show:true, position:'top', fontSize:11, color:'#46586D'},
+        data:[
+          [4.5,1.8,'宠物出行（示例）'],
+          [4.2,4.2,'桌面收纳（示例）'],
+          [1.8,4.0,'XX配件（示例）'],
+          [1.5,1.5,'小众蓝海（示例）'],
+          [3.2,3.0,'候选C（示例）']
+        ],
+        markArea:{
+          silent:true,
+          label:{show:true, position:'inside', fontSize:11.5, fontWeight:'bold', color:'#7C8BA0'},
+          itemStyle:{color:'rgba(46,125,91,.05)'},
+          data:[
+            [{name:'机会区', label:{color:'#2E7D5B'}, coord:[2.5,0]},{coord:[5,2.5]}],
+            [{name:'深耕区', label:{color:'#B97A14'}, coord:[2.5,2.5]},{coord:[5,5]}],
+            [{name:'陷阱区', label:{color:'#B93A32'}, coord:[0,2.5]},{coord:[2.5,5]}],
+            [{name:'观察区', label:{color:'#1F6F8B'}, coord:[0,0]},{coord:[2.5,2.5]}]
+          ]
+        },
+        markLine:{
+          silent:true, symbol:'none',
+          lineStyle:{type:'dashed', color:'#CBD3DD'},
+          data:[{xAxis:2.5},{yAxis:2.5}]
+        }
+      }]
+    });
+
+    window.addEventListener('resize', function(){
+      charts.forEach(function(c){ c.resize(); });
+    });
+  }
+
+  (function loadEcharts(i){
+    var urls = [
+      'https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js'
+    ];
+    if(i >= urls.length){ initAllCharts(); return; }
+    var s = document.createElement('script');
+    s.src = urls[i];
+    s.onload = function(){ if(window.echarts){ initAllCharts(); } else { loadEcharts(i+1); } };
+    s.onerror = function(){ loadEcharts(i+1); };
+    document.head.appendChild(s);
+  })(0);
+})();
+</script>
+</body>
+</html>
+</div>
+</main>
+</div>
+</body>
+</html>

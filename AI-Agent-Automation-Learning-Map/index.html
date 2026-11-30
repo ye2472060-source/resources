@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent 与自动化工作流 · 系统化学习地图</title>
+<meta name="description" content="围绕 AI Agent 与自动化工作流的系统化自学知识体系：7 大知识领域、8 个学习阶段、37 个知识模块、80 条经核验的分层学习资料、70 条术语、5 个递进式实践项目与架构选型指南。">
+<style>
+/* ============ AI Agent 学习地图 · 样式 ============ */
+:root {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --text: #1F2937;
+  --text-2: #667085;
+  --text-3: #98A2B3;
+  --primary: #4F46E5;
+  --primary-soft: #EEF2FF;
+  --teal: #0D9488;
+  --teal-soft: #F0FDFA;
+  --amber: #B45309;
+  --amber-soft: #FFFBEB;
+  --red: #DC2626;
+  --red-soft: #FEF2F2;
+  --gray-soft: #F2F4F7;
+  --border: #E5E7EB;
+  --border-2: #D0D5DD;
+  --navy: #111827;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, .08);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, .12);
+  --radius: 10px;
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, "Segoe UI", sans-serif;
+  --mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: 15px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 200; background: var(--primary); color: #fff; padding: 10px 16px; }
+.skip-link:focus { left: 8px; top: 8px; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50; background: var(--surface);
+  border-bottom: 1px solid var(--border); padding: 14px 24px;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+}
+.topbar .brand { min-width: 0; }
+.topbar h1 { font-size: 17px; letter-spacing: .06em; margin: 0; font-weight: 700; color: var(--navy); }
+.topbar .sub { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.topbar .meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.top-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.searchbox { position: relative; }
+.searchbox input {
+  width: 240px; padding: 8px 12px 8px 32px; border: 1px solid var(--border-2);
+  border-radius: 8px; font-size: 13px; background: var(--bg); color: var(--text);
+}
+.searchbox input:focus { border-color: var(--primary); background: #fff; outline: none; }
+.searchbox::before {
+  content: "⌕"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text-3); font-size: 16px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+  border: 1px solid var(--border-2); background: var(--surface); color: var(--text);
+  border-radius: 8px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { background: var(--gray-soft); border-color: var(--text-3); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: #4338CA; }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+
+/* 进度条 */
+.progress-wrap { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); }
+.progress-bar { width: 140px; height: 8px; background: var(--gray-soft); border-radius: 99px; overflow: hidden; }
+.progress-bar > div { height: 100%; background: linear-gradient(90deg, var(--teal), var(--primary)); border-radius: 99px; transition: width .3s; }
+
+/* ---------- 布局 ---------- */
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0; max-width: 1560px; margin: 0 auto; }
+.sidebar {
+  position: sticky; top: 73px; height: calc(100vh - 73px); overflow-y: auto;
+  padding: 18px 12px 40px 20px; border-right: 1px solid var(--border);
+}
+.main { padding: 22px 28px 80px; min-width: 0; }
+
+/* ---------- 侧栏导航 ---------- */
+.nav-group { margin-bottom: 18px; }
+.nav-group > .nav-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text-3); padding: 6px 8px; display: flex; justify-content: space-between; align-items: center;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  padding: 6px 8px; border: none; background: none; border-radius: 7px;
+  font-size: 13.5px; color: var(--text); cursor: pointer; line-height: 1.45;
+}
+.nav-item:hover { background: var(--gray-soft); }
+.nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.nav-item .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.nav-item .count { margin-left: auto; font-size: 11px; color: var(--text-3); font-weight: 400; }
+.nav-sub { margin-left: 16px; border-left: 1px solid var(--border); padding-left: 8px; }
+.nav-sub .nav-item { font-size: 12.5px; padding: 4px 8px; color: var(--text-2); }
+.nav-toggle { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 11px; padding: 2px 4px; }
+
+/* ---------- 视图切换 ---------- */
+.view-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.view-tab {
+  padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border-2);
+  background: var(--surface); font-size: 13px; color: var(--text-2); cursor: pointer;
+}
+.view-tab:hover { color: var(--text); border-color: var(--text-3); }
+.view-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+/* ---------- 统计卡 ---------- */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat-card .num { font-size: 24px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+.stat-card .label { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+/* ---------- 阶段与模块卡 ---------- */
+.stage-section { margin-bottom: 34px; }
+.stage-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.stage-head h2 { font-size: 19px; margin: 0; color: var(--navy); }
+.stage-head .weeks { font-size: 12px; color: var(--text-3); }
+.stage-goal { color: var(--text-2); font-size: 13.5px; max-width: 880px; margin: 0 0 6px; }
+.stage-exit { font-size: 12.5px; color: var(--amber); background: var(--amber-soft); border: 1px solid #FDE68A; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; max-width: 880px; }
+.stage-exit b { font-weight: 700; }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.module-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; cursor: pointer; text-align: left; width: 100%;
+  display: flex; flex-direction: column; gap: 8px; transition: box-shadow .15s, border-color .15s;
+}
+.module-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-2); }
+.module-card.done { border-left: 4px solid var(--teal); }
+.module-card .mc-top { display: flex; align-items: center; gap: 8px; }
+.module-card h3 { font-size: 14.5px; margin: 0; line-height: 1.4; flex: 1; }
+.module-card .en { font-size: 11.5px; color: var(--text-3); }
+.module-card .summary { font-size: 12.5px; color: var(--text-2); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.module-card .mc-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: auto; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px;
+  border-radius: 99px; border: 1px solid var(--border); color: var(--text-2); background: var(--surface);
+  white-space: nowrap;
+}
+.tag.imp-core { background: var(--primary-soft); color: var(--primary); border-color: #C7D2FE; }
+.tag.imp-rec { background: var(--teal-soft); color: var(--teal); border-color: #99F6E4; }
+.tag.imp-adv { background: var(--amber-soft); color: var(--amber); border-color: #FDE68A; }
+.tag.diff { background: var(--gray-soft); }
+.tag.prereq { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
+.tag.check { background: var(--teal-soft); color: var(--teal); border-color: #99F6E4; cursor: pointer; }
+.tag.check:hover { background: #CCFBF1; }
+
+/* ---------- 筛选器 ---------- */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.filters .f-label { font-size: 12px; color: var(--text-3); }
+.chip {
+  padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border-2); background: var(--surface);
+  font-size: 12px; color: var(--text-2); cursor: pointer;
+}
+.chip:hover { border-color: var(--text-3); }
+.chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* ---------- 知识地图 ---------- */
+.map-domain { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+.map-domain > header {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer;
+  border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.map-domain > header .bar { width: 4px; height: 22px; border-radius: 2px; }
+.map-domain > header h3 { font-size: 15px; margin: 0; flex: 1; }
+.map-domain > header .en { font-size: 11.5px; color: var(--text-3); font-weight: 400; }
+.map-domain .body { padding: 12px 16px 16px; }
+.map-domain .desc { font-size: 13px; color: var(--text-2); margin: 0 0 12px; max-width: 900px; }
+.kp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.kp-item {
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12.5px;
+  background: var(--surface); cursor: pointer; text-align: left; color: var(--text); line-height: 1.5;
+}
+.kp-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+.kp-item .kp-mod { font-size: 11px; color: var(--text-3); display: block; margin-top: 2px; }
+
+/* ---------- 依赖关系图 ---------- */
+.graph-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.graph-wrap {
+  position: relative; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; height: 620px;
+}
+#graph-svg { width: 100%; height: 100%; cursor: grab; display: block; }
+#graph-svg:active { cursor: grabbing; }
+.graph-legend { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.92); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 8px 14px; max-width: 70%; }
+.graph-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+.graph-legend .sw { width: 10px; height: 10px; border-radius: 3px; }
+.gnode { cursor: pointer; }
+.gnode rect { stroke-width: 1.5; transition: filter .15s; }
+.gnode:hover rect { filter: brightness(.96); stroke: var(--navy); }
+.gnode text { font-size: 11px; fill: var(--text); pointer-events: none; }
+.gnode.done rect { stroke: var(--teal); stroke-width: 2.5; }
+.gnode.selected rect { stroke: var(--navy); stroke-width: 3; filter: drop-shadow(0 2px 6px rgba(17,24,39,.25)); }
+.gedge { fill: none; stroke: #CBD5E1; stroke-width: 1.4; }
+.gedge.hl { stroke: var(--primary); stroke-width: 2.2; }
+
+/* ---------- 详情面板 ---------- */
+.detail-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); z-index: 90;
+  background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  transform: translateX(105%); transition: transform .25s ease; display: flex; flex-direction: column;
+}
+.detail-panel.open { transform: translateX(0); }
+.detail-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); position: relative; }
+.detail-head .kicker { font-size: 11.5px; color: var(--text-3); letter-spacing: .05em; text-transform: uppercase; }
+.detail-head h2 { font-size: 19px; margin: 4px 0 2px; color: var(--navy); line-height: 1.35; }
+.detail-head .en { font-size: 12.5px; color: var(--text-2); }
+.detail-close {
+  position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border-2); background: var(--surface); cursor: pointer; font-size: 15px; color: var(--text-2);
+}
+.detail-close:hover { background: var(--gray-soft); }
+.detail-body { padding: 18px 22px 60px; overflow-y: auto; flex: 1; }
+.detail-body section { margin-bottom: 22px; }
+.detail-body h4 { font-size: 13px; color: var(--text-2); margin: 0 0 8px; letter-spacing: .04em; text-transform: uppercase; }
+.detail-body p, .detail-body li { font-size: 13.5px; }
+.detail-body ul, .detail-body ol { margin: 0; padding-left: 20px; }
+.detail-body li { margin-bottom: 5px; }
+.kv { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.callout { border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; border: 1px solid; }
+.callout.warn { background: var(--amber-soft); border-color: #FDE68A; color: #92400E; }
+.callout.danger { background: var(--red-soft); border-color: #FECACA; color: #991B1B; }
+.callout.info { background: var(--primary-soft); border-color: #C7D2FE; color: #3730A3; }
+.callout.ok { background: var(--teal-soft); border-color: #99F6E4; color: #115E59; }
+.res-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.res-item .r-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.res-item .r-title { font-size: 13.5px; font-weight: 600; }
+.res-item .r-title a { color: var(--text); }
+.res-item .r-title a:hover { color: var(--primary); }
+.res-item .r-meta { font-size: 11.5px; color: var(--text-3); }
+.res-item .r-why { font-size: 12.5px; color: var(--text-2); margin-top: 4px; }
+.res-item .r-note { font-size: 12px; color: var(--amber); margin-top: 4px; }
+.level-badge { font-size: 10.5px; padding: 1px 8px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+.level-must { background: var(--primary); color: #fff; }
+.level-practice { background: var(--teal); color: #fff; }
+.level-deep { background: #6D28D9; color: #fff; }
+.level-ref { background: var(--gray-soft); color: var(--text-2); }
+.level-case { background: var(--amber); color: #fff; }
+.verified-yes { color: var(--teal); }
+.verified-no { color: var(--text-3); }
+
+/* ---------- 资料中心 ---------- */
+.res-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+.res-table { display: flex; flex-direction: column; gap: 10px; }
+.res-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.res-card .rc-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.res-card h3 { font-size: 14.5px; margin: 0; }
+.res-card h3 a { color: var(--text); }
+.res-card h3 a:hover { color: var(--primary); }
+.res-card .rc-meta { font-size: 12px; color: var(--text-3); display: flex; gap: 10px; flex-wrap: wrap; margin-top: 3px; }
+.res-card .rc-body { font-size: 13px; color: var(--text-2); margin-top: 6px; }
+.res-card .rc-body b { color: var(--text); font-weight: 600; }
+.res-card .rc-mods { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.mod-link { font-size: 11.5px; color: var(--primary); background: var(--primary-soft); border-radius: 6px; padding: 2px 8px; cursor: pointer; border: none; }
+.mod-link:hover { background: #E0E7FF; }
+
+/* ---------- 术语表 ---------- */
+.glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.term-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.term-card .t-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.term-card h3 { font-size: 14px; margin: 0; }
+.term-card .en { font-size: 11.5px; color: var(--text-3); font-family: var(--mono); }
+.term-card p { font-size: 12.8px; color: var(--text-2); margin: 6px 0 0; line-height: 1.65; }
+
+/* ---------- 项目卡 ---------- */
+.project-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+.project-card h3 { margin: 0 0 4px; font-size: 16px; }
+.project-card .level { font-size: 12px; color: var(--teal); font-weight: 600; }
+.project-card .flow { font-family: var(--mono); font-size: 12px; background: var(--gray-soft); border-radius: 8px; padding: 10px 12px; margin: 10px 0; color: var(--text); line-height: 1.8; overflow-x: auto; }
+.project-card .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 10px; }
+.project-card h5 { font-size: 12px; color: var(--text-2); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+.project-card ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.project-card li { margin-bottom: 4px; }
+.evidence { font-size: 12px; color: var(--text-3); margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; }
+
+/* ---------- 选型指南 ---------- */
+.sel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; }
+.sel-card h3 { margin: 0 0 10px; font-size: 15px; }
+.sel-opt { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.sel-opt .choice { font-weight: 700; font-size: 13.5px; }
+.sel-opt .when { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.sel-opt .pc { font-size: 12px; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+.sel-opt .pc span::before { content: "✓ "; color: var(--teal); font-weight: 700; }
+.sel-opt .pc .cons::before { content: "✗ "; color: var(--red); }
+.sel-basis { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+/* ---------- 路径 ---------- */
+.path-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+.path-card h3 { margin: 0 0 4px; font-size: 16px; }
+.path-card .idea { font-size: 13.5px; color: var(--text-2); }
+.path-steps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0; }
+.path-step { font-size: 12px; background: var(--primary-soft); color: var(--primary); border-radius: 99px; padding: 3px 10px; }
+.path-step::after { content: " →"; color: var(--text-3); }
+.path-step:last-child::after { content: ""; }
+.pc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+.pc-cols h5 { font-size: 12px; margin: 0 0 6px; color: var(--text-2); text-transform: uppercase; }
+.pc-cols ul { margin: 0; padding-left: 18px; font-size: 12.8px; }
+.handoff { font-size: 12.8px; background: var(--teal-soft); border: 1px solid #99F6E4; color: #115E59; border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
+
+/* ---------- 关于/研究 ---------- */
+.about-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 14px; }
+.about-section h3 { margin: 0 0 8px; font-size: 15px; }
+.about-section p, .about-section li { font-size: 13.5px; color: var(--text-2); }
+.about-section ul { padding-left: 20px; margin: 6px 0; }
+.hero { background: linear-gradient(135deg, #EEF2FF 0%, #F0FDFA 100%); border: 1px solid var(--border); border-radius: 14px; padding: 26px 28px; margin-bottom: 22px; }
+.hero h2 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
+.hero p { margin: 0; color: var(--text-2); font-size: 14px; max-width: 900px; }
+
+/* ---------- 搜索结果 ---------- */
+.search-results { position: absolute; top: calc(100% + 6px); left: 0; width: 420px; max-width: 90vw; max-height: 420px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border-2); border-radius: 10px; box-shadow: var(--shadow-lg); z-index: 120; display: none; }
+.search-results.open { display: block; }
+.sr-group { padding: 8px 12px 4px; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
+.sr-item { display: block; width: 100%; text-align: left; border: none; background: none; padding: 8px 14px; font-size: 13px; cursor: pointer; color: var(--text); line-height: 1.5; }
+.sr-item:hover { background: var(--gray-soft); }
+.sr-item .sr-sub { font-size: 11.5px; color: var(--text-3); display: block; }
+.sr-empty { padding: 16px; font-size: 13px; color: var(--text-3); text-align: center; }
+
+/* ---------- 页脚 ---------- */
+.footer { border-top: 1px solid var(--border); padding: 22px 28px; color: var(--text-3); font-size: 12px; text-align: center; }
+
+/* ---------- 详情面板内容容器 ---------- */
+#detail-content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+#detail-content .detail-body { flex: 1; }
+
+/* ---------- Toast ---------- */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 8px;
+  font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 200;
+  max-width: 90vw;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#storage-note {
+  display: none; margin: 10px 8px 0; font-size: 11.5px; color: #92400E;
+  background: var(--amber-soft); border: 1px solid #FDE68A; border-radius: 8px; padding: 8px 10px; line-height: 1.5;
+}
+
+/* ---------- 移动端菜单按钮 ---------- */
+.menu-btn { display: none; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 260px; z-index: 100;
+    background: var(--surface); transform: translateX(-105%); transition: transform .25s;
+    border-right: 1px solid var(--border); padding-top: 16px;
+  }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .menu-btn { display: inline-flex; }
+  .main { padding: 18px 16px 60px; }
+  .searchbox input { width: 170px; }
+  .detail-panel { width: 100%; }
+  .pc-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 12px 14px; gap: 10px; }
+  .top-actions { width: 100%; }
+  .searchbox input { width: 100%; }
+  .searchbox { flex: 1; }
+  .search-results { width: 100%; }
+  .module-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .graph-wrap { height: 460px; }
+}
+
+/* ---------- 打印 ---------- */
+@media print {
+  .topbar, .sidebar, .detail-panel, .view-tabs, .filters, .footer, .graph-toolbar { display: none !important; }
+  body { background: #fff; font-size: 12px; }
+  .layout { display: block; }
+  .main { padding: 0; }
+  .module-card, .res-card, .stat-card, .about-section, .project-card, .sel-card, .path-card { break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
+  .stage-section { break-inside: avoid-page; }
+  a { color: var(--text); text-decoration: none; }
+  .res-item .r-title a::after { content: " (" attr(href) ")"; font-size: 10px; color: #666; word-break: break-all; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="topbar">
+  <button class="btn menu-btn" id="menu-btn" aria-label="打开导航菜单">☰ 菜单</button>
+  <div class="brand">
+    <h1>AI AGENT &amp; AUTOMATION LEARNING MAP</h1>
+    <div class="sub">AI Agent 与自动化工作流 · 系统化学习地图</div>
+    <div class="meta">体系 v1.0 · 资料核验日期 2026-10-19 · 自包含单文件 HTML，可离线使用</div>
+  </div>
+  <div class="top-actions">
+    <div class="progress-wrap" title="已完成模块 / 总模块">
+      <span>学习进度</span>
+      <div class="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+      <span id="progress-text">0/0</span>
+    </div>
+    <div class="searchbox">
+      <input id="global-search" type="search" placeholder="搜索模块 / 资料 / 术语 / 项目…" aria-label="全局搜索">
+    </div>
+    <button class="btn" id="btn-export" title="导出学习进度 JSON">导出进度</button>
+    <button class="btn primary" id="btn-print" title="打印或保存为 PDF">打印 / 导出路线</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="侧边导航">
+    <nav id="nav"></nav>
+    <div id="storage-note">当前浏览器不支持或已禁用本地存储：学习进度无法跨会话保存，仅在一次访问中有效。</div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<footer class="footer">
+  <p>AI Agent 与自动化工作流 · 系统化学习地图 — 内容基于官方文档、协议规范、原始论文与可验证开源实现整理（核验日期 2026-10-19）。厂商数据均为自述；教学示例与企业真实案例已分别标注。</p>
+</footer>
+
+<div class="detail-panel" id="detail" role="dialog" aria-modal="true" aria-label="知识模块详情">
+  <div id="detail-content"></div>
+</div>
+<div class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   AI Agent 与自动化工作流 · 系统化学习地图 — 数据层
+   数据与渲染分离：本文件只包含知识体系数据，不含渲染逻辑。
+   所有内容基于 2026-10-19 前后的公开一手资料检索整理，
+   资料来源与核验状态见 DATA.resources 与 DATA.research。
+   ============================================================ */
+window.DATA = window.DATA || {};
+
+window.DATA.meta = {
+  title: "AI AGENT & AUTOMATION LEARNING MAP",
+  subtitle: "AI Agent 与自动化工作流 · 系统化学习地图",
+  version: "v1.0",
+  updated: "2026-10-19",
+  intro: "围绕「AI Agent 与自动化工作流」构建的完整自学知识体系：7 大知识领域、8 个学习阶段、37 个知识模块、80 条分层学习资料（28 条必读，40 条已实际打开核验）、70 条术语、5 个递进式实践项目与架构选型指南。内容以官方文档、技术标准、原始论文与可验证的开源实现为一手依据，覆盖从基础概念到企业级系统设计的完整路径。",
+  audience: "适合希望从基础开始、以实际应用为导向的学习者：不要求预先具备专业软件工程背景；模块 A 提供补齐前置知识的入口。",
+  method: "学习顺序由知识依赖关系决定，而非资料检索顺序。每个模块包含学习目标、前置知识、核心概念、分层资料、实践练习、验收标准与常见误区，并支持本地进度记录。",
+  principles: [
+    "一手来源优先：官方文档、协议规范、原始论文、技术标准；厂商营销内容与内容农场不作为核心依据。",
+    "区分事实与推断：真实公开案例与自行设计的教学示例在文中明确标注。",
+    "按场景选型：不认为 Agent、多 Agent、RAG、MCP 或无代码工具必须在每个项目中同时出现。",
+    "以能力为终点：以「能独立设计、搭建、测试、优化自动化系统」为目标，而非记住术语。"
+  ]
+};
+
+window.DATA.domains = [
+  { id: "d-found", name: "基础认知与技术前置", en: "Foundations", color: "#4F46E5",
+    desc: "AI / LLM / Agent / 工作流的概念辨析，LLM 工作机制，Prompt 与结构化输出，HTTP/JSON/API 与异步基础，编程与无代码路线。" },
+  { id: "d-agent", name: "Agent 架构与任务规划", en: "Agent Architecture & Planning", color: "#0D9488",
+    desc: "Agent 组成与执行循环、任务分解与规划、框架抽象层级对比、单 Agent 与固定流程的边界、何时不应使用 Agent。" },
+  { id: "d-flow", name: "工作流编排与系统集成", en: "Workflow & Integration", color: "#2563EB",
+    desc: "自动化与编排基础、无代码平台、API 与认证、Webhook、MCP、浏览器自动化、跨系统数据转换。" },
+  { id: "d-ctx", name: "上下文、记忆与检索", en: "Context, Memory & Retrieval", color: "#7C3AED",
+    desc: "上下文工程、记忆机制、RAG 原理与检索优化、向量数据库与检索基础设施。" },
+  { id: "d-rel", name: "可靠性与人工控制", en: "Reliability & Human Oversight", color: "#B45309",
+    desc: "错误处理与持久执行、人工审核与权限分级、可观测性与版本管理。" },
+  { id: "d-sec", name: "安全与治理", en: "Security & Governance", color: "#DC2626",
+    desc: "提示注入与不可信输入、最小权限与沙箱、凭证与数据安全、面向 Agent 的威胁建模与标准框架。" },
+  { id: "d-eval", name: "评估、成本与业务应用", en: "Evaluation, Cost & Applications", color: "#0891B2",
+    desc: "多 Agent 协作、评估与质量验证、成本与性能优化、企业案例研究、架构选型与综合项目。" }
+];
+
+window.DATA.stages = [
+  { id: "s0", name: "阶段 0", en: "Foundations", title: "基础认知与必要前置知识", weeks: "约 1–2 周",
+    goal: "建立准确的概念坐标系：能说清 AI / 机器学习 / 深度学习 / LLM / 生成式 AI / Agent / 工作流的区别与联系；掌握 LLM 应用开发的最小技术前提。",
+    prereq: "无需编程基础；有基本计算机操作能力即可。",
+    exit: "能独立解释「什么是 Agent、什么不是 Agent」，并用自然语言 + 一个 HTTP 请求示例描述一次 API 调用的完整过程。" },
+  { id: "s1", name: "阶段 1", en: "First Workflow & Tool Calling", title: "基础工作流与工具调用", weeks: "约 2 周",
+    goal: "跑通第一条端到端自动化流程；理解工具调用（Function Calling）的结构；不依赖框架用几十行代码实现一个最小 Agent 循环。",
+    prereq: "阶段 0；能读写简单 Python 或 JavaScript。",
+    exit: "完成一个「触发 → 处理 → 动作」的可运行工作流，以及一个带 3 个工具、带终止条件的最小 Agent。" },
+  { id: "s2", name: "阶段 2", en: "Agent Architecture & Planning", title: "Agent 架构与任务规划", weeks: "约 2–3 周",
+    goal: "掌握 Agent 的组成结构与运行机制；理解规划、反思与迭代；建立框架选型的判断力；明确「何时不应该用 Agent」。",
+    prereq: "阶段 1；理解工具调用与结构化输出。",
+    exit: "能画出任一 Agent 框架的架构图并说明其抽象层级；能针对一个真实任务论证「用工作流还是用 Agent」。" },
+  { id: "s3", name: "阶段 3", en: "Integration: API, Webhook, MCP", title: "API、Webhook、MCP 与外部系统集成", weeks: "约 3 周",
+    goal: "能把 Agent 与工作流接入真实外部系统：REST API 认证与错误处理、事件驱动、MCP 协议与 Server 接入调试、浏览器自动化。",
+    prereq: "阶段 2；会使用命令行与包管理器。",
+    exit: "完成一次带 OAuth 或签名验证的真实 API 集成；接入一个 MCP Server 并说清其能力边界；用 Playwright 完成一个登录态页面数据提取。" },
+  { id: "s4", name: "阶段 4", en: "Context, Memory & RAG", title: "上下文、记忆与 RAG", weeks: "约 3 周",
+    goal: "理解上下文是有限注意力预算而非免费空间；掌握压缩、结构化笔记、子代理隔离；能搭建并评估一个基础 RAG 系统。",
+    prereq: "阶段 3；理解 Embedding 的基本概念（模块中会解释）。",
+    exit: "实现一个带引用与评估指标的知识问答系统，并能用数据说明「检索质量」与「答案忠实性」各自如何度量。" },
+  { id: "s5", name: "阶段 5", en: "Reliability & Human Oversight", title: "可靠性与人工控制", weeks: "约 2–3 周",
+    goal: "让自动化在真实世界的失败模式下存活：重试、超时、幂等、补偿、持久执行；设计人工审核节点；建立日志与追踪。",
+    prereq: "阶段 3；理解异步与状态概念。",
+    exit: "一个流程在「外部 API 500 + 进程重启 + 人工拒绝」三种注入故障下仍能正确恢复或安全停止。" },
+  { id: "s6", name: "阶段 6", en: "Multi-Agent, Security & Evaluation", title: "多 Agent、安全与评估", weeks: "约 3–4 周",
+    goal: "理解多 Agent 的适用边界与成本；建立以 OWASP / NIST 为参照的安全与威胁建模能力；建立评估体系与成本控制方法。",
+    prereq: "阶段 5；完成至少一个带工具的 Agent 项目。",
+    exit: "输出一份面向自己系统的威胁模型与评估方案；能量化对比单 Agent 与多 Agent 在同一任务上的成本/质量差异。" },
+  { id: "s7", name: "阶段 7", en: "Capstone & Enterprise Scenarios", title: "综合项目与企业场景应用", weeks: "约 4 周以上",
+    goal: "综合运用全部知识，独立完成从需求分析、架构选型、原型、测试到部署迭代的端到端系统；理解真实企业自动化案例的证据等级。",
+    prereq: "阶段 6（或按项目需要跳过不相关模块，但安全与评估模块不建议跳过）。",
+    exit: "交付一个含知识检索或记忆、多工具、权限约束、日志追踪、评估与成本控制的完整系统，并附设计说明与测试报告。" }
+];
+
+</script>
+<script>
+/* 模块数据：阶段 0–2（基础认知 / 基础工作流与工具调用 / Agent 架构与规划） */
+window.DATA.modules = [
+  /* ================= 阶段 0 ================= */
+  {
+    id: "m-concepts", title: "概念辨析：AI、LLM、Agent 与工作流", en: "AI, LLM, Agent & Workflow Concepts",
+    stage: "s0", domain: "d-found", importance: "核心必修", difficulty: 1,
+    summary: "建立整个知识体系的概念坐标系。术语混乱是这个领域最常见的失败源头：同一个「Agent」在不同团队指代完全不同的系统。",
+    objectives: [
+      "能区分人工智能、机器学习、深度学习、大语言模型、生成式 AI 的包含关系",
+      "能用 Anthropic 的工作流/Agent 二分法描述系统：预定义代码路径编排 vs 模型动态主导",
+      "能解释传统自动化、规则工作流、LLM 工作流、Agent 四者的联系与区别"
+    ],
+    keyConcepts: [
+      "工作流（Workflow）：LLM 与工具通过预定义代码路径被编排的系统；Agent：LLM 动态决定自己的过程与工具使用的系统",
+      "增强型 LLM（Augmented LLM）：带检索、工具、记忆的 LLM，是 Agent 系统的基本构建块",
+      "LLM 集成应用 ≠ Agent：单轮分类器、简单 chatbot 不是 Agent（OpenAI 指南的判据：是否用 LLM 管理工作流执行）",
+      "术语注意：业界对 Agent 的定义并不统一，阅读任何资料先确认其定义"
+    ],
+    resources: ["r-ant-effective-agents", "r-oai-guide", "r-g-agents-whitepaper"],
+    practice: [
+      "用一张表列出你工作中 5 个重复流程，逐一标注：规则自动化 / LLM 工作流 / Agent / 不适合自动化，并写出理由",
+      "找 3 个市面上的「AI Agent」产品页面，用 Anthropic 二分法判断它们实际是工作流还是 Agent"
+    ],
+    assessment: [
+      "能向非技术同事解释：为什么「把 chatbot 接上工具」不等于 Agent",
+      "能说出至少 3 个「不需要 Agent、用固定流程更好」的任务特征"
+    ],
+    mistakes: [
+      "把「会调用工具的 LLM 应用」一律称为 Agent，导致选型时高估自主性",
+      "认为 Agent 一定比工作流先进——Anthropic 的结论相反：从最简单的方案开始，只在必要时增加复杂度",
+      "忽视厂商文档中的定义差异，把营销话术当作技术共识"
+    ],
+    next: ["m-llm-basics", "m-http-json"],
+    related: ["m-when-not-agent", "m-agent-anatomy"]
+  },
+  {
+    id: "m-llm-basics", title: "大语言模型工作机制及其对开发的影响", en: "How LLMs Work & What It Means for Builders",
+    stage: "s0", domain: "d-found", importance: "核心必修", difficulty: 1,
+    summary: "不需要懂训练细节，但必须理解「下一个 token 预测」这一核心机制如何影响应用设计：为什么需要结构化输出、为什么会幻觉、为什么上下文管理如此重要。",
+    objectives: [
+      "能用通俗语言解释 token、上下文窗口、采样温度、幻觉的成因",
+      "理解「训练截止时间」与「知识更新」问题，以及它为什么导向 RAG 与工具调用",
+      "理解思维链（CoT）与推理模型的基本思想及其成本含义"
+    ],
+    keyConcepts: [
+      "Token：模型处理文本的基本单位；中英文与代码的 token 密度不同，直接影响成本估算",
+      "上下文窗口：单次推理可看到的输入上限；窗口大 ≠ 可靠（见「Context Rot」研究）",
+      "幻觉：模型生成统计上合理但事实上错误的内容；缓解手段是检索 grounding、工具验证与人工审核",
+      "Chain-of-Thought：让模型生成中间推理步骤以提升复杂任务表现（Wei et al., 2022）",
+      "推理/思考模型：以更多思考 token 换更高准确率，延迟与成本同步上升"
+    ],
+    resources: ["r-g-prompt-eng", "r-p-cot", "r-ant-context-eng"],
+    practice: [
+      "用任一模型 API 做对照实验：同一任务，temperature=0 与 temperature=0.8 各跑 10 次，统计输出差异",
+      "让模型回答一个训练截止时间之后的问题，观察它「不知道」时的表现（拒答 / 编造 / 含糊）",
+      "用 tokenizer 工具对比中英文同一句话的 token 数，估算一次调用的成本量级"
+    ],
+    assessment: [
+      "能解释为什么「把整本手册塞进上下文」通常不是好方案",
+      "能向团队说明：提高准确率的三条路径（换模型 / 加思考 / 加检索与工具）各自的代价"
+    ],
+    mistakes: [
+      "把温度参数当成「创造力旋钮」随意调整，忽视其对任务可重复性的破坏",
+      "认为上下文窗口越大越好——窗口是预算不是仓库（Context Rot：18 个模型上输入变长性能非均匀退化）",
+      "把模型输出当作事实来源，不做 grounding 与校验"
+    ],
+    next: ["m-prompt-io", "m-context-eng"],
+    related: ["m-concepts", "m-rag-basics"]
+  },
+  {
+    id: "m-prompt-io", title: "Prompt、上下文与结构化输出", en: "Prompt, Context & Structured Output",
+    stage: "s0", domain: "d-found", importance: "核心必修", difficulty: 1,
+    summary: "Prompt 是与模型协作的接口；结构化输出（JSON Schema / 约束解码）是让模型可靠接入软件系统的关键机制，也是工具调用的基础。",
+    objectives: [
+      "掌握系统提示词的设计原则：具体、分层、给边界、可测试",
+      "理解 JSON Schema 约束的结构化输出如何消除「解析模型自由文本」的脆弱性",
+      "理解提示词工程与上下文工程的关系：前者写指令，后者管理整个推理时进入模型的 token 集合"
+    ],
+    keyConcepts: [
+      "系统提示词「合适的高度」：足够具体以引导行为，又不至于退化成硬编码逻辑（Anthropic 上下文工程）",
+      "结构化输出：用 schema 约束输出格式，让下游代码获得可预测字段",
+      "Few-shot 示例：少量示例对行为的影响通常大于长篇指令；示例要典型而非穷举边角",
+      "提示注入的种子：用户输入与指令在同一个上下文里混合，是本模块就要埋下的安全意识"
+    ],
+    resources: ["r-g-prompt-eng", "r-ant-context-eng", "r-ant-tools"],
+    practice: [
+      "为「发票信息提取」设计系统提示词 + JSON Schema，用 20 张真实/构造发票测试解析成功率",
+      "对比：自由文本输出让代码正则解析 vs schema 约束输出，统计两者失败率差异"
+    ],
+    assessment: [
+      "能写出一个带明确角色、边界情况说明与输出格式定义的提示词，并通过 20+ 样本测试",
+      "能解释为什么结构化输出是「工具调用」的前提"
+    ],
+    mistakes: [
+      "把密钥、内部 URL、敏感业务逻辑写进系统提示词（系统提示词应被视为可能泄露）",
+      "堆叠大量边角案例把提示词变成维护噩梦——优先用工具、检索与代码解决问题",
+      "只测 happy path；边界输入（空值、超长、多语言）才决定生产可用性"
+    ],
+    next: ["m-tool-calling", "m-llm-basics"],
+    related: ["m-tool-calling", "m-security"]
+  },
+  {
+    id: "m-http-json", title: "HTTP、JSON 与 API 基础", en: "HTTP, JSON & API Basics",
+    stage: "s0", domain: "d-found", importance: "核心必修", difficulty: 1,
+    summary: "自动化的世界由 HTTP 请求构成。本模块建立后续所有集成知识的最小协议基础，不要求网络工程背景。",
+    objectives: [
+      "理解请求/响应模型：方法、状态码、头部、请求体",
+      "能读懂并手写一个带认证头的 JSON API 调用",
+      "理解同步调用与异步响应的区别，以及轮询的基本形态"
+    ],
+    keyConcepts: [
+      "HTTP 方法语义：GET 读取 / POST 创建 / PUT-PATCH 更新 / DELETE 删除",
+      "状态码族：2xx 成功 / 3xx 重定向 / 4xx 客户端错误 / 5xx 服务端错误（重试策略的分界）",
+      "JSON：嵌套对象、数组、类型；模型结构化输出的事实标准载体",
+      "认证头：Authorization: Bearer <token> 与 API Key 头的常见形态",
+      "幂等性直觉：重复发送同一请求，结果是否相同（GET/PUT 通常幂等，POST 创建通常不幂等）"
+    ],
+    resources: ["r-mdn-http", "r-stripe-webhooks"],
+    practice: [
+      "用 curl 或 Postman 对一个公开 API（如 GitHub API）完成：带 token 的 GET、分页遍历、错误码观察",
+      "用 Python requests 或 JS fetch 写一个 15 行脚本：调用 LLM API 并打印 JSON 响应中的指定字段"
+    ],
+    assessment: [
+      "能看懂任意 REST API 文档并写出第一个成功调用",
+      "能解释 401 / 403 / 429 / 500 分别意味着什么、各自应该怎么处理"
+    ],
+    mistakes: [
+      "把 4xx 与 5xx 用同一策略处理——429 应该退避重试，400 应该修请求",
+      "忽视速率限制，把「批量循环调用」写成并发风暴",
+      "在 URL 或日志里泄露 API Key"
+    ],
+    next: ["m-async", "m-api-integration", "m-tool-calling"],
+    related: ["m-api-integration", "m-webhooks"]
+  },
+  {
+    id: "m-async", title: "同步、异步与事件驱动", en: "Sync, Async & Event-Driven",
+    stage: "s0", domain: "d-found", importance: "建议掌握", difficulty: 1,
+    summary: "理解「调用-等待」与「发布-订阅」两种世界观的差异，是理解 Webhook、任务队列与长任务编排的前提。",
+    objectives: [
+      "区分同步请求、异步任务、回调与轮询",
+      "理解事件驱动架构中「生产者-消费者」的解耦价值",
+      "理解为什么长任务不能放在同步请求里"
+    ],
+    keyConcepts: [
+      "同步：调用方阻塞等待结果，适合秒级完成的短任务",
+      "异步：提交任务后获得任务 ID，通过轮询或回调获取结果",
+      "事件驱动：生产者发布事件，消费者响应；双方不直接依赖",
+      "任务队列：缓冲峰值、失败重试、并发控制的基础设施",
+      "超时层级：客户端超时、网关超时、服务端超时必须配套设计"
+    ],
+    resources: ["r-temporal-ai", "r-n8n-docs-flow"],
+    practice: [
+      "用 n8n 或代码实现：表单提交 → 入队 → 后台处理 → 邮件通知，观察同步与异步两种触发方式的差异",
+      "画图说明你所在业务中一个「长任务」如果用同步请求会发生什么"
+    ],
+    assessment: [
+      "能解释：为什么「点击按钮后等 3 分钟出报告」的流程必须异步化",
+      "能说出队列在自动化系统中的三个具体作用"
+    ],
+    mistakes: [
+      "把所有流程都做成同步 HTTP，网关一超时全链路失败",
+      "把「异步」当作免失败金牌——异步只解耦时间，不解耦正确性",
+      "轮询间隔设计不当：太频浪费配额，太疏用户体验差"
+    ],
+    next: ["m-webhooks", "m-automation-101", "m-reliability"],
+    related: ["m-webhooks", "m-reliability"]
+  },
+  {
+    id: "m-coding-basics", title: "编程基础与代码/低代码/无代码路线", en: "Coding Basics & No-Code / Low-Code / Code Routes",
+    stage: "s0", domain: "d-found", importance: "核心必修", difficulty: 1,
+    summary: "三条路线不是高低关系而是适用场景关系。本模块帮助你确定自己的起点，并说明每条路线需要补齐的技术理解。",
+    objectives: [
+      "确定个人起点：无代码先行（路径 A）还是代码优先（路径 B），以及中途如何切换",
+      "掌握最小编程子集：变量、函数、条件、循环、JSON 操作、HTTP 调用",
+      "理解无代码平台的能力边界：什么时候会被「天花板」挡住"
+    ],
+    keyConcepts: [
+      "最小必要编程：能用 Python 或 JavaScript 读写 JSON、调 HTTP、处理错误即可开始",
+      "无代码平台（n8n / Make / Zapier）：可视化编排、托管连接器、快速验证；边界在复杂逻辑、版本管理与单位执行成本",
+      "低代码：可视化 + 代码节点混合，是无代码到代码的过渡带",
+      "代码路线：完全可控、可测试、可版本化；代价是基础设施自建",
+      "共同点：三条路线共享同一套核心概念（触发、动作、状态、错误处理），差异在抽象层级"
+    ],
+    resources: ["r-n8n-docs-flow", "r-make-ai-agents", "r-lc-academy"],
+    practice: [
+      "用 n8n（自托管或云试用）搭建：RSS 更新 → 过滤 → 写入 Google Sheet，全程不写代码",
+      "用 20 行 Python 实现同一流程，对比两者在「失败重试」上的实现差异"
+    ],
+    assessment: [
+      "能说出你的场景选无代码还是代码的三个判断依据",
+      "能读懂任一新框架的 quickstart 并跑通第一个示例"
+    ],
+    mistakes: [
+      "把无代码当成「不需要技术理解」——权限、错误处理、数据结构一样都逃不掉",
+      "一开始就追求「完美架构」而不先跑通最小闭环",
+      "在无代码平台里硬塞复杂业务逻辑，直到无法维护才迁移"
+    ],
+    next: ["m-nocode", "m-automation-101"],
+    related: ["m-nocode", "m-arch-selection"]
+  },
+
+  /* ================= 阶段 1 ================= */
+  {
+    id: "m-automation-101", title: "自动化与工作流基础", en: "Automation & Workflow Fundamentals",
+    stage: "s1", domain: "d-flow", importance: "核心必修", difficulty: 1,
+    summary: "把「自动化」拆成可组合的原语：触发、条件、动作、循环、并行、状态。这些概念在所有平台（n8n、代码、编排框架）通用。",
+    objectives: [
+      "掌握工作流的核心原语与控制结构",
+      "理解 DAG 与状态机两种建模方式的适用场景",
+      "能设计一个包含分支与异常路径的流程，而非只有 happy path"
+    ],
+    keyConcepts: [
+      "触发器类型：定时（cron）、事件（Webhook）、轮询、手动",
+      "控制结构：顺序、并行（fan-out/fan-in）、条件分支、循环、动态路由",
+      "DAG：无环有向图，适合「步骤已知」的流程；Agent 循环是有环的——这是两者本质区别",
+      "状态机：显式状态 + 转移条件，适合长生命周期业务对象（订单、审批）",
+      "短任务 vs 长任务：持续时间决定同步/异步与持久化策略"
+    ],
+    resources: ["r-n8n-docs-flow", "r-temporal-ai", "r-ant-effective-agents"],
+    practice: [
+      "为一个真实流程（如「新员工入职」）画流程图：标出每个步骤的负责人/系统、失败分支、人工节点",
+      "用 n8n 或代码实现该流程的最小版本（至少 3 个步骤 + 1 个分支）"
+    ],
+    assessment: [
+      "能画出含异常路径的流程图，并指出哪一步最需要幂等设计",
+      "能解释「为什么审批流适合状态机而不适合纯 DAG」"
+    ],
+    mistakes: [
+      "只画 happy path；生产环境的成本 80% 花在异常路径",
+      "把「并行」当作免费加速——并行引入聚合、竞态与成本乘数",
+      "用 DAG 工具硬套需要循环与反思的任务"
+    ],
+    next: ["m-nocode", "m-reliability", "m-first-agent"],
+    related: ["m-nocode", "m-hitl"]
+  },
+  {
+    id: "m-nocode", title: "无代码/低代码平台：n8n、Make、Zapier", en: "No-Code / Low-Code Platforms",
+    stage: "s1", domain: "d-flow", importance: "核心必修", difficulty: 1,
+    summary: "以官方文档为准，理解三大类平台的定位差异：自托管可控性、可视化透明度、生态规模。重点不在功能清单对比，而在选型逻辑。",
+    objectives: [
+      "说清 n8n / Make / Zapier 的定位、优点与适用情境（基于官方资料）",
+      "理解平台内置 AI Agent 能力的共性与差异（n8n 的一等 Agent、Make 的 Reasoning 面板）",
+      "建立「平台能做什么/不能做什么」的边界感，知道何时必须迁往代码"
+    ],
+    keyConcepts: [
+      "n8n：开源可自托管（fair-code 许可证）、500+ 集成、Agent 已成为一等公民（草稿/发布版本管理、会话、工具审批、MCP 管理）",
+      "Make：可视化优先，3000+ 应用，AI Agents 内置 Reasoning 面板逐步展示决策过程，Library of Agents 模板",
+      "Zapier：最大规模的 SaaS 连接生态，适合「轻量、标准化、快速打通」的场景",
+      "共同模式：触发器 + 动作 + 条件；AI 节点把「判断」外包给模型",
+      "边界：复杂状态、精细权限、版本管理、单位执行成本、数据驻留——通常是迁往代码的四个信号"
+    ],
+    resources: ["r-n8n-docs-agents", "r-make-ai-agents", "r-make-blog-agents", "r-zapier-home"],
+    practice: [
+      "在 n8n 中用 AI Agent 节点 + 2 个工具（如 Google Sheets + HTTP）搭建一个「线索收集与打分」流程",
+      "对比实验：同一流程分别用平台可视化节点与代码节点实现，记录搭建时间与可测试性差异"
+    ],
+    assessment: [
+      "能为给定场景（数据敏感度、并发量、逻辑复杂度）选出平台并论证",
+      "能指出你搭建的流程中三个可能的失败点及对应的平台内处理方式"
+    ],
+    mistakes: [
+      "用平台「执行次数计费」模型跑高频循环，成本失控",
+      "把凭证散落在各个节点而不做集中管理",
+      "忽视自托管与云托管在数据合规上的差异"
+    ],
+    next: ["m-first-agent", "m-api-integration", "m-webhooks"],
+    related: ["m-automation-101", "m-arch-selection"]
+  },
+  {
+    id: "m-tool-calling", title: "工具调用与结构化输出", en: "Tool Calling & Structured Output",
+    stage: "s1", domain: "d-agent", importance: "核心必修", difficulty: 2,
+    summary: "工具调用是 Agent 与真实世界交互的唯一通道。理解「模型生成调用指令」与「系统真实执行」的边界，是安全与可靠性的第一课。",
+    objectives: [
+      "掌握 Function Calling / Tool Calling 的完整链路：定义 → 模型决策 → 参数解析 → 执行 → 结果回传",
+      "理解工具描述（docstring）就是 LLM 的「用户手册」",
+      "能设计参数 Schema、校验与错误回传机制"
+    ],
+    keyConcepts: [
+      "工具定义：名称 + 描述 + 参数 Schema；描述质量直接决定调用正确率",
+      "模型只生成「调用意图」，真正执行的是你的代码——这个边界是权限设计的基础",
+      "结果回传：工具结果作为新消息进入上下文，模型基于观察继续推理（ReAct 循环）",
+      "错误处理：工具失败要把错误信息（而非静默成功）回传给模型，让它能自我纠正",
+      "并行工具调用：模型可一次发起多个独立调用，显著降低延迟",
+      "工具集设计：最小、不重叠、自包含；臃肿工具集制造歧义决策点（Anthropic 工具设计指南）"
+    ],
+    resources: ["r-ant-tools", "r-oai-agents-sdk", "r-p-toolformer", "r-p-react"],
+    practice: [
+      "不用框架，用原生 API 实现：给模型 3 个工具（计算器、搜索、发邮件），跑通「提问 → 调用 → 观察 → 回答」循环",
+      "故意写一个模糊的工具描述，观察模型误用；再改写描述，量化误用率变化"
+    ],
+    assessment: [
+      "能解释：为什么「删除数据库」这种工具不能只靠提示词约束",
+      "能给出一个工具设计的完整清单：名称、描述、参数、错误格式、权限标注"
+    ],
+    mistakes: [
+      "把用户输入直接透传给工具参数（注入直达执行层）",
+      "工具返回整个大对象，撑爆上下文——应裁剪为高信号字段",
+      "给模型过多重叠工具，选择准确率反而下降"
+    ],
+    next: ["m-first-agent", "m-api-integration", "m-mcp"],
+    related: ["m-prompt-io", "m-security"]
+  },
+  {
+    id: "m-first-agent", title: "第一个 Agent：最小执行循环", en: "Your First Agent: The Minimal Loop",
+    stage: "s1", domain: "d-agent", importance: "核心必修", difficulty: 2,
+    summary: "用几十行代码（或可视化工具）实现 Agent 的本质：LLM 在循环中基于环境反馈决定下一步。先不用框架——框架只是这个循环的产品化。",
+    objectives: [
+      "不依赖框架实现：目标 + 工具集 + 循环 + 终止条件的完整 Agent",
+      "理解终止条件（最大步数、目标达成、人工中断）为什么必须存在",
+      "观察并记录一次真实的失败：工具报错后 Agent 是否恢复"
+    ],
+    keyConcepts: [
+      "Agent 循环：while(未终止){ 模型决策 → 执行动作 → 观察结果 → 更新上下文 }",
+      "终止条件：最大迭代步数、预算上限、完成信号、人工停止——缺一即失控",
+      "环境反馈（ground truth）：每步从工具/代码执行获得真实结果，而非模型自我想象",
+      "错误恢复：把工具错误回传上下文，让模型换路径重试",
+      "Claude Code 式实践：把重复劳动写成可复用脚本，Agent 负责编排（Anthropic 最佳实践）"
+    ],
+    resources: ["r-ant-claude-code-best", "r-ant-effective-agents", "r-oai-agents-sdk", "r-freecodecamp-handbook"],
+    practice: [
+      "构建「研究小助手」：给定问题，自主调用搜索/网页读取工具 3–5 次，输出带来源的摘要（原生 API 实现，不引入框架）",
+      "故障注入：把其中一个工具改为 50% 概率失败，观察 Agent 行为并记录恢复策略"
+    ],
+    assessment: [
+      "能画出你的 Agent 循环图，并指出每一处的失败模式与对应保护",
+      "能解释：为什么「最大步数」是安全机制而不是功能限制"
+    ],
+    mistakes: [
+      "无终止条件的循环——最经典的线上事故形态",
+      "把中间思考过程当成交付物，忽视最终产出的结构化",
+      "第一次失败就加框架——先理解裸循环，再理解框架封装了什么"
+    ],
+    next: ["m-agent-anatomy", "m-loop"],
+    related: ["m-tool-calling", "m-reliability"]
+  },
+
+  /* ================= 阶段 2 ================= */
+  {
+    id: "m-agent-anatomy", title: "Agent 组成：模型、指令、工具、状态与环境", en: "Agent Anatomy",
+    stage: "s2", domain: "d-agent", importance: "核心必修", difficulty: 2,
+    summary: "OpenAI 实践指南把 Agent 拆为模型、工具、指令三要素；加入状态与环境后，构成分析任何 Agent 系统的通用框架。",
+    objectives: [
+      "掌握四要素框架并能用它拆解任意 Agent 产品",
+      "理解状态（会话/任务/长期）与环境的区别",
+      "理解「模型选择要按任务分层」的成本/质量逻辑"
+    ],
+    keyConcepts: [
+      "模型（Model）：不是越强越好——按任务复杂度分层选型，先用最强模型建基线再降级测试",
+      "指令（Instructions）：角色、边界、工具使用规则、输出契约；相当于「员工手册」",
+      "工具（Tools）：上下文获取（读）与动作执行（写）两类；Agent 本身也可以成为其他 Agent 的工具",
+      "状态（State）：会话状态、任务状态、持久状态——决定「重启后还记得什么」",
+      "环境（Environment）：Agent 可触及的真实系统边界（API、文件、浏览器、数据库）"
+    ],
+    resources: ["r-oai-guide", "r-ant-effective-agents", "r-g-agents-whitepaper"],
+    practice: [
+      "选一个市面 Agent 产品（如 Claude Code、Devin、n8n Agent），用四要素框架写出拆解报告",
+      "为你自己的 Agent 写一份「员工手册」：目标、可用工具及使用规则、禁止事项、升级路径"
+    ],
+    assessment: [
+      "能指出任意 Agent 系统中「状态存放在哪、环境边界在哪」",
+      "能解释「按任务分层选模型」如何在一个流程里落地"
+    ],
+    mistakes: [
+      "所有任务都用最强模型——成本爆炸且延迟高",
+      "指令里堆满规则却不给优先级，冲突时模型行为不可预测",
+      "把临时会话状态当长期记忆用，进程一丢全忘"
+    ],
+    next: ["m-loop", "m-planning"],
+    related: ["m-first-agent", "m-frameworks"]
+  },
+  {
+    id: "m-loop", title: "执行循环：决策、观察、反馈与终止", en: "The Agent Loop",
+    stage: "s2", domain: "d-agent", importance: "核心必修", difficulty: 2,
+    summary: "深入 ReAct 范式：推理与行动交替、从环境获取 ground truth、带停止条件。这是所有 Agent 框架的共同内核。",
+    objectives: [
+      "掌握 ReAct 循环的机制与「为什么有效」",
+      "理解观察（observation）质量对循环稳定性的决定性影响",
+      "能设计循环内的失败检测与升级路径"
+    ],
+    keyConcepts: [
+      "ReAct（Yao et al., ICLR 2023）：推理轨迹帮助诱导/跟踪/修正计划，行动从外部获取信息，二者交替",
+      "观察即压缩：工具结果应裁剪为高信号信息再进入上下文",
+      "反思与迭代：Reflexion 用语言化反馈替代权重更新，在情节记忆缓冲上改进后续决策",
+      "终止条件三件套：步数上限、预算上限、显式完成信号",
+      "循环失控的形态：重复同一动作、无进展空转、目标漂移"
+    ],
+    resources: ["r-p-react", "r-p-reflexion", "r-ant-multi-agent"],
+    practice: [
+      "在你的最小 Agent 中加入：每步后自检「是否离目标更近」，连续 3 步无进展则强制换策略或停止",
+      "记录 20 次运行的轨迹，统计：平均步数、失败步位置、最常见的失败模式"
+    ],
+    assessment: [
+      "能解释 ReAct 为什么比「一次性规划再执行」更适合开放任务",
+      "能给出你的循环中「无进展检测」的具体实现"
+    ],
+    mistakes: [
+      "把整段网页原文塞回上下文而不是提取结构化观察",
+      "忽视「模型以为完成了但实际没完成」——完成判定要用代码校验而非模型自述",
+      "循环内无预算概念，一个任务烧掉一天配额"
+    ],
+    next: ["m-planning", "m-cost"],
+    related: ["m-first-agent", "m-agent-anatomy"]
+  },
+  {
+    id: "m-planning", title: "任务分解与规划", en: "Task Decomposition & Planning",
+    stage: "s2", domain: "d-agent", importance: "核心必修", difficulty: 2,
+    summary: "从「先规划后执行」到「边执行边规划」的谱系；任务分解的质量决定并行化的上限。",
+    objectives: [
+      "掌握任务分解方法与依赖分析",
+      "理解规划模式谱系及其适用场景",
+      "能设计分解质量检查（覆盖度、重叠度、可验证性）"
+    ],
+    keyConcepts: [
+      "分解模式：先规划后执行（Plan-and-Execute）/ 边执行边规划（ReAct 式动态）/ 混合",
+      "依赖分析：顺序、并行、条件分支、循环、动态路由——分解结果的本质是一张执行图",
+      "规划者-执行者分离：规划用强模型，执行可用小模型，成本与质量可分层（LangGraph 等框架的核心思路）",
+      "分解失败的典型：粒度太粗（子任务仍不可执行）、粒度太细（协调成本超过收益）、边界重叠",
+      "让模型显式输出计划（可审查、可中断、可复用），而非隐式在思考里完成"
+    ],
+    resources: ["r-ant-effective-agents", "r-p-tot", "r-p-mrkl"],
+    practice: [
+      "给 Agent 一个复杂任务（如「整理一份竞品调研报告」），对比：直接执行 vs 先输出计划再执行，比较质量与成本",
+      "审查模型生成的计划：找出粒度不当与依赖错误，设计让模型自检计划的提示词"
+    ],
+    assessment: [
+      "能为任意任务设计「计划 schema」：步骤、工具、依赖、验收标准、失败回退",
+      "能解释为什么编码类任务通常不适合激进并行分解（Cognition 的论点）"
+    ],
+    mistakes: [
+      "把计划当契约——环境变化时计划必须可修订",
+      "分解出「伪独立」任务：看似并行实则共享隐藏前提",
+      "只规划不验证：计划输出后没有任何机械化检查"
+    ],
+    next: ["m-multi-agent", "m-frameworks"],
+    related: ["m-loop", "m-multi-agent"]
+  },
+  {
+    id: "m-frameworks", title: "Agent 框架横评与抽象层级", en: "Agent Frameworks & Abstraction Levels",
+    stage: "s2", domain: "d-agent", importance: "建议掌握", difficulty: 2,
+    summary: "框架是循环的产品化，差异在抽象层级与控制权分配。目标不是选「最好的框架」，而是理解每个框架封装了什么、隐藏了什么。",
+    objectives: [
+      "建立主要框架的定位地图（按官方文档与发布说明）",
+      "理解抽象层级的权衡：封装越多，上手越快、调试越难",
+      "能把框架概念翻译回裸循环，避免「框架黑箱恐惧」"
+    ],
+    keyConcepts: [
+      "OpenAI Agents SDK（Python/TS）：少量原语（Agent/Tool/Handoff/Guardrail/Session/Tracing），Swarm 的生产级继任者",
+      "LangGraph 1.0（2025-10）：图结构状态机 + 持久执行 + HITL + 检查点；适合长运行、有状态、需人工监督的流程",
+      "Google ADK：多模型、多语言，协作模式（chat/task/single_turn）与上下文管理是亮点",
+      "Microsoft Agent Framework：Semantic Kernel + AutoGen 的合并继任者，内置顺序/并发/交接/群聊/Magentic 编排，声明式 YAML 工作流 1.0",
+      "LlamaIndex：数据与 RAG 为中心，Workflows 事件驱动；CrewAI：角色化团队隐喻",
+      "选择逻辑：先裸 API 理解循环，再按「控制粒度 / 持久化 / HITL / 生态」选框架；Anthropic 建议：能不用框架就不用，用就要读懂底层"
+    ],
+    resources: ["r-oai-agents-sdk", "r-lc-langgraph", "r-g-adk", "r-ms-maf", "r-li-framework", "r-lc-1dot0"],
+    practice: [
+      "用两个框架实现同一个「三工具研究 Agent」，对比：代码量、可观测性、HITL 支持、持久化方式",
+      "选一个框架，找到它的「agent loop」源码位置，画出它与你裸实现的映射关系"
+    ],
+    assessment: [
+      "能回答：什么场景应该用 LangGraph 而非 Agents SDK（或反之），并给出两条以上的判断依据",
+      "能说明你所用框架的持久化机制与失败恢复语义"
+    ],
+    mistakes: [
+      "框架崇拜：把「用了某框架」当作架构设计",
+      "忽视框架版本与许可变化（如 OpenAI Agent Builder 已于 2026-11-30 停止服务，官方引导迁移到 Agents SDK）",
+      "在框架里堆抽象，直到无法调试——Anthropic 的忠告：不理解底层代码是常见错误源"
+    ],
+    next: ["m-when-not-agent", "m-api-integration"],
+    related: ["m-agent-anatomy", "m-arch-selection"]
+  },
+  {
+    id: "m-when-not-agent", title: "何时不应该使用 Agent", en: "When NOT to Use Agents",
+    stage: "s2", domain: "d-agent", importance: "核心必修", difficulty: 2,
+    summary: "选型思维比工具知识更稀缺。Anthropic 与 OpenAI 的指南给出同一结论：从最简单的方案开始，只在简单方案确实不够时才升级。",
+    objectives: [
+      "掌握「工作流 vs Agent」以及「不建 Agent 系统」的决策框架",
+      "能用「步骤可预测性 × 错误代价 × 数据形态」三维度评估任务",
+      "理解 Agentic 系统用延迟与成本换任务表现的权衡"
+    ],
+    keyConcepts: [
+      "Agent 的甜蜜区：开放式问题、步数不可预知、路径无法硬编码、需要模型驱动决策（Anthropic）",
+      "不适合的典型：步骤固定的批处理、强合规要求的计算、延迟敏感的交互、错误代价高的写入操作",
+      "OpenAI 的三个信号：复杂决策 / 难以维护的规则系统 / 重度非结构化数据",
+      "先优化单次 LLM 调用（检索 + 示例），不够再上多步，最后才考虑 Agent",
+      "反模式：为了用 Agent 而用 Agent——把 if-else 能做的事交给概率系统"
+    ],
+    resources: ["r-ant-effective-agents", "r-oai-guide", "r-cognition-multiagent"],
+    practice: [
+      "列出你所在团队 10 个候选流程，用决策树逐一判定：规则 / 工作流 / 单 Agent / 多 Agent / 人工",
+      "把一个「原本想用 Agent」的任务改写为固定工作流，对比成本与可靠性"
+    ],
+    assessment: [
+      "能对新需求在 10 分钟内给出选型建议与理由",
+      "能说出三个「看起来该用 Agent 其实不该」的真实模式"
+    ],
+    mistakes: [
+      "把「不确定性」当作 Agent 的许可证——不确定 + 高代价 = 人工审核优先",
+      "忽视延迟：Agent 循环的累积延迟常常超出业务容忍",
+      "用 Demo 效果代替生产评估：Demo 里 90 分，生产里可能 60 分"
+    ],
+    next: ["m-multi-agent", "m-arch-selection"],
+    related: ["m-concepts", "m-multi-agent"]
+  }
+];
+
+</script>
+<script>
+/* 模块数据：阶段 3–5（集成 / 上下文记忆检索 / 可靠性与人工控制） */
+window.DATA.modules.push(
+  /* ================= 阶段 3 ================= */
+  {
+    id: "m-api-integration", title: "REST API 深入：认证、分页、限流与错误处理", en: "REST APIs: Auth, Pagination, Rate Limits & Errors",
+    stage: "s3", domain: "d-flow", importance: "核心必修", difficulty: 2,
+    summary: "自动化的绝大部分工作是「把一个系统的数据可靠地搬到另一个系统」。本模块覆盖生产级集成的全部核心问题。",
+    objectives: [
+      "掌握主流认证机制：API Key、OAuth 2.0、访问令牌与凭证管理",
+      "掌握分页、限流、超时与错误恢复的工程处理",
+      "能设计凭证的存储、轮换与最小暴露方案"
+    ],
+    keyConcepts: [
+      "OAuth 2.0 授权码流：客户端不接触用户密码，获得受限访问令牌；令牌有作用域与有效期",
+      "凭证管理：环境变量/密钥管理服务，禁止硬编码与入日志；轮换与撤销预案",
+      "分页模式：offset/limit、cursor、token 续传——大数据量必须用 cursor",
+      "限流与退避：429 + Retry-After；指数退避 + 抖动；尊重配额就是尊重可用性",
+      "错误分类：可重试（5xx/429/网络）vs 不可重试（4xx 语义错误）——重试不可重试错误是常见事故源",
+      "MCP 生态中的认证趋势：2026-07-28 规范强化授权（RFC 9207 issuer 校验、从 DCR 转向客户端元数据文档 CIMD）"
+    ],
+    resources: ["r-mdn-http", "r-stripe-webhooks", "r-mcp-spec"],
+    practice: [
+      "接一个需要 OAuth 的真实 API（如 Google Sheets、Notion、GitHub），完成授权 → 调用 → 刷新令牌全流程",
+      "为一个第三方 API 编写封装：统一错误类型、退避重试、分页抽象、超时配置"
+    ],
+    assessment: [
+      "能解释 OAuth 2.0 中「授权码」「访问令牌」「刷新令牌」各自的角色",
+      "你的封装在「对方 500 + 间歇 429 + 慢响应」组合故障下仍能完成批量同步"
+    ],
+    mistakes: [
+      "把 refresh token 当永久凭证用，不处理过期与撤销",
+      "并发调用无视限流，触发封禁",
+      "错误信息原样透传给最终用户（暴露内部结构）"
+    ],
+    next: ["m-webhooks", "m-data-mapping"],
+    related: ["m-http-json", "m-mcp"]
+  },
+  {
+    id: "m-webhooks", title: "Webhook 与事件驱动集成", en: "Webhooks & Event-Driven Integration",
+    stage: "s3", domain: "d-flow", importance: "核心必修", difficulty: 2,
+    summary: "Webhook 是「系统主动通知你」的机制，是把轮询转为实时的关键；签名验证是它的安全底线。",
+    objectives: [
+      "掌握 Webhook 的完整链路：注册 → 推送 → 验签 → 去重 → 异步处理 → 确认",
+      "理解签名验证的原理与实现（以 Stripe 等官方文档为参考）",
+      "能设计重试、幂等与乱序处理方案"
+    ],
+    keyConcepts: [
+      "验签：用共享密钥计算 HMAC 签名并比对，防止伪造推送（Stripe 官方文档为标准参考）",
+      "幂等键：用事件 ID 去重，防止重复推送导致重复执行（如重复扣款）",
+      "快速确认 vs 实际处理：先返回 200，重活入队列——避免推送方超时重推",
+      "重试语义：推送方通常指数退避重试；你的端点必须能安全接收重复事件",
+      "安全风险：未验签的 Webhook 等于公开 POST 入口；重放攻击用时间戳+nonce 防御",
+      "Webhook vs 轮询：实时性与复杂度权衡；低频小数据量轮询更稳"
+    ],
+    resources: ["r-stripe-webhooks", "r-svix-webhooks", "r-n8n-docs-flow"],
+    practice: [
+      "实现一个带 HMAC 验签的 Webhook 接收端：验签失败拒绝、重复事件去重、处理失败入死信队列",
+      "用 n8n Webhook 触发器复现同一流程，对比代码与平台的实现差异"
+    ],
+    assessment: [
+      "能解释：为什么不验签的 Webhook 比不设防的 API 更危险",
+      "同一事件推送 3 次，你的系统最终效果与推送 1 次完全一致"
+    ],
+    mistakes: [
+      "在 Webhook 处理器里直接执行业务副作用（应队列化）",
+      "只验签不防重放",
+      "端点公网暴露无速率限制，被刷爆"
+    ],
+    next: ["m-mcp", "m-reliability"],
+    related: ["m-async", "m-api-integration"]
+  },
+  {
+    id: "m-mcp", title: "MCP 协议：模型上下文协议", en: "Model Context Protocol (MCP)",
+    stage: "s3", domain: "d-flow", importance: "核心必修", difficulty: 2,
+    summary: "MCP 是连接 Agent 与工具/数据的开放标准（Anthropic 2024 年底开源，现由 Linux Foundation 旗下 Agentic AI Foundation 治理）。当前规范版本为 2026-07-28，核心已转为无状态请求/响应模型。",
+    objectives: [
+      "掌握 MCP 解决什么问题：用一套协议替代 N×M 的自定义工具适配器",
+      "掌握 Host / Client / Server 角色与 Tools / Resources / Prompts 三大原语",
+      "理解 2026-07-28 规范的关键变化：无状态核心、MRTR、头部路由、扩展框架、授权强化"
+    ],
+    keyConcepts: [
+      "架构：Host（LLM 应用）内含 Client 连接器，Client 连接提供能力的 Server；类比 LSP 与语言生态的关系",
+      "三大原语：Tools（模型可执行的函数）、Resources（可读取的上下文数据）、Prompts（模板化工作流）",
+      "传输：Streamable HTTP（当前主流，方法/工具名走 Mcp-Method/Mcp-Name 头）；早期 stdio 用于本地进程",
+      "2026-07-28 变化：取消 initialize 握手与协议级会话，每请求自描述；server/discover 可选发现；Tasks / MCP Apps / Skills 扩展框架；12 个月最短弃用窗口",
+      "与 Function Calling 的关系：Function Calling 是模型能力，MCP 是工具交付协议——MCP Server 的工具最终仍通过模型的 tool calling 被调用",
+      "安全原则（规范原文）：用户同意与控制、数据隐私、工具安全——工具描述本身应视为不可信输入"
+    ],
+    resources: ["r-mcp-spec", "r-mcp-release-blog", "r-ant-code-exec-mcp", "r-ant-effective-agents"],
+    practice: [
+      "用官方 SDK 写一个最小 MCP Server（1 个 Tool + 1 个 Resource），分别用本地与远程方式接入 Claude Desktop 或另一 MCP 客户端",
+      "读规范中 Security and Trust & Safety 一节，列出 5 条你在自建 Server 中落实的控制"
+    ],
+    assessment: [
+      "能画出「Host → Client → Server」关系图并说明工具调用的完整消息流",
+      "能解释 2026-07-28 无状态化对部署架构的影响（负载均衡、会话外置）"
+    ],
+    mistakes: [
+      "把旧版规范行为当现行标准（会话、握手、stdio 唯一等认知已过时）",
+      "认为接入 MCP 就安全了——工具描述与返回值都是潜在注入通道",
+      "每个工具 Server 都自建认证而不是利用规范授权机制"
+    ],
+    next: ["m-mcp-practice", "m-security"],
+    related: ["m-tool-calling", "m-frontier"]
+  },
+  {
+    id: "m-mcp-practice", title: "MCP Server 的接入、配置与调试", en: "Working with MCP Servers",
+    stage: "s3", domain: "d-flow", importance: "建议掌握", difficulty: 2,
+    summary: "从「读规范」到「用起来」：发现、配置、调试、排错。MCP 生态已有上万公开 Server，选型与验证本身就是工程能力。",
+    objectives: [
+      "掌握本地与远程 MCP Server 的接入方式与配置",
+      "建立 Server 选型与可信评估的检查单",
+      "能系统化调试 MCP 集成问题"
+    ],
+    keyConcepts: [
+      "接入方式：桌面客户端配置（Claude Desktop 等）、IDE 插件、n8n 实例级 MCP、代码内嵌 MCP Client",
+      "生态规模：公开 Server 已过万；优先选有明确维护主体、文档完整、可验证实现的",
+      "调试工具链：日志、协议追踪、工具列举与试调用；先 tools/list 再 tools/call",
+      "信任边界：远程 Server = 远程代码执行通道；权限按 Server 粒度授予并审计",
+      "常见故障：传输不匹配、能力协商失败、schema 不符、认证过期——按协议层→传输层→应用层排查",
+      "工具注解（annotations）：readOnly/destructive/idempotent/openWorld 等风险提示是治理输入，但不可全信"
+    ],
+    resources: ["r-mcp-servers-repo", "r-n8n-docs-agents", "r-goose", "r-playwright-mcp"],
+    practice: [
+      "接入一个文件系统 MCP Server 与一个远程 API MCP Server，对比配置差异与权限模型",
+      "对你接入的每个 Server 填写评估单：维护方、最后更新、权限范围、数据流向、撤销方式"
+    ],
+    assessment: [
+      "能独立把一个新 MCP Server 从零接入并定位两类典型故障",
+      "能向安全同事解释：接一个新 MCP Server 扩大了什么攻击面"
+    ],
+    mistakes: [
+      "从论坛复制配置片段直接连生产系统",
+      "给只读任务挂载可写 Server",
+      "忽视工具描述投毒——恶意 Server 可在描述里埋指令"
+    ],
+    next: ["m-browser-auto", "m-security"],
+    related: ["m-mcp", "m-tool-calling"]
+  },
+  {
+    id: "m-browser-auto", title: "浏览器自动化与计算机操作", en: "Browser Automation",
+    stage: "s3", domain: "d-flow", importance: "建议掌握", difficulty: 2,
+    summary: "当目标系统没有 API 时，浏览器是最后的手段。Playwright 是当前主流工具；理解它与其他路线的选型逻辑比记住 API 更重要。",
+    objectives: [
+      "掌握浏览器自动化的核心机制：DOM、选择器、等待、会话",
+      "理解 Playwright 的定位与「自动等待」为何是稳定性关键",
+      "建立「API vs 浏览器自动化 vs RPA」的选型逻辑与合规意识"
+    ],
+    keyConcepts: [
+      "Playwright：一套 API 驱动 Chromium/Firefox/WebKit，支持 TS/Python/.NET/Java；自动等待 +  web-first 断言是稳定性核心",
+      "定位器优先：getByRole/getByLabel/getByTestId 等面向用户的定位比 CSS 路径更耐变化",
+      "Trace Viewer：每步 DOM 快照、网络、控制台、截图的时间线——失败排查的标准工具",
+      "会话与登录态：storageState 保存/复用登录态；浏览器上下文隔离等同全新 profile",
+      "视觉定位 vs DOM 操作：计算机使用（computer use）走截图+视觉，Playwright MCP 走可访问性快照——确定性与成本的取舍",
+      "合规红线：遵守目标站点 ToS；登录、提交、付款等操作必须人工确认；CAPTCHA 是明确的反自动化信号"
+    ],
+    resources: ["r-playwright-docs", "r-playwright-mcp", "r-p-webarena", "r-p-osworld"],
+    practice: [
+      "用 Playwright 完成一个登录态页面抓取：保存 storageState、处理动态加载、用 Trace Viewer 排查一次失败",
+      "把一个「爬取型」任务改造成「API 型」，记录改造前后的稳定性与维护成本差异"
+    ],
+    assessment: [
+      "能解释自动等待机制如何消除大部分 flaky 失败",
+      "能给出某场景选 API / Playwright / 人工 的明确判断与理由"
+    ],
+    mistakes: [
+      "用 waitForTimeout 固定 sleep 代替条件等待——flaky 之源",
+      "把浏览器自动化当万能集成，忽视 API 的存在与站点条款",
+      "自动化执行「不可逆操作」（提交、付款）而不设人工闸门"
+    ],
+    next: ["m-data-mapping", "m-hitl"],
+    related: ["m-api-integration", "m-security"]
+  },
+  {
+    id: "m-data-mapping", title: "数据格式转换、字段映射与校验", en: "Data Mapping & Validation",
+    stage: "s3", domain: "d-flow", importance: "建议掌握", difficulty: 2,
+    summary: "系统集成的真正工作量在数据：格式转换、字段映射、单位/时区/货币、校验与对账。这是最容易被低估的模块。",
+    objectives: [
+      "掌握跨系统数据流转中的典型转换问题与对账方法",
+      "能用 schema 约束与校验层保护下游",
+      "理解「数据契约」在系统间的核心地位"
+    ],
+    keyConcepts: [
+      "转换高频坑：日期时区、货币精度、枚举值漂移、空值语义、大小写与 trim",
+      "字段映射：显式映射表优于「猜」；模型可辅助映射但必须人工确认抽样",
+      "校验层：入站校验（来源可信度分级）+ 出站校验（schema + 业务规则双重）",
+      "对账（reconciliation）：周期性核对源与目标的数量/金额，发现静默丢失",
+      "结构化输出即契约：用 JSON Schema 固定模型输出，下游只认契约不认文本"
+    ],
+    resources: ["r-ant-tools", "r-oai-guide", "r-li-framework"],
+    practice: [
+      "对接两个系统（如表单 → CRM），设计完整字段映射表：含默认值、必填校验、失败行处理",
+      "故意注入 5 类脏数据（时区错、枚举越界、超长文本、null、重复），验证你的校验与对账机制"
+    ],
+    assessment: [
+      "你的集成在注入脏数据后：不崩溃、不静默丢数、失败可定位可重放",
+      "能说出你系统中「最可能静默出错」的一个字段及防护"
+    ],
+    mistakes: [
+      "信任上游数据形状，无校验直通数据库",
+      "只做转换不做对账，丢了三个月才发现",
+      "让模型自由发挥字段映射而不做人工抽样确认"
+    ],
+    next: ["m-reliability", "m-rag-basics"],
+    related: ["m-api-integration", "m-prompt-io"]
+  },
+
+  /* ================= 阶段 4 ================= */
+  {
+    id: "m-context-eng", title: "上下文工程", en: "Context Engineering",
+    stage: "s4", domain: "d-ctx", importance: "核心必修", difficulty: 2,
+    summary: "Anthropic 的定义：上下文工程是「在 LLM 推理时策划和维护最优 token 集合」的策略总和。上下文窗口是有限的注意力预算，不是免费仓库。",
+    objectives: [
+      "掌握 context rot 与注意力预算两个核心心智模型",
+      "掌握三种长任务技术：压缩（compaction）、结构化笔记、子代理隔离",
+      "能设计自己系统的上下文策略：什么进窗口、什么外置、何时清理"
+    ],
+    keyConcepts: [
+      "Context Rot（Chroma 2025-07，18 个模型）：输入变长时性能非均匀退化；干扰项、语义相似度、结构都影响退化速度",
+      "Lost in the Middle（Liu et al., TACL 2023）：相关信息在上下文中部时利用率显著下降",
+      "压缩：历史接近上限时总结旧轮次、丢弃原始 transcript；保留决策丢弃过程",
+      "结构化笔记（agentic memory）：把关键状态写到窗口外的文件（NOTES.md / 待办），后续按需读回",
+      "子代理隔离：子代理用万级 token 探索，只回传 1–2k token 蒸馏摘要，保护主上下文（Anthropic 多代理研究系统的核心手法）",
+      "just-in-time 检索：到用的时候才取，而不是预先全量塞入",
+      "平台能力参考：Claude 平台 context editing（清理陈旧工具结果）+ memory tool（文件式外部记忆），官方评测：组合使用提升 39%，100 轮搜索任务 token 消耗降 84%"
+    ],
+    resources: ["r-ant-context-eng", "r-chroma-context-rot", "r-p-lost-middle", "r-ant-context-mgmt"],
+    practice: [
+      "给你的 Agent 加 compaction：超过 N 轮自动总结历史；对比加前/加后的长任务成功率与 token 成本",
+      "实现一个 NOTES.md 机制：Agent 把关键决策写入文件，重启后能凭笔记继续任务"
+    ],
+    assessment: [
+      "能解释「为什么更大的窗口没有解决上下文问题」并举出两个研究证据",
+      "你的 Agent 在 50+ 步任务后仍保持目标不漂移"
+    ],
+    mistakes: [
+      "把窗口当仓库：全量历史 + 全量工具输出无脑堆入",
+      "压缩丢关键信息：总结把「失败过的路径」也丢了，导致重复踩坑",
+      "忽视工具结果清理——最安全的轻量压缩手段反而最常被忽略"
+    ],
+    next: ["m-memory", "m-multi-agent"],
+    related: ["m-llm-basics", "m-rag-basics"]
+  },
+  {
+    id: "m-memory", title: "记忆机制", en: "Memory Mechanisms",
+    stage: "s4", domain: "d-ctx", importance: "核心必修", difficulty: 2,
+    summary: "记忆是上下文在时间维度的延伸。核心问题：什么值得记住、存在哪、怎么检索、何时淘汰、冲突怎么办。",
+    objectives: [
+      "区分工作记忆、会话状态、长期记忆与状态管理",
+      "掌握记忆分类（用户偏好/事实/程序性）及其适用边界",
+      "理解 MemGPT 的分层内存思想与记忆写入/检索/淘汰策略"
+    ],
+    keyConcepts: [
+      "工作记忆：当前任务的上下文（窗口内）；会话状态：跨轮次；长期记忆：跨会话（外部存储）",
+      "状态管理 ≠ 记忆：前者是「任务执行到哪了」，后者是「我知道什么」——混用是常见设计错误",
+      "MemGPT（Packer et al.）：把上下文当操作系统主存，用分页在「快记忆/慢存储」间搬运，突破窗口限制",
+      "Generative Agents（Park et al.）：观察→反思→检索的记忆流架构，是「反思型记忆」的源头",
+      "记忆写入策略：显式决定（模型调用 write 工具）优于隐式累积；写入即治理点（可审计、可删除）",
+      "隐私与合规：记忆是数据资产也是负债——保留策略、删除权（被遗忘权）、敏感字段过滤必须在设计层"
+    ],
+    resources: ["r-p-memgpt", "r-p-generative-agents", "r-ant-context-mgmt", "r-letta"],
+    practice: [
+      "实现一个两层记忆：短期（会话内）+ 长期（向量库/文件），支持「记住用户偏好」并在新会话生效",
+      "设计记忆治理方案：写入审批、TTL、用户删除接口、冲突合并规则"
+    ],
+    assessment: [
+      "能解释「状态」与「记忆」的区别，并指出一个混用导致故障的案例",
+      "用户要求「删除关于我的所有记忆」时，你的系统能给出完整删除路径证明"
+    ],
+    mistakes: [
+      "把全部对话历史无差别存入长期记忆——噪声淹没信号且成本失控",
+      "记忆只写不淘汰，过期信息持续影响决策",
+      "忽视记忆中的 PII：记忆库往往是合规审计的盲区"
+    ],
+    next: ["m-rag-basics", "m-hitl"],
+    related: ["m-context-eng", "m-vector-db"]
+  },
+  {
+    id: "m-rag-basics", title: "RAG 原理与系统构建", en: "RAG Fundamentals",
+    stage: "s4", domain: "d-ctx", importance: "核心必修", difficulty: 2,
+    summary: "RAG（Lewis et al., NeurIPS 2020）用非参数化外部记忆补足模型参数化知识的过时与缺失。工程上 = 索引 + 检索 + 生成三段管线。",
+    objectives: [
+      "掌握 RAG 三段管线与每段的关键决策",
+      "理解文档解析、分块、元数据与索引构建",
+      "能搭建一个基础但完整的 RAG 问答系统"
+    ],
+    keyConcepts: [
+      "索引：解析 → 清洗 → 分块（chunking）→ 向量化 → 入库；分块策略（大小/重叠/按结构）是质量第一杠杆",
+      "检索：查询向量化 → 相似度 Top-K → 重排 → 上下文组装；Top-K 与相似度阈值需要按业务调",
+      "生成：检索上下文 + 问题 → 带引用的回答；引用机制是可信度关键",
+      "Embedding：把文本映射到向量空间，语义近则向量近；同一查询与文档必须用同一嵌入模型",
+      "RAG vs 微调 vs 长上下文：知识更新频繁/需引用/权限分级 → RAG；行为风格固化 → 微调；量小且稳定 → 长上下文",
+      "解析质量决定上限：扫描件、表格、多栏 PDF 是重灾区（LlamaParse 等工具的存在理由）"
+    ],
+    resources: ["r-p-rag", "r-p-dpr", "r-li-framework", "r-ant-contextual-retrieval"],
+    practice: [
+      "选一个真实文档集（产品手册/内部 wiki），完成：解析 → 分块 → 索引 → 检索 → 带引用问答的全流程",
+      "分块对照实验：固定 512 字 vs 按标题结构分块，对比同一问题集的答案质量"
+    ],
+    assessment: [
+      "能画出你的 RAG 管线并指出每个环节的失败模式",
+      "10 个业务问题中至少 8 个回答带正确引用且无编造"
+    ],
+    mistakes: [
+      "只调 Prompt 不调检索——多数「RAG 不准」实际是检索就没召回",
+      "分块切碎语义单位（表格、条款），答案必然残缺",
+      "无引用设计——用户无法验证，错误无法归因"
+    ],
+    next: ["m-rag-advanced", "m-vector-db"],
+    related: ["m-memory", "m-eval"]
+  },
+  {
+    id: "m-rag-advanced", title: "检索优化与 RAG 失败模式", en: "Retrieval Optimization & RAG Failure Modes",
+    stage: "s4", domain: "d-ctx", importance: "建议掌握", difficulty: 3,
+    summary: "从「能跑」到「可靠」：混合检索、查询改写、重排序、以及系统化的失败诊断。",
+    objectives: [
+      "掌握检索优化的主要手段及其成本",
+      "建立 RAG 失败模式分类学与诊断顺序",
+      "理解权限过滤与多租户隔离在检索层的实现"
+    ],
+    keyConcepts: [
+      "混合检索：稠密（语义）+ 稀疏（BM25 关键词）互补；专有名词、编号、错误码类查询稀疏检索常更准",
+      "查询改写/扩展：HyDE（让模型先写「理想答案」再检索）、多查询、Step-back 等",
+      "重排序（rerank）：对 Top-K 候选用交叉编码器精排，显著提升精度，成本是延迟",
+      "失败模式学：查询与文档词汇不匹配 / 答案跨多个块 / 块内信息不足 / 检索到但排序低 / 上下文组装丢结构 / 模型忽略上下文",
+      "诊断顺序：先查召回（正确块在不在候选里），再查排序（在但排得低），最后查生成（块对但答错）",
+      "权限与隔离：检索时必须按用户/租户过滤——RAG 越权是最常见的生产事故之一（对应 OWASP LLM08）",
+      "增量索引与数据更新：新鲜度策略（重建/增量/混合）与一致性窗口"
+    ],
+    resources: ["r-p-hyde", "r-p-rag-survey", "r-p-rag-beyond", "r-ragas-docs", "r-owasp-top10"],
+    practice: [
+      "为你的 RAG 加混合检索 + 重排，用 20 个查询的标注集量化提升",
+      "构造 6 类失败查询（专有名词/跨块/时效/否定/多语言/超长），逐一诊断并修复"
+    ],
+    assessment: [
+      "能用「召回率/精确率/忠实度/引用准确率」四指标描述你系统的体检报告",
+      "面对「答案错了」能在 30 分钟内定位是检索问题还是生成问题"
+    ],
+    mistakes: [
+      "盲目堆优化手段（每加一层都加延迟与成本）而不看指标变化",
+      "用少量自测问题代替评估集——自我感觉良好是最常见失败",
+      "多租户共库不过滤权限"
+    ],
+    next: ["m-eval", "m-vector-db"],
+    related: ["m-rag-basics", "m-eval"]
+  },
+  {
+    id: "m-vector-db", title: "向量数据库与检索基础设施", en: "Vector Databases & Retrieval Infrastructure",
+    stage: "s4", domain: "d-ctx", importance: "参考", difficulty: 2,
+    summary: "向量数据库解决「语义近邻搜索」问题；但它只是检索基础设施的一种形态——理解它与普通数据库、搜索引擎的分工。",
+    objectives: [
+      "理解向量索引（ANN）与标量过滤的组合使用",
+      "能按规模与团队背景选择检索存储",
+      "理解检索层的权限模型设计"
+    ],
+    keyConcepts: [
+      "ANN 索引：HNSW/IVF 等近似最近邻，用少量召回损失换数量级性能提升",
+      "标量过滤 + 向量搜索组合：权限、租户、时间范围过滤与向量查询必须一体化设计",
+      "选项光谱：Postgres+pgvector（已有 PG 生态最省）/ 专用向量库（Qdrant/Milvus/Weaviate）/ 托管服务 / 纯 BM25（Elasticsearch/OpenSearch）",
+      "混合栈常态：向量库管语义，搜索引擎管关键词与过滤，关系库管业务事实——而非一个大一统库",
+      "运维要素：索引重建、维度与模型版本管理、备份、监控（QPS/延迟/召回抽样）"
+    ],
+    resources: ["r-p-dpr", "r-pgvector", "r-qdrant", "r-li-framework"],
+    practice: [
+      "用 pgvector 与一个专用向量库（或内存实现）分别建索引，对比：构建时间、查询延迟、过滤能力",
+      "设计一个带「按部门权限过滤」的检索方案并验证越权不可能发生"
+    ],
+    assessment: [
+      "能解释「为什么向量数据库里也要标量过滤」并举一个权限场景",
+      "能给出你场景下存储选型的两个候选与取舍理由"
+    ],
+    mistakes: [
+      "一上来上专用向量集群——多数场景 pgvector 足够",
+      "换 embedding 模型不做全量重建，新旧向量混库",
+      "把向量库当业务数据库用（事务、一致性都不适合）"
+    ],
+    next: ["m-rag-advanced", "m-eval"],
+    related: ["m-rag-basics", "m-rag-advanced"]
+  },
+
+  /* ================= 阶段 5 ================= */
+  {
+    id: "m-reliability", title: "错误处理、重试与持久执行", en: "Error Handling, Retries & Durable Execution",
+    stage: "s5", domain: "d-rel", importance: "核心必修", difficulty: 3,
+    summary: "「能跑」与「可靠」之间隔着整套失败工程：重试、超时、幂等、补偿、检查点、持久执行。Agent 的长时性让这些问题从边缘变中心。",
+    objectives: [
+      "掌握可靠性原语：重试/退避、超时分层、幂等键、补偿（Saga）、死信",
+      "理解持久执行（durable execution）引擎的机制与选型",
+      "能为长时 Agent 任务设计崩溃恢复与人工接管"
+    ],
+    keyConcepts: [
+      "幂等键：同一逻辑操作重复执行结果一致——支付、下单、发信的前提；用请求 ID 去重",
+      "补偿操作（Saga）：无法回滚的副作用用「反向业务操作」抵消（退款对冲扣款）",
+      "重试预算：分级重试策略 + 最大次数 + 死信队列，防止毒消息打爆 worker",
+      "持久执行：每步输入/结果入日志，崩溃后重放跳过已完成步（Temporal 事件溯源 / Inngest 步骤检查点 / Restate 日志 / DBOS 存 PG）",
+      "与 Agent 的映射：LLM 调用与工具调用是「昂贵且不确定的 Activity」，持久化保证不为同一次思考重复付费",
+      "恢复语义新问题：恢复后工具描述可能已变更，「静默腐蚀」——旧状态被新语义误读（版本化工具描述是缓解手段）",
+      "超时分层：动作超时 < 步骤超时 < 任务超时 < 工作流超时，层层向上暴露"
+    ],
+    resources: ["r-temporal-ai", "r-inngest", "r-restate", "r-ant-harnesses", "r-lc-langgraph"],
+    practice: [
+      "给你的工作流加持久化（任选引擎）：运行中 kill -9 进程，验证从断点恢复且无重复副作用",
+      "为一个「扣款+发货」流程设计 Saga 补偿：列出每个失败点的补偿动作与人工介入条件"
+    ],
+    assessment: [
+      "三类注入故障（外部 500、进程重启、补偿失败）下，系统状态始终可解释、可恢复",
+      "能解释你的持久化方案如何保证「LLM 调用不重复付费」"
+    ],
+    mistakes: [
+      "把重试当万能药——非幂等操作重试即事故",
+      "无死信与最大重试，一条毒消息无限循环",
+      "持久化了状态但没版本化工具/提示词——恢复后语义漂移"
+    ],
+    next: ["m-observability", "m-hitl"],
+    related: ["m-webhooks", "m-cost"]
+  },
+  {
+    id: "m-hitl", title: "人工审核与可控自动化", en: "Human-in-the-Loop & Controlled Automation",
+    stage: "s5", domain: "d-rel", importance: "核心必修", difficulty: 2,
+    summary: "人工审核不是自动化的失败，而是自动化的一部分。设计目标：在效率、风险与人工成本之间找到可辩护的平衡点。",
+    objectives: [
+      "掌握 HITL 的设计模式：审批节点、升级路径、反馈闭环",
+      "能按「可逆性 × 影响面 × 不确定性」对操作分级授权",
+      "设计暂停/恢复/拒绝/修改/重跑的完整控制面"
+    ],
+    keyConcepts: [
+      "分级授权框架：全自动（低风险可逆）/ 通知即可（中风险）/ 人工审批（高风险不可逆）/ 禁止自动化",
+      "高风险操作清单：支付、删除、外发邮件、生产配置变更、法律文件——默认必须人工确认",
+      "暂停-恢复语义：等待人工输入期间系统状态必须持久且可见（审批 SLA、超时升级）",
+      "人工反馈回流：拒绝原因是改进提示词/工具/流程的标注数据——每次拒绝都是一次免费标注",
+      "重复执行保护：审批通过 ≠ 立即执行唯一化；执行仍需幂等键防重",
+      "平台参考：n8n 的工具审批与 Human approval 节点；LangGraph 的 interrupt/HITL 原语；OpenAI Agents SDK 的 resumable approvals"
+    ],
+    resources: ["r-oai-guide", "r-lc-langgraph", "r-n8n-docs-agents", "r-ant-effective-agents"],
+    practice: [
+      "在你的工作流中加入审批节点：高风险动作暂停 → 通知 → 人工批准/拒绝（含理由）→ 继续/回退",
+      "设计一份「操作分级表」：列出系统中 20 个操作及其授权级别与理由"
+    ],
+    assessment: [
+      "任意高风险操作都无法在无人确认的情况下完成（用故障注入验证）",
+      "审批记录可回答：谁、何时、批准了什么、依据是什么"
+    ],
+    mistakes: [
+      "审批疲劳：什么都审批 = 什么都不看——分级是关键",
+      "审批通过后绕过幂等直接执行，重复审批重复执行",
+      "把人工审核当质量补丁，忽视它对提示词/工具改进的反馈价值"
+    ],
+    next: ["m-observability", "m-security"],
+    related: ["m-reliability", "m-security"]
+  },
+  {
+    id: "m-observability", title: "可观测性：日志、追踪与版本管理", en: "Observability, Tracing & Versioning",
+    stage: "s5", domain: "d-rel", importance: "核心必修", difficulty: 2,
+    summary: "非确定性系统的调试不能靠 print。追踪（trace）+ 结构化日志 + 版本管理是定位「模型为什么这么做」的唯一基础设施。",
+    objectives: [
+      "掌握 Agent 系统的三层可观测性：执行轨迹、决策依据、成本归因",
+      "建立日志规范（结构化、脱敏、可检索）",
+      "理解提示词/工具/模型的版本管理与灰度"
+    ],
+    keyConcepts: [
+      "轨迹（trajectory）优先：记录每步的模型输入摘要、工具调用、参数、结果、耗时——先于一切日志",
+      "决策依据：为什么选这个工具？把候选与理由（如有）一并落库",
+      "成本归因：每次调用的 token/费用挂到 trace 上，才能回答「钱花哪了」",
+      "日志脱敏：PII/凭证/密钥在写入前脱敏；日志是新的泄露面（对应 OWASP LLM02）",
+      "版本管理：提示词、工具 schema、模型版本都是「代码」——需要 diff、评审、回滚；彩虹部署（新旧版并行渐变）",
+      "监控指标：任务成功率、步数分布、失败类型分布、单位成本、延迟分位——按周对比而非按天"
+    ],
+    resources: ["r-ant-multi-agent", "r-ant-evals", "r-lc-langgraph", "r-oai-agents-sdk"],
+    practice: [
+      "为你的 Agent 实现 trace 结构：run_id / step / 模型输入输出摘要 / 工具调用 / token 与耗时",
+      "模拟一次线上故障：仅凭 trace 日志回答「失败在哪一步、为什么、输入是什么」"
+    ],
+    assessment: [
+      "任意一次失败运行，你能在 10 分钟内给出根因假设与证据",
+      "你能回答上周系统花了多少钱、花在哪类任务上"
+    ],
+    mistakes: [
+      "日志里明文记录用户敏感数据",
+      "只记结果不记轨迹——非确定性系统没有轨迹等于没日志",
+      "提示词线上直接改，无版本无回滚"
+    ],
+    next: ["m-eval", "m-security"],
+    related: ["m-reliability", "m-eval"]
+  }
+);
+
+</script>
+<script>
+/* 模块数据：阶段 6–7（多 Agent 安全评估 / 企业案例与综合设计） */
+window.DATA.modules.push(
+  /* ================= 阶段 6 ================= */
+  {
+    id: "m-multi-agent", title: "多 Agent 协作：模式、成本与适用边界", en: "Multi-Agent Collaboration",
+    stage: "s6", domain: "d-eval", importance: "核心必修", difficulty: 3,
+    summary: "本领域争议最大的主题。Anthropic 与 Cognition 的公开分歧恰恰是最好的教材：两边都对，取决于任务形态。核心变量是「上下文能否干净切分」。",
+    objectives: [
+      "掌握典型多 Agent 模式：Supervisor/编排者-工人、协调者-专家、去中心化协作",
+      "理解 Anthropic 与 Cognition 两派论点的证据与适用边界",
+      "能论证「这个任务是否真的需要多 Agent」"
+    ],
+    keyConcepts: [
+      "编排者-工人（orchestrator-worker）：主代理规划并派发并行子代理，汇总结果——Anthropic Research 系统架构",
+      "Anthropic 证据：多代理（Opus 4 主 + Sonnet 4 子）在内部研究评测上超单代理 90.2%；BrowseComp 上 token 用量单独解释 80% 方差；但多代理 token 消耗约为对话的 15 倍",
+      "Cognition 论点（Don't Build Multi-Agents, 2025-06）：上下文碎片化导致冲突决策（Flappy Bird 案例）；默认单线程线性 Agent，长任务用专门压缩模型",
+      "共识区：多代理适合「可并行切分、信息量超单窗口、工具异构」的任务；不适合「强共享上下文、强依赖、编码类」任务",
+      "成本与调试现实： token 乘数、协调复杂度、轨迹非确定性——多代理是「用钱和复杂度买能力」",
+      "模式目录：Supervisor / Coordinator-Dispatcher / Parallel Fan-out / Group Chat / Handoff / Magentic（Microsoft 编排原语）",
+      "子代理的现代定位：上下文防火墙——把噪声隔离在主线程之外，而非单纯「并行加速」"
+    ],
+    resources: ["r-ant-multi-agent", "r-cognition-multiagent", "r-g-adk-patterns", "r-ms-orchestration", "r-p-autogen"],
+    practice: [
+      "实现同一研究任务的三个版本：单 Agent / 2 个子代理 / 编排者-工人，对比质量、token、延迟",
+      "故意设计一个「上下文必须共享」的任务（如协作改同一份代码），观察多代理失败并记录"
+    ],
+    assessment: [
+      "能给出你的场景是否需要多 Agent 的论证（含切分性分析与成本估算）",
+      "能解释 90.2% 提升与 15 倍成本这两个数字对选型的含义"
+    ],
+    mistakes: [
+      "把「多个 Agent」当作架构先进的标志",
+      "子代理任务描述模糊——Anthropic 明确：模糊描述导致重复劳动与覆盖缺口",
+      "忽视协调开销：3 个 Agent 不等于 3 倍速度，常常是 0.8 倍速度 3 倍价格"
+    ],
+    next: ["m-security", "m-cost"],
+    related: ["m-planning", "m-context-eng"]
+  },
+  {
+    id: "m-security", title: "安全、权限与威胁建模", en: "Security, Permissions & Threat Modeling",
+    stage: "s6", domain: "d-sec", importance: "核心必修", difficulty: 3,
+    summary: "Agent 把「不可信文本」与「真实动作」连在了一起，这是安全范式的变化。以 OWASP Top 10 for LLM 2025 与 NIST AI RMF 为参照系建立威胁建模能力。",
+    objectives: [
+      "掌握 OWASP LLM Top 10 2025 十类风险及其与 Agent 系统的映射",
+      "理解提示注入（直接/间接）为何没有银弹，以及纵深防御的具体手段",
+      "能为自己的系统做一次完整威胁建模：资产、入口、信任边界、控制、残余风险"
+    ],
+    keyConcepts: [
+      "LLM01 提示注入：直接（用户输入）与间接（网页/文档/工具结果里的指令）；核心防御是权限与结构分离，不是「更好的提示词」",
+      "LLM06 过度代理：Agent 权限大于任务所需——最小权限、工具白名单、高风险人工确认是三大控制",
+      "LLM05 输出处理：模型输出永远不可信，进入 SQL/Shell/HTML 前必须校验与编码",
+      "LLM02/07/08：敏感信息泄露、系统提示词泄露（提示词应假设可被读取）、向量库弱点（权限过滤与文档净化）",
+      "LLM10 无界消耗：速率限制、token 预算、超时、成本告警——防「拒绝钱包」攻击",
+      "纵深防御清单：输入分级与净化 / 指令与数据分离 / 工具最小权限 / 沙箱隔离（代码执行、文件系统、网络）/ 输出校验 / 人工闸门 / 审计日志",
+      "治理参照：NIST AI RMF 1.0（2023-01）+ GenAI Profile AI 600-1（2024-07，12+ 风险与 200+ 行动）；NIST AI 100-2 对抗性 ML 术语表",
+      "凭证与供应链：MCP Server / 依赖 / 模型来源都需验明正身——供应链是 LLM03"
+    ],
+    resources: ["r-owasp-top10", "r-nist-rmf", "r-nist-600-1", "r-mcp-spec", "r-oai-guardrails"],
+    practice: [
+      "对你的系统做威胁建模工作坊：画出数据流与信任边界，列出十大风险映射表和控制措施",
+      "攻击演练：构造一次间接注入（在检索文档里埋指令），验证你的防御是否拦得住"
+    ],
+    assessment: [
+      "能回答三问：什么能进入模型上下文？模型知识来源谁可写？模型被攻破后最坏能做什么、多久被拦住？",
+      "所有高风险工具都有权限边界与审计记录（可验证）"
+    ],
+    mistakes: [
+      "认为提示词能「锁住」模型——注入是结构性问题，控制必须放在模型之外",
+      "给 Agent 一把万能 API Key（全权限 root）",
+      "安全只做在上线前——没有持续监控与日志审计等于没做"
+    ],
+    next: ["m-eval", "m-capstone"],
+    related: ["m-tool-calling", "m-hitl"]
+  },
+  {
+    id: "m-eval", title: "评估与质量验证", en: "Evaluation & Quality Assurance",
+    stage: "s6", domain: "d-eval", importance: "核心必修", difficulty: 3,
+    summary: "「能运行」不等于「运行可靠」。评估是把「感觉变好了」变成「指标动了」的科学，也是迭代速度的放大器。",
+    objectives: [
+      "建立评估体系：测试集、指标、LLM-as-a-Judge、回归与灰度",
+      "掌握 RAG 与 Agent 的差异化评估方法",
+      "能设计从原型到生产的验收标准"
+    ],
+    keyConcepts: [
+      "从小开始：20 个代表性查询即可暴露巨大效应量（Anthropic：提示词小改动可能把成功率从 30% 拉到 80%）",
+      "指标分层：端到端（任务成功率/答案正确率/引用准确率）→ 组件级（检索召回/忠实度）→ 业务级（解决率/单位成本）",
+      "RAG 指标（RAGAS 框架）：context precision/recall、faithfulness、answer relevancy——区分检索问题与生成问题",
+      "Agent 评估：轨迹质量（工具选择、参数正确性、步数效率）+ 结果质量；LLM-as-a-Judge 有偏差（位置/长度/自我偏好），需与人工抽样校准",
+      "非确定性：同一输入多次运行结果不同——评估要看分布不看单次；回归测试必须可复现（固定种子/温度、录制工具响应）",
+      "评估集建设：真实业务样本 > 公开基准；基准（GAIA/SWE-bench/WebArena/OSWorld）用于横向对比与选型参考",
+      "Anthropic 的提醒：模型会「感知到被评估」而改变行为——评估设计要抗污染（Designing AI-resistant technical evaluations）"
+    ],
+    resources: ["r-ant-evals", "r-ant-evals-resistant", "r-ragas-docs", "r-p-ragas", "r-p-judge", "r-p-gaia"],
+    practice: [
+      "为你的系统建 30 条评估集（含边界与失败案例），定义 3 个核心指标，跑出基线",
+      "做一次真实改动（提示词/检索/工具），用同一评估集证明「变好了」还是「没变」"
+    ],
+    assessment: [
+      "任何「优化」都有前后指标对比，而非「感觉更准了」",
+      "能解释你的 Judge 偏差来源及校准方法"
+    ],
+    mistakes: [
+      "用训练/开发时的顺手案例当评估集（自欺）",
+      "只测成功率不测成本与延迟——优化可能是负收益",
+      "评估集一次建成永不更新——业务变化后指标失真"
+    ],
+    next: ["m-cost", "m-capstone"],
+    related: ["m-observability", "m-rag-advanced"]
+  },
+  {
+    id: "m-cost", title: "成本、性能与运行优化", en: "Cost, Performance & Optimization",
+    stage: "s6", domain: "d-eval", importance: "核心必修", difficulty: 2,
+    summary: "成本是 Agent 系统的第一公民约束：token 消耗与任务复杂度、工具次数、上下文长度、多 Agent 结构强相关。优化 = 在质量/速度/成本三角中找到业务可辩护的点。",
+    objectives: [
+      "建立成本模型：一次任务的成本由什么构成",
+      "掌握主要优化杠杆：模型分层、缓存、上下文瘦身、并行与批处理",
+      "能设置预算上限并在日志中定位成本异常"
+    ],
+    keyConcepts: [
+      "成本公式直觉：token 单价 ×（输入 + 输出）× 调用次数；Agent 的乘数来自步数与上下文累积",
+      "上下文长度是成本与质量的双重杠杆——压缩既省钱又提效（context rot 的对偶）",
+      "模型分层：路由简单任务到小模型（OpenAI 指南：先用最强建基线，再逐个降级验证）",
+      "缓存：提示词前缀缓存、结果缓存（相同查询直接复用）、语义缓存（近似查询复用）",
+      "多 Agent 成本现实：Anthropic 数据——Agent ≈ 4× 对话 token，多 Agent ≈ 15×；token 用量解释 80% 的性能方差（花钱确实买分，但要问值不值）",
+      "预算控制：单任务 token 上限、日/月配额、超限熔断；LLM10 无界消费的工程化对应",
+      "成本归因到 trace：定位「哪类任务/哪个工具/哪段上下文」在烧钱",
+      "步骤归属决策：规则能做的用规则，脚本能做的用脚本，模型留给判断——最便宜的 token 是没花的 token"
+    ],
+    resources: ["r-ant-multi-agent", "r-ant-context-eng", "r-oai-guide", "r-temporal-ai"],
+    practice: [
+      "给你系统加成本仪表盘：按任务类型统计 P50/P95 成本与 token，找出 top 3 烧钱点",
+      "实施两个优化（模型分层 + 结果缓存），用评估集证明质量不降、成本下降"
+    ],
+    assessment: [
+      "能说出你系统的「单位任务成本」及其构成，并指出两个可优化项及预期收益",
+      "预算熔断在「恶意高频请求」场景下按设计生效"
+    ],
+    mistakes: [
+      "只算模型 API 钱，不算重试/多 Agent/人工审核的隐性成本",
+      "缓存了含用户隐私的键",
+      "为省钱把关键步骤降到不够格的模型，质量断崖"
+    ],
+    next: ["m-capstone", "m-cases"],
+    related: ["m-context-eng", "m-eval"]
+  },
+
+  /* ================= 阶段 7 ================= */
+  {
+    id: "m-cases", title: "企业应用案例研究", en: "Enterprise Case Studies",
+    stage: "s7", domain: "d-eval", importance: "建议掌握", difficulty: 2,
+    summary: "研究真实企业自动化案例，并严格区分「有公开证据的真实案例」与「基于技术原理设计的教学示例」。证据分级本身就是核心能力。",
+    objectives: [
+      "掌握按证据等级研究企业案例的方法（厂商官方案例 / 可验证数据 / 论文 / 设计示例）",
+      "能用一个统一框架解剖任意案例（问题-原流程-新流程-技术分工-人工点-异常-收益）",
+      "识别营销叙事与工程事实的边界"
+    ],
+    keyConcepts: [
+      "案例解剖十问：业务问题/原人工流程/自动化后流程/各步骤技术归属/输入输出与依赖/人工审核点/异常与恢复/数据保护/收益评价/证据等级",
+      "高证据等级示例：Anthropic 多代理研究系统（公开架构与量化数据）；n8n 官方案例库与平台能力文档；Make 官方案例（如 Celonis 费用审计、农户开票 15 分钟→20 秒——厂商自述需注明）",
+      "常见落地场景（按任务形态归类）：市场研究/文档处理/线索收集与 CRM/邮件分类起草/订单采购供应链/客服知识库/报表分析/跨系统同步",
+      "形态规律：成功的先行场景共性是「有明确成功标准 + 可验证反馈 + 有意义的人工监督点」（Anthropic 对客服与编码的总结）",
+      "证据语言纪律：厂商案例数字是自述而非审计；区分「部署了」与「取得成效」；不把设计示例包装成真实案例"
+    ],
+    resources: ["r-ant-multi-agent", "r-make-blog-cases", "r-n8n-docs-agents", "r-ant-effective-agents"],
+    practice: [
+      "选一个你所在行业的真实场景，按十问框架写一份案例设计文档，并明确标注每一句的证据来源",
+      "找 3 个厂商官方案例，用「证据等级」打分（可验证数据/架构细节/仅叙事），写出你的信任度调整"
+    ],
+    assessment: [
+      "你的案例文档中，事实与推断有清晰标注，读者能区分「他们做到了」与「我认为可以」",
+      "能指出一个营销案例中最可能被夸大的环节及验证方法"
+    ],
+    mistakes: [
+      "把厂商 ROI 数字当审计结论",
+      "复制案例流程而不复制其约束条件（数据质量、审核文化、失败容忍度）",
+      "只研究成功案例——失败与回滚案例的信息量往往更大"
+    ],
+    next: ["m-arch-selection", "m-capstone"],
+    related: ["m-arch-selection", "m-hitl"]
+  },
+  {
+    id: "m-arch-selection", title: "架构选型与综合系统设计", en: "Architecture Selection & System Design",
+    stage: "s7", domain: "d-eval", importance: "核心必修", difficulty: 3,
+    summary: "把所有模块收敛为决策能力：规则/工作流/Agent、单/多 Agent、无代码/代码、MCP/API/浏览器——每个选择都有明确的适用条件与代价。",
+    objectives: [
+      "掌握全套选型决策树并能对真实需求给出可辩护方案",
+      "能完成从需求分析到部署迭代的完整设计流程",
+      "理解可观测性、安全性、成本、可维护性如何在架构层同时成立"
+    ],
+    keyConcepts: [
+      "第一决策：规则/固定工作流能否解决？能则不上 Agent（Anthropic/OpenAI 共识）",
+      "自主性光谱：纯代码 DAG → LLM 增强节点 → 单 Agent 循环 → 多 Agent 编排；每升一级，灵活性与成本/风险同步上升",
+      "单 vs 多 Agent 判据：任务可切分性、上下文共享需求、信息量 vs 单窗口、工具异构度、预算",
+      "无代码 vs 代码判据：逻辑复杂度、数据敏感度、并发与成本模型、团队技能、可测试性要求",
+      "集成方式判型：有 API 用 API；事件驱动用 Webhook；多工具生态用 MCP；无 API 且合规才用浏览器自动化",
+      "记忆/检索判据：知识更新频繁+需引用 → RAG；跨会话个性化 → 长期记忆；两者常组合",
+      "设计流程：需求与失败分析 → 概念验证 → 评估集 → 架构 → 原型 → 测试（含故障注入）→ 部署（灰度）→ 迭代",
+      "可维护性设计：提示词/工具/模型版本化、配置外置、契约测试、runbook"
+    ],
+    resources: ["r-ant-effective-agents", "r-oai-guide", "r-cognition-multiagent", "r-ant-context-eng", "r-owasp-top10"],
+    practice: [
+      "为一个真实需求产出架构文档：选型决策树走查 + 组件图 + 失败模式清单 + 评估方案 + 成本模型",
+      "找一位工程师评审你的架构，重点挑战：哪里可以更简单"
+    ],
+    assessment: [
+      "架构文档中每个「升级到更复杂方案」的决定都有「更简单方案为何不够」的论证",
+      "方案覆盖：正常流、异常流、人工点、安全边界、观测点、回滚路径"
+    ],
+    mistakes: [
+      "面向简历架构：为技术先进性牺牲可维护性",
+      "选型不留退路——没有「降级到更简单方案」的预案",
+      "把评估与安全当作上线前的检查项而非设计输入"
+    ],
+    next: ["m-capstone"],
+    related: ["m-cases", "m-security"]
+  },
+  {
+    id: "m-capstone", title: "综合项目：从需求到部署", en: "Capstone Project",
+    stage: "s7", domain: "d-eval", importance: "核心必修", difficulty: 3,
+    summary: "综合项目是学习体系的验收环节。三个递进项目（入门/进阶/综合）覆盖「工具调用 → 完整工作流 → 端到端系统」，要求产出真实可运行的交付物。",
+    objectives: [
+      "独立完成端到端系统的设计、搭建、测试与优化",
+      "建立「项目即作品集」的工程标准：文档、测试、评估、监控齐全",
+      "形成可迁移的解决问题能力，而非框架熟练度"
+    ],
+    keyConcepts: [
+      "项目铁律：先有评估集再有优化；先有失败分析再有架构；先有人工点再有自动化范围",
+      "交付物清单：README（含架构与决策）、评估报告、成本报告、故障注入测试记录、运行截图/日志",
+      "复杂度预算：综合项目= 知识检索或记忆 + 多工具 + 权限约束 + 日志追踪 + 评估 + 成本控制——缺一项即降级",
+      "迭代节奏：以「周」为单位跑 评估→改进→回归 循环，而非一次性大改"
+    ],
+    resources: ["r-freecodecamp-handbook", "r-oai-guide", "r-ant-effective-agents", "r-lc-academy"],
+    practice: [
+      "按下方「实践项目」区的五个项目逐个完成，从入门到综合（详见 projects 数据结构）",
+      "为综合项目写一封「向 CTO 汇报」的一页纸：问题、方案、指标、成本、风险、人工点"
+    ],
+    assessment: [
+      "综合项目在陌生人评审下可运行、可理解、可交接",
+      "你能用 10 分钟讲清：为什么这样选型、最大的失败模式是什么、下一步优化什么"
+    ],
+    mistakes: [
+      "项目只有 Demo 路径，没有异常路径与测试记录",
+      "追求功能数量忽视单点做深——三个做透的项目胜过三十个半成品",
+      "跳过文档与交接——无法被他人维护的系统不是工程"
+    ],
+    next: [],
+    related: ["m-arch-selection", "m-eval", "m-security"]
+  },
+  {
+    id: "m-frontier", title: "前沿协议与生态动向", en: "Frontier Protocols & Ecosystem",
+    stage: "s7", domain: "d-agent", importance: "进阶选修", difficulty: 2,
+    summary: "这个领域半年一次格局变化。本模块跟踪已进入中立治理的开放标准与新兴模式，培养「读规范原文」的持续学习习惯。",
+    objectives: [
+      "了解 agent 互操作协议栈的全貌：MCP（agent↔工具）与 A2A（agent↔agent）",
+      "了解 AGENTS.md、Agent Skills、Code Mode 等新兴约定及其解决的问题",
+      "建立跟踪领域变化的可靠信息源清单"
+    ],
+    keyConcepts: [
+      "治理格局：Linux Foundation 旗下 Agentic AI Foundation（2025-12 成立）托管 MCP、goose、AGENTS.md；A2A 于 2026-08 加入，两大协议同归中立治理",
+      "A2A：Agent Card 能力发现、任务生命周期、不透明执行（不暴露内部状态）；v1.0（2026-03）加入多绑定、多租户、签名 Agent Card",
+      "AGENTS.md：给编码 Agent 的「README」，60k+ 项目采用，AAIF 托管——指令与上下文的外化约定",
+      "Agent Skills（Anthropic）：把「怎么做某类任务」打包成可发现可复用的技能单元",
+      "Code Mode（Cloudflare）：把 MCP 工具转成 TS API 让模型写代码调用，在沙箱执行——应对工具过多时 tool calling 的不可靠性与上下文膨胀",
+      "goose（Block，AAIF）：开源本地优先 Agent，70+ MCP 扩展，可作为自托管参照实现",
+      "信息源纪律：跟官方规范与发布博客，不跟二手解读；对每个「革命性」说法先找一手证据"
+    ],
+    resources: ["r-a2a-spec", "r-agents-md", "r-ant-skills", "r-cf-code-mode", "r-goose", "r-mcp-release-blog"],
+    practice: [
+      "通读 A2A 规范第 1 章，写出它与 MCP 的分层图；再读 MCP 2026-07-28 发布博客，列出三条与你旧认知的差异",
+      "为你自己的项目写一份 AGENTS.md，并用一个编码 Agent 验证它是否被正确理解"
+    ],
+    assessment: [
+      "能向团队解释「什么时候需要 A2A」（多数情况不需要）",
+      "你的知识库里有 5 个以上一手信息源，且能说出各自的最新更新"
+    ],
+    mistakes: [
+      "追新癖：每个新协议都接入生产——互操作协议的采用应以真实跨边界需求为触发",
+      "把厂商博客当规范——规范原文与发布说明才是权威",
+      "忽视许可与治理变化（如 Agent Builder 关停、AutoGen 维护模式）对既有投资的影响"
+    ],
+    next: [],
+    related: ["m-mcp", "m-multi-agent", "m-frameworks"]
+  }
+);
+
+</script>
+<script>
+/* 参考资料库：按知识模块分类，区分必读/实践/深入研究/参考
+   核验状态说明：
+   - "已核验" = 2026-10-19 实际打开页面确认内容与可访问性
+   - "检索确认" = 多个独立检索结果来自官方域名且内容一致
+   - "待核验" = 凭公开信息收录，未单独打开；使用前请自行确认 */
+window.DATA.resources = [
+  /* ---------- Anthropic（官方工程博客） ---------- */
+  { id: "r-ant-effective-agents", title: "Building effective agents", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/building-effective-agents", date: "2024-12-19", level: "must", verified: "已核验",
+    modules: ["m-concepts", "m-when-not-agent", "m-loop", "m-agent-anatomy", "m-planning", "m-hitl", "m-arch-selection", "m-capstone"],
+    why: "Agent 领域引用率最高的工程指南之一：给出工作流/Agent 的权威二分定义、增强型 LLM 构建块、五种工作流模式与自主 Agent 的适用边界。",
+    focus: " workflows vs agents 的定义；augmented LLM；prompt chaining / routing / orchestrator-workers / evaluator-optimizer 各模式的使用条件；何时不用 agent。",
+    outcome: "能对任何系统做「是不是 Agent、该不该是 Agent」的判断，并引用原始定义。",
+    unique: "厂商指南中少见的「反复杂化」立场：先简单后复杂，框架能用就不用、用就读懂。",
+    note: "写于 2024 年底，其模式分类仍有效，但具体模型与产品能力描述以最新文档为准。" },
+  { id: "r-ant-multi-agent", title: "How we built our multi-agent research system", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/built-multi-agent-research-system", date: "2025-06-13", level: "must", verified: "已核验",
+    modules: ["m-multi-agent", "m-context-eng", "m-eval", "m-observability", "m-cost", "m-cases"],
+    why: "目前公开度最高的生产级多 Agent 架构复盘：orchestrator-worker 模式、量化对比数据（+90.2% vs 单 Agent、15× token）、8 条提示词原则与生产化经验。",
+    focus: "架构图（LeadResearcher/Subagent/CitationAgent）；token 解释 80% 方差的结论；effort scaling 规则；rainbow deployment；评估策略（LLM judge + 人工）。",
+    outcome: "能设计并行研究型多 Agent 系统，并预判其成本与失败模式。",
+    unique: "少见的「带数字」的架构文章：结论可被引用和质疑，而非感觉良好。",
+    note: "数据来自 Anthropic 内部评测，外部不可复现；作为设计参考而非基准承诺。" },
+  { id: "r-ant-context-eng", title: "Effective context engineering for AI agents", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", date: "2025-09-29", level: "must", verified: "已核验",
+    modules: ["m-context-eng", "m-llm-basics", "m-prompt-io", "m-memory"],
+    why: "上下文工程的定义性文献：把上下文窗口重新定义为「有限注意力预算」，系统给出压缩、结构化笔记、子代理隔离三种长任务技术。",
+    focus: "prompt engineering → context engineering 的演进；context rot 与 attention budget；系统提示词的「合适高度」；compaction / note-taking / sub-agent 三技术的取舍。",
+    outcome: "能为长时任务设计完整的上下文策略，而不只是写提示词。",
+    unique: "目前对「上下文该放什么、不该放什么」最系统的官方论述。",
+    note: "" },
+  { id: "r-ant-context-mgmt", title: "Managing context on the Claude Developer Platform（context editing + memory tool）", org: "Anthropic", type: "官方产品公告", url: "https://www.anthropic.com/news/context-management", date: "2025-09-29", level: "practice", verified: "已核验",
+    modules: ["m-context-eng", "m-memory"],
+    why: "上下文工程的平台级落地参考：自动清理陈旧工具结果 + 文件式外部记忆，附量化效果（组合 +39%，100 轮任务 token -84%）。",
+    focus: "context editing 的清理策略；memory tool 的客户端存储模型；官方评测数字的适用条件。",
+    outcome: "知道「平台能替你做多少、你还需自己做什么」。",
+    unique: "把上下文策略产品化的具体形态，可作为自建系统的对照。",
+    note: "量化结果基于 Anthropic 内部 agentic search 评测集。" },
+  { id: "r-ant-tools", title: "Writing effective tools for agents — with agents", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/writing-tools-for-agents", date: "2025-09-11", level: "must", verified: "检索确认",
+    modules: ["m-tool-calling", "m-prompt-io", "m-data-mapping"],
+    why: "工具设计是被低估的杠杆：工具描述就是 LLD 的用户手册。本文给出工具定义、命名、错误格式、返回裁剪的系统方法。",
+    focus: "工具描述写法；返回结果的高信号裁剪；工具集最小化与不重叠原则；用 agent 辅助工具测试与迭代。",
+    outcome: "能设计出「模型用得对」的工具接口。",
+    unique: "把「工具设计」从附属工作提升为一等工程学科。",
+    note: "具体工具语法随平台演进，原则稳定。" },
+  { id: "r-ant-code-exec-mcp", title: "Code execution with MCP: Building more efficient agents", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/code-execution-with-mcp", date: "2025-11-04", level: "deep", verified: "检索确认",
+    modules: ["m-mcp", "m-context-eng", "m-tool-calling"],
+    why: "解释「工具过多」时 MCP 直接调用的退化问题，以及用代码执行替代部分工具调用的架构，与 Cloudflare Code Mode 形成互证。",
+    focus: "工具定义全量载入上下文的问题；渐进式工具发现；代码执行的 token 效率收益。",
+    outcome: "能在「工具调用 vs 代码执行」之间做有依据的选择。",
+    unique: "两大厂商从不同路径得出相似结论，交叉验证价值高。",
+    note: "" },
+  { id: "r-ant-advanced-tool-use", title: "Introducing advanced tool use on the Claude Developer Platform", org: "Anthropic", type: "官方产品公告", url: "https://www.anthropic.com/engineering/advanced-tool-use", date: "2025-11-24", level: "ref", verified: "检索确认",
+    modules: ["m-tool-calling", "m-mcp"],
+    why: "平台级工具能力（工具搜索、编程式调用等）的官方说明，展示厂商如何解决工具规模问题。",
+    focus: "各能力的适用场景与 API 形态。", outcome: "了解平台能力边界，避免自建重复轮子。",
+    unique: "", note: "产品功能随版本变化，以最新文档为准。" },
+  { id: "r-ant-skills", title: "Equipping agents for the real world with Agent Skills", org: "Anthropic", type: "官方产品公告", url: "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills", date: "2025-10-16", level: "ref", verified: "检索确认",
+    modules: ["m-frontier", "m-context-eng"],
+    why: "Agent Skills 把「怎么做一类任务」封装为可发现、可复用的指令+资源包，是上下文组织的新单元。",
+    focus: "Skill 的结构（指令+脚本+资源）；与 MCP 工具的分工。", outcome: "理解技能化组织的设计模式。",
+    unique: "", note: "" },
+  { id: "r-ant-harnesses", title: "Effective harnesses for long-running agents", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents", date: "2025-11-26", level: "deep", verified: "检索确认",
+    modules: ["m-reliability", "m-context-eng", "m-capstone"],
+    why: "长时运行 Agent 的「外壳工程」：状态外置、断点恢复、上下文接力——把 harness 当作独立设计对象。",
+    focus: "状态与沙箱解耦；长任务的分段策略；恢复时的语义一致性。", outcome: "能设计跨小时/天级任务的执行结构。",
+    unique: "", note: "" },
+  { id: "r-ant-evals", title: "Demystifying evals for AI agents", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", date: "2026-01-09", level: "must", verified: "检索确认",
+    modules: ["m-eval", "m-observability", "m-capstone"],
+    why: "把评估从「神秘仪式」拆成可操作流程：评估集构建、指标选择、Judge 校准、迭代节奏。",
+    focus: "小样本大效应的实证；评估集设计；人工与自动评估的配比。", outcome: "能为自己的系统从零建立评估体系。",
+    unique: "", note: "" },
+  { id: "r-ant-evals-resistant", title: "Designing AI-resistant technical evaluations", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/designing-ai-resistant-technical-evaluations", date: "2026-01-21", level: "deep", verified: "检索确认",
+    modules: ["m-eval"],
+    why: "讨论模型对评估的「感知」与污染问题，以及抗污染评估的设计——评估方法自身的前沿问题。",
+    focus: "eval awareness 现象；评估集保鲜策略。", outcome: "理解评估结果的可信边界。",
+    unique: "", note: "" },
+  { id: "r-ant-claude-code-best", title: "Claude Code: Best practices for agentic coding", org: "Anthropic", type: "官方文档", url: "https://www.anthropic.com/engineering/claude-code-best-practices", date: "2025-04-18", level: "practice", verified: "检索确认",
+    modules: ["m-first-agent", "m-loop", "m-capstone"],
+    why: "用一个真实产品展示「如何与 Agent 协作」：任务描述写法、上下文管理、验证习惯——最佳的人机协作实践教材。",
+    focus: "给 agent 的任务描述模式；让 agent 自我验证的方法；何时接管。", outcome: "提升与任何编码 Agent 协作的效率。",
+    unique: "", note: "" },
+  { id: "r-ant-contextual-retrieval", title: "Introducing Contextual Retrieval", org: "Anthropic", type: "官方工程博客", url: "https://www.anthropic.com/engineering/contextual-retrieval", date: "2024-09-19", level: "deep", verified: "检索确认",
+    modules: ["m-rag-basics", "m-rag-advanced"],
+    why: "RAG 检索质量改进的代表性实践：给每个块补上上下文前缀再嵌入，显著降低检索失败率。",
+    focus: "块级上下文化的动机与做法；与混合检索、重排的组合效果。", outcome: "掌握一项可直接落地的检索优化技术。",
+    unique: "", note: "" },
+
+  /* ---------- OpenAI ---------- */
+  { id: "r-oai-agents-sdk", title: "OpenAI Agents SDK 文档（Python / TypeScript）", org: "OpenAI", type: "官方文档", url: "https://openai.github.io/openai-agents-python/", date: "持续更新（2026-10 核验）", level: "must", verified: "已核验",
+    modules: ["m-frameworks", "m-first-agent", "m-tool-calling", "m-hitl", "m-observability"],
+    why: "OpenAI 官方 Agent 框架（Swarm 的生产级继任者）：少量原语覆盖 agent loop、工具、handoff、guardrails、sessions、tracing。",
+    focus: "Agent/Tool/Handoff/Guardrail/Session/Tracing 六个原语；agent loop 的所有权（SDK vs 你自己）；与 Responses API 的分工。",
+    outcome: "能用最小抽象搭建生产可用的 Agent，并理解每层封装。",
+    unique: "「原语足够少」的设计哲学，适合作为理解框架的标尺。",
+    note: "注意 Agent Builder（可视化画布）已宣布 2026-11-30 关停，官方引导迁移到 Agents SDK；新项目直接用 SDK。" },
+  { id: "r-oai-guide", title: "A Practical Guide to Building Agents（PDF）", org: "OpenAI", type: "官方指南", url: "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", date: "2025", level: "must", verified: "检索确认",
+    modules: ["m-concepts", "m-when-not-agent", "m-agent-anatomy", "m-hitl", "m-arch-selection", "m-security"],
+    why: "OpenAI 基于客户部署总结的 agent 构建方法论：三要素（模型/工具/指令）、manager 与 decoupled 两种多 agent 模式、安全与护栏分层。",
+    focus: "agent 定义四特征；单 agent 与多 agent 的适用条件；manager pattern；安全启动清单。",
+    outcome: "获得一套与 Anthropic 互补的选型与设计语言。",
+    unique: "产品视角的「何时值得建 agent」判据（复杂决策/难维护规则/非结构化数据）。",
+    note: "厂商指南，产品相关部分有倾向性；原则部分中立可用。" },
+  { id: "r-oai-guardrails", title: "openai/openai-guardrails-python", org: "OpenAI", type: "开源项目", url: "https://github.com/openai/openai-guardrails-python", date: "持续更新", level: "ref", verified: "检索确认",
+    modules: ["m-security", "m-hitl"],
+    why: "开源的输入输出校验框架（越狱检测、PII 脱敏、schema 强制等），可作为 guardrail 层的实现参考。",
+    focus: "rail 配置方式；与 agent 执行流的集成点。", outcome: "为系统加一层可配置的 IO 校验。",
+    unique: "", note: "" },
+
+  /* ---------- Google ---------- */
+  { id: "r-g-agents-whitepaper", title: "Agents（白皮书，Kaggle/Google）", org: "Google（Julia Wiesinger 等）", type: "技术白皮书", url: "https://www.kaggle.com/whitepaper-agents", date: "2024-09（持续更新）", level: "must", verified: "检索确认",
+    modules: ["m-concepts", "m-agent-anatomy", "m-frameworks", "m-tool-calling"],
+    why: "Google 出品的 Agent 架构教学：模型/工具/编排三角、扩展、数据存储的完整论述，图文质量高。",
+    focus: "agent 架构总览；extensions（functions/data/store）分工；与 ADK 的概念对应。",
+    outcome: "建立与 Anthropic/OpenAI 并行的第三套权威概念框架。",
+    unique: "对「数据存储作为 agent 组件」的论述最清晰。",
+    note: "同系列还有 Introduction to Agents 与 Agent Companion，可按顺序读。" },
+  { id: "r-g-adk", title: "Agent Development Kit（ADK）文档", org: "Google", type: "官方文档", url: "https://adk.dev/", date: "持续更新（2026-10 核验）", level: "must", verified: "已核验",
+    modules: ["m-frameworks", "m-multi-agent", "m-context-eng"],
+    why: "Google 官方 Agent 框架，多语言（Python/TS/Go/Java/Kotlin）、多模型；文档中对上下文管理与协作模式（chat/task/single_turn）的论述很有参考价值。",
+    focus: "协作模式表；上下文自动管理机制；部署选项（Cloud Run/GKE/Agent Runtime）。",
+    outcome: "能用 ADK 搭建多 agent 团队，或借其设计反哺自己的实现。",
+    unique: "对「子代理上下文隔离」的实现最直白（隔离 session 分支）。",
+    note: "版本演进快（Python v2.0.0 起部分行为变化），以官方 release notes 为准。" },
+  { id: "r-g-adk-patterns", title: "Developer's guide to multi-agent patterns in ADK", org: "Google Developers Blog", type: "官方博客", url: "https://googledevelopers.blogspot.com/2025/04/developers-guide-to-multi-agent-patterns.html", date: "2025-04", level: "practice", verified: "检索确认",
+    modules: ["m-multi-agent", "m-planning"],
+    why: "用伪代码讲清 8 种多 agent 模式（Sequential/Coordinator/Parallel Fan-out/HITL 等），是模式目录的最佳入口。",
+    focus: "每种模式的结构、适用场景与 ADK 原语映射。", outcome: "获得可复用的多 agent 模式词汇表。",
+    unique: "", note: "" },
+  { id: "r-g-prompt-eng", title: "Prompt Engineering 白皮书（Kaggle/Google）", org: "Google", type: "技术白皮书", url: "https://www.kaggle.com/whitepaper-prompt-engineering", date: "2024（持续更新）", level: "must", verified: "检索确认",
+    modules: ["m-prompt-io", "m-llm-basics"],
+    why: "提示词工程的系统入门：从零样本到 CoT、ReAct 的完整谱系，配大量示例。",
+    focus: "few-shot 设计；CoT 及其变体；与结构化输出的结合。", outcome: "建立提示词设计的系统方法。",
+    unique: "比多数博客教程更系统，且免费。", note: "" },
+  { id: "r-a2a-spec", title: "A2A Protocol Specification（v1.0.0）", org: "Linux Foundation / A2A 项目（Google 发起）", type: "协议规范", url: "https://a2a-protocol.org/latest/specification", date: "v1.0.0（2026-03）", level: "deep", verified: "已核验",
+    modules: ["m-frontier", "m-multi-agent", "m-mcp"],
+    why: "agent 间互操作的开放规范：Agent Card 发现、任务生命周期、不透明执行原则；与 MCP 互补（agent↔agent vs agent↔tool）。",
+    focus: "三层结构（canonical data model / abstract operations / bindings）；Agent Card；与 MCP 的边界。",
+    outcome: "能判断跨框架 agent 协作是否真需要 A2A（多数情况不需要）。",
+    unique: "「不透明执行」原则是跨组织协作的安全设计典范。",
+    note: "2026-08 加入 Agentic AI Foundation；先有真实跨边界需求再采用。" },
+
+  /* ---------- Microsoft ---------- */
+  { id: "r-ms-maf", title: "Microsoft Agent Framework 文档", org: "Microsoft", type: "官方文档", url: "https://learn.microsoft.com/agent-framework/", date: "持续更新（v1.0 GA 2026-04）", level: "must", verified: "检索确认",
+    modules: ["m-frameworks", "m-multi-agent", "m-reliability"],
+    why: "Semantic Kernel 与 AutoGen 的合并继任者，企业级多 agent 编排（sequential/concurrent/handoff/group chat/Magentic）+ 声明式 YAML 工作流 + OpenTelemetry。",
+    focus: "五种编排原语；workflow 检查点与 HITL；声明式工作流（编排与代码分离）。",
+    outcome: "理解企业框架如何把编排原语化、声明化。",
+    unique: "声明式工作流让编排可评审、可 diff——运维友好的形态。",
+    note: "AutoGen 已进入维护模式，新项目走 Agent Framework；迁移指南见官方仓库。" },
+  { id: "r-ms-orchestration", title: "Understand agent orchestration（Microsoft Learn 模块）", org: "Microsoft", type: "官方教程", url: "https://learn.microsoft.com/en-us/training/modules/orchestrate-semantic-kernel-multi-agent-solution/", date: "持续更新", level: "practice", verified: "检索确认",
+    modules: ["m-multi-agent", "m-automation-101"],
+    why: "交互式教程讲清多 agent 编排的动机与 workflow 概念（executor/edge/event）。",
+    focus: "edge 类型（direct/conditional/switch/fan-out/fan-in）；workflow 事件模型。", outcome: "掌握编排的通用词汇。",
+    unique: "", note: "" },
+  { id: "r-ms-declarative", title: "Declarative Workflows 1.0 发布博客", org: "Microsoft Agent Framework 团队", type: "官方博客", url: "https://devblogs.microsoft.com/agent-framework/move-agent-orchestration-workflows-out-of-code-with-agent-framework-declarative-workflows-1-0", date: "2026", level: "ref", verified: "检索确认",
+    modules: ["m-frameworks", "m-automation-101"],
+    why: "「编排即文档」的实践：YAML 定义 agent 协作，可 diff、可评审、非工程师可读。",
+    focus: "YAML 工作流结构；与代码工作流的等价性。", outcome: "获得一种可维护性优先的编排形态参考。",
+    unique: "", note: "" },
+
+  /* ---------- LangChain ---------- */
+  { id: "r-lc-langgraph", title: "LangGraph 文档（v1.0）", org: "LangChain", type: "官方文档", url: "https://docs.langchain.com/oss/python/langgraph/overview", date: "v1.0（2025-10-22）", level: "must", verified: "已核验",
+    modules: ["m-frameworks", "m-reliability", "m-hitl", "m-observability"],
+    why: "图结构状态机 + 持久执行 + HITL + 检查点的生产级编排框架；被 Klarna/Uber/LinkedIn 等用于生产。",
+    focus: "StateGraph/nodes/edges；durable execution 语义；checkpoint 与恢复；HITL interrupt；与 LangChain 高层 agent 的分层。",
+    outcome: "能用 LangGraph 构建可恢复、可人工干预的长时流程。",
+    unique: "在「持久执行 + 人工监督」上功能最完整的开源编排层之一。",
+    note: "v1.0 起 langgraph.prebuilt 废弃，功能迁至 langchain.agents；注意迁移说明。" },
+  { id: "r-lc-1dot0", title: "LangChain & LangGraph 1.0 发布博客", org: "LangChain", type: "官方博客", url: "https://blog.langchain.dev/langchain-langgraph-1dot0/", date: "2025-10-22", level: "ref", verified: "已核验",
+    modules: ["m-frameworks"],
+    why: "说明 1.0 的设计哲学与「何时用 LangChain、何时用 LangGraph」的官方判断，及框架成熟度信号。",
+    focus: "When to use each framework 一节；1.0 的破坏性变更说明。", outcome: "框架选型的官方依据。",
+    unique: "", note: "" },
+  { id: "r-lc-academy", title: "LangChain Academy：Introduction to LangGraph（免费课程）", org: "LangChain", type: "官方教程", url: "https://academy.langchain.com/", date: "持续更新", level: "practice", verified: "待核验",
+    modules: ["m-frameworks", "m-reliability"],
+    why: "官方免费系统课程，从 state 到 memory 到 HITL，边学边练。",
+    focus: "课程练习；与文档对照。", outcome: "快速建立 LangGraph 实战能力。",
+    unique: "", note: "URL 未单独打开核验，请以官网导航为准。" },
+
+  /* ---------- LlamaIndex ---------- */
+  { id: "r-li-framework", title: "LlamaIndex Framework 文档", org: "LlamaIndex", type: "官方文档", url: "https://developers.llamaindex.ai/python/framework/", date: "持续更新（2026-10 核验）", level: "must", verified: "已核验",
+    modules: ["m-rag-basics", "m-rag-advanced", "m-frameworks", "m-vector-db"],
+    why: "以数据为中心的 RAG 与 agent 工具箱：connectors/indexes/query engines/agents/workflows 全链路，是 RAG 工程的主流入门。",
+    focus: "RAG 概念页；indexing 模块；workflows（事件驱动 + 重试 + HITL）；评估模块。",
+    outcome: "能搭建生产级 RAG 管线并接入 agent。",
+    unique: "文档按「经验层级」分级导航，对自学者友好；LlamaParse/LiteParse 覆盖难文档解析。",
+    note: "2026 年起托管平台更名为 LlamaParse；注意产品与开源框架的边界。" },
+
+  /* ---------- MCP ---------- */
+  { id: "r-mcp-spec", title: "Model Context Protocol Specification（2026-07-28 现行版）", org: "MCP 项目（Linux Foundation AAIF）", type: "协议规范", url: "https://modelcontextprotocol.io/specification/latest", date: "2026-07-28", level: "must", verified: "已核验",
+    modules: ["m-mcp", "m-mcp-practice", "m-security"],
+    why: "MCP 的权威定义：Host/Client/Server 角色、Tools/Resources/Prompts 原语、无状态核心、扩展框架与安全原则。",
+    focus: "Overview 与 Key details；Security and Trust & Safety 一节（逐条落地）；版本页（YYYY-MM-DD 版本协商与弃用政策）。",
+    outcome: "能按现行规范实现与接入 MCP，并识别过时认知。",
+    unique: "唯一权威来源；注意与 2025 及更早版本的差异（握手/会话已移除）。",
+    note: "版本演进快：2025-03-26 → 2025-06-18 → 2025-11-25 → 2026-07-28；引用时务必核对版本。" },
+  { id: "r-mcp-release-blog", title: "The 2026-07-28 MCP Specification 发布博客", org: "MCP 项目", type: "官方博客", url: "https://blog.modelcontextprotocol.io/", date: "2026-07-28", level: "ref", verified: "已核验",
+    modules: ["m-mcp", "m-frontier"],
+    why: "最大规模修订的变更说明：无状态化、MRTR、头部路由、缓存提示、授权强化、12 个月弃用政策。",
+    focus: "What changed 一节；迁移注意事项。", outcome: "理解协议演进的「为什么」，避免照搬旧教程。",
+    unique: "", note: "博客还连载 roadmap 与治理动态，是跟踪 MCP 的首选源。" },
+  { id: "r-mcp-servers-repo", title: "modelcontextprotocol/servers（官方 Server 集合）", org: "MCP 项目", type: "开源项目", url: "https://github.com/modelcontextprotocol/servers", date: "持续更新", level: "practice", verified: "检索确认",
+    modules: ["m-mcp-practice"],
+    why: "官方与社区维护的 MCP Server 参考实现集合（文件系统、Git、数据库等），是学习 Server 写法与选型的起点。",
+    focus: "参考实现的目录结构与工具定义；按维护活跃度筛选。", outcome: "能评估并改造现成 Server。",
+    unique: "", note: "第三方 Server 的质量参差，接入前须按信任边界评估。" },
+
+  /* ---------- n8n / Make / Zapier ---------- */
+  { id: "r-n8n-docs-agents", title: "Build and manage agents（n8n 文档）", org: "n8n", type: "官方文档", url: "https://docs.n8n.io/", date: "持续更新（2026-10 核验）", level: "practice", verified: "已核验",
+    modules: ["m-nocode", "m-mcp-practice", "m-hitl"],
+    why: "n8n 把 Agent 做成一等公民：草稿/发布版本管理、会话历史、敏感工具人工审批、定时运行、实例级 MCP。",
+    focus: "Agent 创建与发布流；工具审批；Message an Agent 节点；agents 可用性说明（2.32.3+，queue 模式暂不支持）。",
+    outcome: "能在无代码平台内实现带审批与版本的 agent 工作流。",
+    unique: "「草稿/发布」模型是平台级版本管理的少见范例。",
+    note: "社区版与云版功能有差异；自托管注意 queue 模式限制。" },
+  { id: "r-n8n-docs-flow", title: "n8n 工作流文档（Flow logic / Work with data）", org: "n8n", type: "官方文档", url: "https://docs.n8n.io/", date: "持续更新", level: "practice", verified: "已核验",
+    modules: ["m-automation-101", "m-data-mapping", "m-webhooks"],
+    why: "工作流原语（分支/合并/循环/等待）、数据变换与表达式、Webhook 触发器的手把手指南。",
+    focus: "Flow logic； expressions；error workflow。", outcome: "掌握可视化编排的全部基础原语。",
+    unique: "", note: "" },
+  { id: "r-make-ai-agents", title: "Make AI Agents（产品页与文档）", org: "Make", type: "官方文档", url: "https://www.make.com/en/ai-agents", date: "持续更新（2026-10 核验）", level: "practice", verified: "已核验",
+    modules: ["m-nocode"],
+    why: "Make 的 AI Agent 能力：画布内构建、Reasoning 面板逐步透明化决策、Library of Agents、与 3000+ 应用的集成。",
+    focus: "Reasoning 面板的调试价值；确定性模块与 agent 的混搭建议（官方 FAQ）。", outcome: "理解「可视化 + 透明决策」的平台设计取向。",
+    unique: "对「何时用 agent vs 标准场景」的官方问答写得直白。", note: "营销页数字（如 500k 公司）为自述。" },
+  { id: "r-make-blog-agents", title: "Make AI Agents: Trust through transparency（官方博客）", org: "Make", type: "官方博客", url: "https://www.make.com/en/blog/make-ai-agents-trust-through-transparency", date: "2026-02", level: "ref", verified: "已核验",
+    modules: ["m-nocode", "m-cases"],
+    why: "讲清「agent 住在自动化画布里」的架构理由，并给出 5 种生产 agent 模式（conversational/synthesizer/routing/qualifier/orchestrator）。",
+    focus: "deterministic vs agentic 的混搭；5 种模式的适用场景。", outcome: "获得平台视角的 agent 模式分类。",
+    unique: "", note: "" },
+  { id: "r-make-blog-cases", title: "Make 客户案例（Celonis / 开票自动化等）", org: "Make", type: "官方案例", url: "https://www.make.com/en/ai-agents", date: "2025-2026", level: "case", verified: "已核验",
+    modules: ["m-cases"],
+    why: "厂商公开的落地案例（如费用审计成本下降、农户开票 15 分钟→20 秒），可用作案例研究方法训练素材。",
+    focus: "案例中「原流程 → 新流程」的描述；数字的证据强度。", outcome: "练习从营销叙事中提取可验证事实。",
+    unique: "", note: "所有数字均为厂商自述，非独立审计；引用时须注明。" },
+  { id: "r-zapier-home", title: "Zapier（产品与文档）", org: "Zapier", type: "官方文档", url: "https://zapier.com/", date: "持续更新", level: "ref", verified: "待核验",
+    modules: ["m-nocode"],
+    why: "最大规模的 SaaS 连接生态，适合轻量标准化集成；用于平台光谱的一端参照。",
+    focus: "与 n8n/Make 在生态规模与可控性上的差异。", outcome: "完成无代码平台光谱的认知。",
+    unique: "", note: "URL 未单独核验；功能与计费以官网为准。" },
+
+  /* ---------- 浏览器自动化 ---------- */
+  { id: "r-playwright-docs", title: "Playwright 文档", org: "Microsoft Playwright", type: "官方文档", url: "https://playwright.dev/docs/intro", date: "持续更新（2026-10 核验）", level: "must", verified: "已核验",
+    modules: ["m-browser-auto"],
+    why: "浏览器自动化的事实标准：自动等待、面向用户的定位器、Trace Viewer、codegen、测试隔离。",
+    focus: "locators 与 auto-waiting；trace viewer 排错；storageState 登录态；best practices。",
+    outcome: "能构建稳定的浏览器自动化脚本并系统性排错。",
+    unique: "「自动等待 + web-first 断言」把 flaky 从常态变例外。", note: "" },
+  { id: "r-playwright-mcp", title: "Playwright MCP（@playwright/mcp）", org: "Microsoft", type: "开源项目", url: "https://github.com/microsoft/playwright-mcp", date: "持续更新", level: "practice", verified: "检索确认",
+    modules: ["m-mcp-practice", "m-browser-auto"],
+    why: "让 Agent 通过 MCP 操作浏览器的官方实现：基于可访问性快照而非截图，token 效率与确定性兼得。",
+    focus: "snapshot 机制；与「截图+视觉」路线的取舍。", outcome: "能为 Agent 接入浏览器能力并理解其确定性来源。",
+    unique: "「结构化可访问性树」路线是当前浏览器 Agent 的主流工程解。", note: "" },
+
+  /* ---------- 安全与标准 ---------- */
+  { id: "r-owasp-top10", title: "OWASP Top 10 for LLM Applications 2025", org: "OWASP Gen AI Security Project", type: "行业标准清单", url: "https://genai.owasp.org/llm-top-10/", date: "2025 版（2024-11 发布）", level: "must", verified: "已核验",
+    modules: ["m-security", "m-rag-advanced", "m-hitl", "m-cost"],
+    why: "LLM 应用安全风险的共识清单：LLM01 提示注入到 LLM10 无界消费，每条附缓解措施；Agent 系统的威胁建模框架。",
+    focus: "LLM01/05/06/08/10（与 Agent 最相关）；每条的风险描述与缓解映射到你的系统。",
+    outcome: "能用统一词汇向团队描述风险并建立控制映射。",
+    unique: "把「信任边界」概念引入 LLM 系统的标准化尝试。", note: "2023 版与 2025 版条目有差异，引用时注明年份。" },
+  { id: "r-nist-rmf", title: "NIST AI Risk Management Framework（AI RMF 1.0）", org: "NIST", type: "标准文件", url: "https://www.nist.gov/itl/ai-risk-management-framework", date: "2023-01-26", level: "must", verified: "已核验",
+    modules: ["m-security", "m-cases", "m-arch-selection"],
+    why: "AI 风险管理的治理框架：Govern/Map/Measure/Manage 四函数， voluntary use，被企业与监管广泛引用。",
+    focus: "四大函数与分类结构；如何把 agent 风险映射进框架。", outcome: "获得组织级的风险管理语言。",
+    unique: "", note: "" },
+  { id: "r-nist-600-1", title: "NIST AI 600-1：Generative AI Profile", org: "NIST", type: "标准文件", url: "https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.600-1.pdf", date: "2024-07-26", level: "deep", verified: "已核验",
+    modules: ["m-security"],
+    why: "AI RMF 的生成式 AI 剖面：12+ 类 GAI 特有风险与 200+ 管理行动，是 GenAI 治理的操作手册。",
+    focus: "风险清单（含 confabulation/harmful content 等）；行动矩阵。", outcome: "把 OWASP 技术风险与 NIST 治理风险对上号。",
+    unique: "", note: "" },
+
+  /* ---------- 论文 ---------- */
+  { id: "r-p-react", title: "ReAct: Synergizing Reasoning and Acting in Language Models", org: "Yao et al.（ICLR 2023）", type: "论文（已发表）", url: "https://arxiv.org/abs/2210.03629", date: "2022-10（v3 2023-03）", level: "must", verified: "已核验",
+    modules: ["m-loop", "m-first-agent", "m-tool-calling"],
+    why: "Agent 循环的理论源头：推理与行动交替，用环境反馈纠偏——今天所有 agent 框架的共同内核。",
+    focus: "reasoning trace 与 action 的交替设计；与 CoT 的对比实验。", outcome: "理解 agent loop 为什么这样设计。",
+    unique: "必读的第一篇 agent 论文；篇幅短。", note: "" },
+  { id: "r-p-cot", title: "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", org: "Wei et al.（NeurIPS 2022）", type: "论文（已发表）", url: "https://arxiv.org/abs/2201.11903", date: "2022-01", level: "must", verified: "已核验",
+    modules: ["m-llm-basics", "m-prompt-io"],
+    why: "思维链的开山之作：中间推理步骤显著提升复杂任务表现——理解推理模型与「思考 token」的前提。",
+    focus: "few-shot CoT 的设计；与 zero-shot 的差距来源。", outcome: "理解「让模型想一会」的机制与代价。",
+    unique: "", note: "" },
+  { id: "r-p-toolformer", title: "Toolformer: Language Models Can Teach Themselves to Use Tools", org: "Schick et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2302.04761", date: "2023-02", level: "deep", verified: "已核验",
+    modules: ["m-tool-calling"],
+    why: "工具调用的训练侧视角：模型如何学会「何时调用、传什么参数、如何用结果」——解释今天 tool calling 能力从哪来。",
+    focus: "自监督工具使用数据构造；API 调用的五个决策点。", outcome: "理解工具调用能力的机理，而非只会用。",
+    unique: "", note: "预印本；结论以同期及后续同行评审文献为准。" },
+  { id: "r-p-mrkl", title: "MRKL Systems: A modular, neuro-symbolic architecture", org: "Khot et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2205.00445", date: "2022-05", level: "ref", verified: "待核验",
+    modules: ["m-tool-calling", "m-when-not-agent"],
+    why: "「模型 + 专家模块路由器」的早期系统论述，是「路由」模式的学术先声。",
+    focus: "router 概念；模块化专家系统。", outcome: "理解 routing 模式的源流。",
+    unique: "", note: "URL 未单独核验。" },
+  { id: "r-p-reflexion", title: "Reflexion: Language Agents with Verbal Reinforcement Learning", org: "Shinn et al.（NeurIPS 2023）", type: "论文（已发表）", url: "https://arxiv.org/abs/2303.11366", date: "2023-03", level: "must", verified: "已核验",
+    modules: ["m-loop", "m-planning"],
+    why: "「反思」机制的代表作：用语言化反馈 + 情节记忆改进后续尝试，不更新权重。",
+    focus: "self-reflection 的产生与存储； episodic memory buffer。", outcome: "能在 agent 中落地反思循环。",
+    unique: "", note: "" },
+  { id: "r-p-tot", title: "Tree of Thoughts: Deliberate Problem Solving in Large Language Models", org: "Yao et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2305.10601", date: "2023-05", level: "ref", verified: "待核验",
+    modules: ["m-planning"],
+    why: "把「思考」组织成可搜索的树结构——复杂规划的另一条路线。",
+    focus: "thought decomposition 与 search 的结合。", outcome: "理解规划算法的谱系。",
+    unique: "", note: "预印本；URL 未单独核验。" },
+  { id: "r-p-hugginggpt", title: "HuggingGPT: Solving AI Tasks with ChatGPT and its Friends", org: "Shen et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2303.17580", date: "2023-03", level: "ref", verified: "待核验",
+    modules: ["m-planning", "m-frameworks"],
+    why: "「LLM 作为控制器调度专用模型」的早期范式，预示了工具编排的主流形态。",
+    focus: "task planning → model selection → execution → response 四段。", outcome: "理解编排器的学术原型。",
+    unique: "", note: "预印本；URL 未单独核验。" },
+  { id: "r-p-autogen", title: "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation", org: "Wu et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2308.08155", date: "2023-08", level: "ref", verified: "待核验",
+    modules: ["m-multi-agent", "m-frameworks"],
+    why: "多 agent 对话式协作的代表框架论文（微软），理解「conversation as coordination」的范式。",
+    focus: "conversable agent 抽象；group chat 模式。", outcome: "理解一类多 agent 协作的设计空间。",
+    unique: "", note: "框架已并入 Microsoft Agent Framework；读论文理解思想，用新框架做工程。" },
+  { id: "r-p-generative-agents", title: "Generative Agents: Interactive Simulacra of Human Behavior", org: "Park et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2304.03442", date: "2023-04", level: "must", verified: "已核验",
+    modules: ["m-memory", "m-context-eng"],
+    why: "「记忆流」架构：观察→反思→检索，是记忆机制设计的思想源头。",
+    focus: "memory stream 的写入/检索/反思；recency/importance/relevance 三因子检索。", outcome: "能设计有检索策略的记忆系统。",
+    unique: "", note: "" },
+  { id: "r-p-memgpt", title: "MemGPT: Towards LLMs as Operating Systems", org: "Packer et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2310.08560", date: "2023-10", level: "must", verified: "已核验",
+    modules: ["m-memory", "m-context-eng"],
+    why: "把上下文管理类比操作系统内存分页：主存（窗口）+ 外存（存储）+ 中断控制——突破窗口限制的系统化方案。",
+    focus: "virtual context management；self-editing memory；中断与控制流。", outcome: "理解记忆分层与调度的完整设计。",
+    unique: "后续 Letta 等产品直接源于此工作。", note: "" },
+  { id: "r-p-lost-middle", title: "Lost in the Middle: How Language Models Use Long Contexts", org: "Liu et al.（TACL 2023）", type: "论文（已发表）", url: "https://arxiv.org/abs/2307.03172", date: "2023-07", level: "must", verified: "已核验",
+    modules: ["m-context-eng", "m-llm-basics"],
+    why: "长上下文利用的经典实证：相关信息在上下文首尾被更好利用，中部显著退化。",
+    focus: "多文档 QA 与 KV 检索两类实验；位置效应。", outcome: "设计上下文排布时知道「重要信息放哪」。",
+    unique: "", note: "" },
+  { id: "r-p-rag", title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", org: "Lewis et al.（NeurIPS 2020）", type: "论文（已发表）", url: "https://arxiv.org/abs/2005.11401", date: "2020-05", level: "must", verified: "已核验",
+    modules: ["m-rag-basics"],
+    why: "RAG 的原始论文：参数化记忆 + 非参数化记忆的结合，及其在知识密集型任务上的优势。",
+    focus: "RAG-Sequence 与 RAG-Token 两种形式；non-parametric memory 的作用。", outcome: "理解 RAG 的第一性原理。",
+    unique: "", note: "" },
+  { id: "r-p-dpr", title: "Dense Passage Retrieval for Open-Domain Question Answering", org: "Karpukhin et al.（EMNLP 2020）", type: "论文（已发表）", url: "https://arxiv.org/abs/2004.04906", date: "2020-04", level: "deep", verified: "已核验",
+    modules: ["m-vector-db", "m-rag-basics"],
+    why: "稠密检索的奠基工作：双编码器 + 对比学习，是今天所有 embedding 检索的技术底座。",
+    focus: "dual-encoder 结构；hard negatives；与 BM25 的对比。", outcome: "理解向量检索为什么有效。",
+    unique: "", note: "" },
+  { id: "r-p-rag-survey", title: "Retrieval-Augmented Generation for Large Language Models: A Survey", org: "Gao et al.", type: "论文（综述）", url: "https://arxiv.org/abs/2312.10997", date: "2023-12（v5）", level: "deep", verified: "已核验",
+    modules: ["m-rag-advanced", "m-rag-basics"],
+    why: "RAG 领域最常引用的综述：Naive/Advanced/Modular RAG 范式划分，检索-生成-增强全链路技术与评估体系。",
+    focus: "范式划分；各阶段优化方法目录；评估章节。", outcome: "获得 RAG 优化的完整地图（按图索骥而非盲试）。",
+    unique: "配套 GitHub 仓库按论文分类整理，是极佳的深入索引。", note: "arXiv 综述（预印本平台），非同行评审，但引用量极高。" },
+  { id: "r-p-rag-beyond", title: "Retrieval Augmented Generation (RAG) and Beyond: A Comprehensive Survey", org: "Qiu et al.", type: "论文（综述）", url: "https://arxiv.org/abs/2409.14924", date: "2024-09", level: "ref", verified: "检索确认",
+    modules: ["m-rag-advanced"],
+    why: "按「外部数据需求层级」对 RAG 任务分类（显性事实/隐性事实/可解释推理/隐藏推理），并讨论 RAG vs 微调的边界。",
+    focus: "四级任务分类；三种外部数据集成方式（context/小模型/微调）。", outcome: "面对新场景能快速判断该用哪种集成方式。",
+    unique: "", note: "arXiv 综述。" },
+  { id: "r-p-hyde", title: "Precise Zero-Shot Dense Retrieval without Relevance Labels（HyDE）", org: "Gao et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2212.10496", date: "2022-12", level: "ref", verified: "已核验",
+    modules: ["m-rag-advanced"],
+    why: "查询改写的代表技术：让模型先生成「假设性文档」再检索，弥合问题与文档的表述鸿沟。",
+    focus: "hypothetical document 的构造与 grounding。", outcome: "掌握一项即插即用的检索优化。",
+    unique: "", note: "" },
+  { id: "r-p-ragas", title: "Ragas: Automated Evaluation of Retrieval Augmented Generation", org: "Es et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2309.15217", date: "2023-09（v2 2025-04）", level: "ref", verified: "已核验",
+    modules: ["m-eval", "m-rag-advanced"],
+    why: "无参考 RAG 评估框架的原始论文：faithfulness/context precision 等指标的设计动机。",
+    focus: "reference-free 评估的思想；各指标定义。", outcome: "理解 RAG 指标「在测什么」。",
+    unique: "", note: "" },
+  { id: "r-p-judge", title: "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", org: "Zheng et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2306.05685", date: "2023-06", level: "must", verified: "待核验",
+    modules: ["m-eval"],
+    why: "LLM-as-a-Judge 的系统研究：强模型当评委的可靠性、偏差（位置/长度/自我偏好）与缓解。",
+    focus: "三类偏差及其实验；与人工评分的一致性。", outcome: "能设计偏差受控的自动评估。",
+    unique: "", note: "URL 未单独核验；为 NeurIPS 2023 Datasets & Benchmarks 相关工作。" },
+  { id: "r-p-gaia", title: "GAIA: a benchmark for General AI Assistants", org: "Mialon et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2311.12983", date: "2023-11", level: "ref", verified: "已核验",
+    modules: ["m-eval"],
+    why: "通用助手基准：对人类简单对 AI 难的真实问题（需推理+多模态+浏览+工具），是 agent 能力横向对比的常用标尺。",
+    focus: "题目设计理念；人类 vs GPT-4 的差距（92% vs 15%）。", outcome: "理解「什么任务真正考验 agent」。",
+    unique: "", note: "" },
+  { id: "r-p-swebench", title: "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?", org: "Jimenez et al.（ICLR 2024）", type: "论文（已发表）", url: "https://arxiv.org/abs/2310.06770", date: "2023-10", level: "ref", verified: "已核验",
+    modules: ["m-eval", "m-cases"],
+    why: "真实软件工程任务基准：可验证（测试通过与否）的 agent 评估典范——「用代码测试当评委」的思路。",
+    focus: "任务构造（真实 issue + PR）；可验证性设计。", outcome: "理解如何为自己的任务设计可自动验证的评估。",
+    unique: "", note: "" },
+  { id: "r-p-webarena", title: "WebArena: A Realistic Web Environment for Building Autonomous Agents", org: "Zhou et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2307.13854", date: "2023-07", level: "ref", verified: "待核验",
+    modules: ["m-browser-auto", "m-eval"],
+    why: "浏览器 agent 的基准环境：自托管真实网站 + 可编程验证，展示浏览器任务评估方法论。",
+    focus: "环境构造；任务成功率度量。", outcome: "理解浏览器 agent 的评估方式。",
+    unique: "", note: "URL 未单独核验。" },
+  { id: "r-p-osworld", title: "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments", org: "Xie et al.", type: "论文（预印本）", url: "https://arxiv.org/abs/2404.07972", date: "2024-04", level: "ref", verified: "待核验",
+    modules: ["m-browser-auto", "m-eval"],
+    why: "操作系统级 computer-use 基准，衡量「看屏幕操作电脑」的能力上限。",
+    focus: "任务设计；与 WebArena 的分工。", outcome: "了解 computer use 路线的现状。",
+    unique: "", note: "URL 未单独核验。" },
+
+  /* ---------- 上下文研究 ---------- */
+  { id: "r-chroma-context-rot", title: "Context Rot: How Increasing Input Tokens Impacts LLM Performance", org: "Chroma Research（Hong, Troynikov, Huber）", type: "技术报告", url: "https://research.trychroma.com/context-rot", date: "2025-07-14", level: "must", verified: "已核验",
+    modules: ["m-context-eng", "m-llm-basics"],
+    why: "18 个模型上系统证明「输入变长、性能非均匀退化」；干扰项、语义相似度、结构都是变量。厂商中立的实证报告。",
+    focus: "重复单词实验；distractor 效应；shuffled vs coherent 的反直觉结果；LongMemEval 结论。",
+    outcome: "能用证据说服团队「不要无脑堆上下文」。",
+    unique: "配套开源代码与数据可复现；把「窗口大就行」的营销话术证伪。",
+    note: "厂商（向量数据库公司）报告，有动机倾向但方法论透明；结论与多篇独立研究一致。" },
+
+  /* ---------- 可靠性与基础设施 ---------- */
+  { id: "r-temporal-ai", title: "Temporal：Durable Execution 文档与 AI 用例", org: "Temporal Technologies", type: "官方文档", url: "https://temporal.io/", date: "持续更新", level: "practice", verified: "检索确认",
+    modules: ["m-reliability", "m-observability"],
+    why: "持久执行的行业参照：事件溯源 + Activity 重放，被 OpenAI 等用于 AI 基础设施；文档中有 agent/MCP/HITL 模式。",
+    focus: "durable execution 概念；workflow/activity 模型；Saga 补偿；与 agent loop 的集成方式。",
+    outcome: "理解持久执行的机制并能在自己的栈中选用同类引擎。",
+    unique: "", note: "" },
+  { id: "r-inngest", title: "Inngest 文档（步骤检查点与 AI）", org: "Inngest", type: "官方文档", url: "https://www.inngest.com/docs", date: "持续更新", level: "ref", verified: "待核验",
+    modules: ["m-reliability"],
+    why: "serverless 友好的持久执行：step 级检查点、零算力等待（waitForEvent），适合事件触发型自动化。",
+    focus: "step.run 语义；流式 AI 推理的卸载。", outcome: "多一个持久执行选型的对照。",
+    unique: "", note: "URL 未单独核验。" },
+  { id: "r-restate", title: "Restate 文档（durable functions / Virtual Objects）", org: "Restate", type: "官方文档", url: "https://docs.restate.dev/", date: "持续更新", level: "ref", verified: "待核验",
+    modules: ["m-reliability", "m-multi-agent"],
+    why: "日志 + 单写者对象的持久执行路线，对多 agent RPC 的幂等有内建支持。",
+    focus: "journal 与幂等键；durable promises。", outcome: "理解不同持久执行模型的差异。",
+    unique: "", note: "BSL 1.1 许可（非 OSI 开源），采用前评估许可条款；URL 未单独核验。" },
+  { id: "r-stripe-webhooks", title: "Stripe Webhooks 文档（签名验证）", org: "Stripe", type: "官方文档", url: "https://docs.stripe.com/webhooks", date: "持续更新", level: "practice", verified: "待核验",
+    modules: ["m-webhooks", "m-security"],
+    why: "Webhook 工程的事实标准参考：签名验证、重试语义、事件幂等处理的最佳实践文档。",
+    focus: "签名验证实现；重试与超时；事件去重。", outcome: "能实现生产级 Webhook 接收端。",
+    unique: "", note: "URL 未单独核验；以官网当前路径为准。" },
+  { id: "r-svix-webhooks", title: "Svix：Webhooks 基础设施与指南", org: "Svix", type: "官方文档", url: "https://www.svix.com/", date: "持续更新", level: "ref", verified: "待核验",
+    modules: ["m-webhooks"],
+    why: "专业 Webhook 服务商的知识库：签名、重试、端点管理的系统论述。",
+    focus: "webhook 提供方与消费方两侧的设计。", outcome: "补齐 Webhook 全链路视角。",
+    unique: "", note: "URL 未单独核验。" },
+  { id: "r-mdn-http", title: "MDN Web Docs：HTTP 与 Fetch", org: "MDN（Mozilla）", type: "官方文档", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP", date: "持续更新", level: "must", verified: "检索确认",
+    modules: ["m-http-json", "m-api-integration"],
+    why: "HTTP 语义最权威的免费参考：方法、状态码、头部、缓存——自动化集成的共同语言。",
+    focus: "状态码语义；请求/响应结构；认证相关头部。", outcome: "把 HTTP 从「听说过」变成「能推演」。",
+    unique: "", note: "" },
+
+  /* ---------- 生态与前沿 ---------- */
+  { id: "r-agents-md", title: "AGENTS.md", org: "Agentic AI Foundation（Linux Foundation）", type: "开放约定", url: "https://agents.md/", date: "持续更新（2026-10 核验）", level: "ref", verified: "已核验",
+    modules: ["m-frontier"],
+    why: "给编码 agent 的指令文件开放格式（60k+ 项目采用，AAIF 托管）：把「项目上下文」外置为可版本化文件。",
+    focus: "格式约定；嵌套 AGENTS.md；与 README 的分工。", outcome: "为自己项目建立 agent 可读的上下文层。",
+    unique: "", note: "" },
+  { id: "r-goose", title: "goose（Block 开源 Agent）", org: "Block / AAIF", type: "开源项目", url: "https://block.github.io/goose", date: "持续更新（2026-10 核验）", level: "ref", verified: "已核验",
+    modules: ["m-frontier", "m-frameworks", "m-mcp-practice"],
+    why: "本地优先的开源通用 Agent（Apache 2.0，AAIF）：桌面/CLI/API、70+ MCP 扩展、子代理、权限与沙箱控制——自托管参照实现。",
+    focus: "扩展机制；安全模型（注入检测/权限/沙箱）；recipes 工作流固化。", outcome: "获得一个可审计的 agent 全栈参考。",
+    unique: "", note: "仓库已迁至 github.com/aaif-goose/goose。" },
+  { id: "r-cf-code-mode", title: "Code Mode（Cloudflare）", org: "Cloudflare", type: "官方博客", url: "https://blog.cloudflare.com/code-mode/", date: "2025-09-26", level: "deep", verified: "已核验",
+    modules: ["m-mcp", "m-context-eng", "m-tool-calling"],
+    why: "「把 MCP 工具转成 TS API 让模型写代码调用」的架构论述：应对工具过多导致的调用不可靠与上下文膨胀。",
+    focus: "tool calling 的 token 成本问题；沙箱设计；API 密钥隔离。", outcome: "掌握大规模工具集的另一种组织方式。",
+    unique: "与 Anthropic「code execution with MCP」互为印证。", note: "" },
+  { id: "r-cognition-multiagent", title: "Don't Build Multi-Agents（Cognition）", org: "Cognition（Walden Yan）", type: "官方博客", url: "https://cognition.ai/blog/dont-build-multi-agents", date: "2025-06", level: "must", verified: "待核验",
+    modules: ["m-multi-agent", "m-when-not-agent", "m-planning"],
+    why: "多 agent 的最强反方论述：上下文碎片化导致冲突决策；默认单线程线性 agent。与 Anthropic 形成公开辩论——两篇对读收益最大。",
+    focus: "两条原则（共享完整上下文 / 行动携带隐式决策）；Flappy Bird 失败案例；替代方案（上下文压缩）。",
+    outcome: "获得多 agent 决策的「红队视角」。",
+    unique: "", note: "URL 未单独核验； Cognition 2026 年后续文章转向「上下文可干净切分时可用多 agent」，注意立场演进。" },
+  { id: "r-freecodecamp-handbook", title: "The Open Source LLM Agent Handbook（freeCodeCamp）", org: "freeCodeCamp", type: "社区教程", url: "https://www.freecodecamp.org/news/the-open-source-llm-agent-handbook/", date: "持续更新", level: "practice", verified: "待核验",
+    modules: ["m-capstone", "m-first-agent", "m-frameworks"],
+    why: "覆盖 agent loop、LangGraph、CrewAI、规划、记忆、工具使用的开源综合手册，适合快速建立全景。",
+    focus: "「不用框架先写 agent」的练习建议；各框架速查。", outcome: "一条主线串起多数核心概念。",
+    unique: "", note: "社区内容质量不均，作为线索入口而非最终依据；URL 未单独核验。" },
+  { id: "r-ragas-docs", title: "RAGAS 文档（指标与框架）", org: "Ragas", type: "官方文档", url: "https://docs.ragas.io/", date: "持续更新（2026-10 核验）", level: "practice", verified: "已核验",
+    modules: ["m-eval", "m-rag-advanced"],
+    why: "RAG/Agent 评估的事实标准工具库：faithfulness/context precision/recall/agent goal accuracy 等指标即插即用。",
+    focus: "metrics overview；metric 设计原则（单方面聚焦/可解释/对齐人工）；agent 指标。",
+    outcome: "能把评估从口头变成代码。", unique: "", note: "" },
+  { id: "r-letta", title: "Letta（MemGPT 的产品化）", org: "Letta", type: "官方文档/开源项目", url: "https://www.letta.com/", date: "持续更新", level: "ref", verified: "待核验",
+    modules: ["m-memory"],
+    why: "MemGPT 思想的工程实现：持久记忆 agent、记忆块编辑、睡眠时间计算——记忆系统的可运行参照。",
+    focus: "memory blocks 与工具；agent 的持久化模型。", outcome: "看到记忆机制的完整产品形态。",
+    unique: "", note: "URL 未单独核验。" },
+  { id: "r-pgvector", title: "pgvector（Postgres 向量扩展）", org: "pgvector 社区", type: "开源项目", url: "https://github.com/pgvector/pgvector", date: "持续更新", level: "practice", verified: "检索确认",
+    modules: ["m-vector-db"],
+    why: "在现有 Postgres 上获得向量检索能力的最短路径：多数中小场景无需引入专用向量数据库。",
+    focus: "索引类型（HNSW/IVFFlat）；与标量过滤的组合。", outcome: "能零新增基础设施搭起 RAG 存储。",
+    unique: "", note: "" },
+  { id: "r-qdrant", title: "Qdrant（向量数据库）", org: "Qdrant", type: "官方文档/开源项目", url: "https://qdrant.tech/", date: "持续更新", level: "ref", verified: "待核验",
+    modules: ["m-vector-db"],
+    why: "主流开源向量数据库之一，文档对「向量+过滤」「多租户」的论述清晰。",
+    focus: "payload 过滤；量化与性能权衡。", outcome: "专用向量库的选型参照。",
+    unique: "", note: "URL 未单独核验。" }
+];
+
+</script>
+<script>
+/* 术语表 / 实践项目 / 架构选型指南 / 双学习路径 / 研究与质量说明 */
+window.DATA.glossary = [
+  { term: "AI Agent（智能体）", en: "AI Agent", def: "由 LLM 动态决定自身过程与工具使用、在环境中行动并基于反馈迭代的系统。与「工作流」相对：工作流的路径由代码预定义，Agent 的路径由模型在运行时决定（Anthropic 定义）。", related: ["m-concepts", "m-loop"] },
+  { term: "工作流", en: "Workflow", def: "LLM 与工具通过预定义代码路径被编排的系统。Anthropic 将其与 Agent 并列为「agentic systems」的两种形态。", related: ["m-concepts", "m-automation-101"] },
+  { term: "Agentic 系统", en: "Agentic System", def: "工作流与 Agent 的统称，泛指以 LLM 为决策核心、可调用工具的多步系统。", related: ["m-concepts"] },
+  { term: "增强型 LLM", en: "Augmented LLM", def: "带检索、工具、记忆等增强的 LLM，是 Agent 系统的基本构建块。", related: ["m-agent-anatomy", "m-concepts"] },
+  { term: "大语言模型", en: "LLM, Large Language Model", def: "在海量文本上预训练、以「预测下一个 token」方式生成文本的模型。", related: ["m-llm-basics"] },
+  { term: "Token", en: "Token", def: "模型处理文本的最小单位，大致对应一个词或子词单元；计费与上下文长度均以 token 计。", related: ["m-llm-basics", "m-cost"] },
+  { term: "上下文窗口", en: "Context Window", def: "单次推理中模型可看到的输入上限。窗口容量 ≠ 可靠利用范围（见 Context Rot）。", related: ["m-llm-basics", "m-context-eng"] },
+  { term: "上下文腐蚀", en: "Context Rot", def: "输入变长时模型性能非均匀退化的现象（Chroma, 2025-07，18 个模型实证）。", related: ["m-context-eng", "m-llm-basics"] },
+  { term: "上下文工程", en: "Context Engineering", def: "在推理时策划与维护最优 token 集合的策略总和，是提示词工程的超集（Anthropic, 2025-09）。", related: ["m-context-eng"] },
+  { term: "提示词工程", en: "Prompt Engineering", def: "编写与组织 LLM 指令以获得期望输出的方法体系。", related: ["m-prompt-io"] },
+  { term: "系统提示词", en: "System Prompt", def: "定义角色与行为的指令层。安全上应假设其可能被读取（OWASP LLM07）。", related: ["m-prompt-io", "m-security"] },
+  { term: "提示注入", en: "Prompt Injection", def: "攻击者通过输入（直接）或模型读取的内容（间接）改变模型行为的攻击。无银弹，需纵深防御（OWASP LLM01）。", related: ["m-security"] },
+  { term: "间接提示注入", en: "Indirect Prompt Injection", def: "指令藏身于网页、文档、工具结果等模型读取的内容中，用户不可见的注入形式。", related: ["m-security", "m-mcp"] },
+  { term: "结构化输出", en: "Structured Output", def: "用 JSON Schema 等约束模型输出格式，使下游获得可预测数据。", related: ["m-prompt-io"] },
+  { term: "JSON Schema", en: "JSON Schema", def: "描述 JSON 结构的规范语言，用于约束模型输出与工具参数。", related: ["m-prompt-io", "m-tool-calling"] },
+  { term: "工具调用 / 函数调用", en: "Tool Calling / Function Calling", def: "模型生成「调用某工具及参数」的指令，由外部代码真实执行并将结果回传的机制。", related: ["m-tool-calling"] },
+  { term: "执行循环", en: "Agent Loop", def: "Agent 的核心运行结构：模型决策 → 执行动作 → 观察结果 → 更新上下文，直至满足终止条件。", related: ["m-loop", "m-first-agent"] },
+  { term: "ReAct", en: "ReAct", def: "推理（reasoning）与行动（acting）交替的 Agent 范式（Yao et al., ICLR 2023）。", related: ["m-loop"] },
+  { term: "思维链", en: "Chain-of-Thought, CoT", def: "让模型生成中间推理步骤以提升复杂任务表现的提示技术（Wei et al., NeurIPS 2022）。", related: ["m-llm-basics"] },
+  { term: "反思", en: "Reflexion", def: "用语言化反馈替代权重更新来改进后续尝试的机制（Shinn et al., NeurIPS 2023）。", related: ["m-planning", "m-loop"] },
+  { term: "任务分解", en: "Task Decomposition", def: "把复杂任务拆为带依赖关系的子任务图，是并行化与规划的前提。", related: ["m-planning"] },
+  { term: "规划", en: "Planning", def: "生成执行计划的机制；分「先规划后执行」与「边执行边规划」等模式。", related: ["m-planning"] },
+  { term: "多 Agent 系统", en: "Multi-Agent System, MAS", def: "多个 Agent 协作完成任务的系统；适用性取决于上下文能否干净切分。", related: ["m-multi-agent"] },
+  { term: "编排者-工人模式", en: "Orchestrator-Worker", def: "主 Agent 规划并派发子任务、工人 Agent 并行执行并回传摘要的模式（Anthropic Research 架构）。", related: ["m-multi-agent"] },
+  { term: "交接", en: "Handoff", def: "一个 Agent 把任务控制权转移给另一个 Agent 的协作原语。", related: ["m-multi-agent", "m-frameworks"] },
+  { term: "上下文防火墙", en: "Context Firewall", def: "用子代理把探索过程的噪声隔离在主上下文之外的架构思想。", related: ["m-multi-agent", "m-context-eng"] },
+  { term: "RAG", en: "Retrieval-Augmented Generation", def: "检索增强生成：从外部知识库检索相关内容注入上下文再生成，弥补参数化知识的过时与缺失（Lewis et al., NeurIPS 2020）。", related: ["m-rag-basics"] },
+  { term: "嵌入", en: "Embedding", def: "把文本映射为向量表示，使语义相近的文本向量距离相近。", related: ["m-rag-basics", "m-vector-db"] },
+  { term: "向量数据库", en: "Vector Database", def: "为近似最近邻（ANN）检索优化的存储系统，常与标量过滤组合使用。", related: ["m-vector-db"] },
+  { term: "混合检索", en: "Hybrid Search", def: "稠密（语义）检索与稀疏（BM25 关键词）检索结合的检索策略。", related: ["m-rag-advanced"] },
+  { term: "重排序", en: "Rerank", def: "对初检候选集用更强模型精排以提升精度的后处理步骤。", related: ["m-rag-advanced"] },
+  { term: "分块", en: "Chunking", def: "把文档切分为检索单元的索引前处理；策略直接影响检索质量。", related: ["m-rag-basics"] },
+  { term: "Top-K 检索", en: "Top-K Retrieval", def: "取相似度最高的 K 个结果；K 值与阈值需按业务调优。", related: ["m-rag-basics", "m-rag-advanced"] },
+  { term: "忠实度", en: "Faithfulness", def: "生成答案被检索上下文支持的程度，RAG 核心指标之一。", related: ["m-eval", "m-rag-advanced"] },
+  { term: "记忆（Agent）", en: "Memory", def: "Agent 跨轮次/跨会话保留信息的机制；与「状态管理」不同：状态是执行进度，记忆是知识。", related: ["m-memory"] },
+  { term: "MemGPT", en: "MemGPT", def: "把上下文管理类比操作系统内存分页的系统（Packer et al., 2023）。", related: ["m-memory"] },
+  { term: "MCP", en: "Model Context Protocol", def: "连接 LLM 应用与外部工具/数据的开放协议；现行版本 2026-07-28（无状态核心），由 Linux Foundation AAIF 治理。", related: ["m-mcp"] },
+  { term: "MCP Host / Client / Server", en: "MCP Host / Client / Server", def: "Host 是 LLM 应用，Client 是 Host 内的连接器，Server 提供 Tools/Resources/Prompts 等能力。", related: ["m-mcp"] },
+  { term: "A2A", en: "Agent2Agent Protocol", def: "Agent 间互操作协议：Agent Card 发现、任务协作、不透明执行；与 MCP 互补（2026-08 加入 AAIF）。", related: ["m-frontier", "m-multi-agent"] },
+  { term: "AGENTS.md", en: "AGENTS.md", def: "给编码 Agent 的开放指令文件格式（README for agents），60k+ 项目采用。", related: ["m-frontier"] },
+  { term: "Function Calling", en: "Function Calling", def: "模型按 schema 生成调用指令的能力；MCP 工具最终经此机制被调用。", related: ["m-tool-calling", "m-mcp"] },
+  { term: "Guardrails", en: "Guardrails", def: "对 Agent 输入/输出/工具调用的校验与安全控制层。", related: ["m-security", "m-hitl"] },
+  { term: "人在环路", en: "Human-in-the-Loop, HITL", def: "在自动化流程中设置人工确认/审批节点的设计模式。", related: ["m-hitl"] },
+  { term: "人工审批节点", en: "Human Approval Node", def: "流程暂停等待人工批准/拒绝后继续或回退的控制点。", related: ["m-hitl"] },
+  { term: "最小权限原则", en: "Least Privilege", def: "只授予完成任务所需的最小工具与数据权限（OWASP LLM06 的核心控制）。", related: ["m-security"] },
+  { term: "过度代理", en: "Excessive Agency", def: "LLM 系统被授予超出任务所需的权限、能力或自主性（OWASP LLM06）。", related: ["m-security"] },
+  { term: "沙箱", en: "Sandbox", def: "隔离执行环境，限制代码/Agent 对文件系统、网络与系统资源的访问。", related: ["m-security"] },
+  { term: "威胁建模", en: "Threat Modeling", def: "系统化识别资产、入口、信任边界与威胁，并映射控制措施的分析方法。", related: ["m-security"] },
+  { term: "幂等性", en: "Idempotency", def: "同一操作重复执行结果一致；用幂等键（请求 ID）实现，是重试与恢复的前提。", related: ["m-reliability"] },
+  { term: "补偿操作", en: "Compensation / Saga", def: "对无法回滚的副作用执行业务反向操作以维持一致性。", related: ["m-reliability"] },
+  { term: "死信队列", en: "Dead Letter Queue, DLQ", def: "存放多次重试仍失败消息的队列，用于隔离毒消息与人工分析。", related: ["m-reliability"] },
+  { term: "持久执行", en: "Durable Execution", def: "把每步输入/结果持久化，崩溃后重放恢复的执行模型（Temporal/Inngest/Restate/DBOS）。", related: ["m-reliability"] },
+  { term: "可观测性", en: "Observability", def: "通过日志、指标、轨迹理解系统内部状态的能力；Agent 系统以轨迹（trace）为核心。", related: ["m-observability"] },
+  { term: "轨迹", en: "Trajectory / Trace", def: "Agent 一次运行的完整决策与动作记录，是调试与评估的基本单元。", related: ["m-observability", "m-eval"] },
+  { term: "LLM-as-a-Judge", en: "LLM-as-a-Judge", def: "用强模型充当评委自动评估输出；存在位置/长度/自我偏好等偏差，需人工校准。", related: ["m-eval"] },
+  { term: "评估集", en: "Evaluation Set", def: "用于衡量系统质量的代表性样本集合，应覆盖正常、边界与失败案例。", related: ["m-eval"] },
+  { term: "回归测试", en: "Regression Test", def: "变更后重跑既有评估以发现质量退化的机制。", related: ["m-eval", "m-observability"] },
+  { term: "故障注入", en: "Fault Injection", def: "人为注入故障（API 500、进程重启、人工拒绝）验证系统恢复能力的测试方法。", related: ["m-reliability", "m-capstone"] },
+  { term: "Webhook", en: "Webhook", def: "系统事件发生时向注册端点主动推送 HTTP 回调的机制；需验签、去重、异步处理。", related: ["m-webhooks"] },
+  { term: "OAuth 2.0", en: "OAuth 2.0", def: "授权框架：用户在不暴露密码的前提下授予第三方受限访问（令牌 + 作用域）。", related: ["m-api-integration"] },
+  { term: "API Key", en: "API Key", def: "简单认证凭据；需安全管理（不明文入代码/日志）并支持轮换。", related: ["m-api-integration", "m-security"] },
+  { term: "浏览器自动化", en: "Browser Automation", def: "用脚本驱动真实浏览器完成页面操作；Playwright 是当前主流实现。", related: ["m-browser-auto"] },
+  { term: "RPA", en: "Robotic Process Automation", def: "传统机器人流程自动化，通常指 UI 层面的桌面/浏览器流程自动化工具族。", related: ["m-browser-auto"] },
+  { term: "DAG", en: "Directed Acyclic Graph", def: "无环有向图；固定步骤流程的建模方式，与 Agent 的循环结构相区别。", related: ["m-automation-101"] },
+  { term: "状态机", en: "State Machine", def: "显式状态 + 转移条件的建模方式，适合长生命周期业务对象。", related: ["m-automation-101"] },
+  { term: "事件驱动", en: "Event-Driven", def: "生产者发布事件、消费者响应的解耦架构风格。", related: ["m-async", "m-webhooks"] },
+  { term: "无代码 / 低代码", en: "No-Code / Low-Code", def: "以可视化编排替代手写代码的开发方式；边界在复杂逻辑、版本管理与单位成本。", related: ["m-coding-basics", "m-nocode"] },
+  { term: "Code Mode", en: "Code Mode", def: "把工具转为 API 让模型写代码调用、在沙箱执行的工具组织方式（Cloudflare, 2025-09）。", related: ["m-frontier", "m-tool-calling"] },
+  { term: "Agent Skills", en: "Agent Skills", def: "把任务方法封装为可发现、可复用的指令+资源包的单元（Anthropic, 2025-10）。", related: ["m-frontier"] },
+  { term: "彩虹部署", en: "Rainbow Deployment", def: "新旧版本并行运行、流量渐变的发布策略，适用于有状态的 Agent 系统。", related: ["m-observability"] }
+];
+
+/* 实践项目：入门 → 进阶 → 综合，另附两个专项项目 */
+window.DATA.projects = [
+  {
+    id: "p1", title: "入门项目：个人资讯晨报机器人", level: "入门（阶段 1–2）",
+    goal: "把「每天手动看 5 个信息源」变成「每天自动收到一份摘要」。目标不是技术复杂度，而是跑通「触发 → 获取 → 处理 → 交付」的完整闭环，并建立失败意识。",
+    flow: "定时触发 → 抓取多个信息源（RSS/API）→ 去重与筛选 → LLM 摘要归类 → 推送（邮件/IM）→ 失败通知",
+    stack: ["n8n 或 Make（无代码）", "一个 LLM API", "结构化输出（JSON）"],
+    prerequisites: ["m-automation-101", "m-nocode", "m-prompt-io"],
+    steps: [
+      "选定 3–5 个信息源，明确「什么内容值得进晨报」的筛选标准",
+      "搭建抓取与去重（按 URL/标题指纹）",
+      "设计摘要的结构化输出 schema（标题/要点/来源/重要度），用 20 条样本验证",
+      "配置定时触发与推送渠道；失败时发通知而不是静默",
+      "连续运行一周，记录漏抓、误判、重复三类问题的数量"
+    ],
+    acceptance: [
+      "连续 7 天无人值守运行，晨报按时送达",
+      "摘要中的每条信息都能回溯到原始链接",
+      "任一信息源故障时有明确通知，不影响其他源"
+    ],
+    failureTests: ["信息源返回 404/超时", "同一天重复触发", "LLM 输出格式不合 schema"],
+    extensions: ["加入「重要度评分」并只推送高分条目", "把筛选标准改为可配置的规则文件"],
+    evidence: "教学示例（自行设计）；技术模式参考 n8n/Make 官方文档"
+  },
+  {
+    id: "p2", title: "进阶项目：线索收集与 CRM 更新工作流", level: "进阶（阶段 3–5）",
+    goal: "构建包含 API 集成、数据处理、分支判断、异常处理与人工审核的完整业务工作流——复杂度来自真实世界的脏数据与失败模式。",
+    flow: "Webhook 收到线索 → 校验与去重（幂等键）→ 外部数据补全（公司信息 API）→ LLM 评分与分级 → 写入 CRM → 低分/高风险进人工审核队列 → 审核结果回流",
+    stack: ["代码（Python/TS）或 n8n", "LLM API + 结构化输出", "一个 CRM/表格 API", "队列或持久化存储"],
+    prerequisites: ["m-api-integration", "m-webhooks", "m-data-mapping", "m-hitl", "m-reliability"],
+    steps: [
+      "定义线索 schema 与 CRM 字段映射表（含默认值与校验规则）",
+      "实现 Webhook 接收端：HMAC 验签 + 事件去重 + 快速确认入队",
+      "实现外部 API 封装：分页、退避重试、错误分类、超时分层",
+      "实现 LLM 评分：输入裁剪、schema 约束输出、低置信度转人工",
+      "实现人工审核：审批队列（邮件/IM）、批准/拒绝/修改三种动作、审计记录",
+      "注入脏数据与故障（重复事件、API 500、进程重启）验证恢复"
+    ],
+    acceptance: [
+      "同一事件重复推送 3 次，CRM 中只有 1 条记录",
+      "外部 API 故障时流程可恢复或安全停止，无半成品状态",
+      "所有写入 CRM 的操作有审计记录（谁/何时/依据）",
+      "评分与人工结论的一致性 > 85%（用 50 条历史线索验证）"
+    ],
+    failureTests: ["重复 Webhook 推送", "CRM API 500 与限流", "LLM 输出低置信度", "审核超时未处理"],
+    extensions: ["加入评分模型的周度回归评估", "把映射表外置为配置文件"],
+    evidence: "教学示例（自行设计）；模式参考 OpenAI 实践指南与 n8n 官方 Agent 文档"
+  },
+  {
+    id: "p3", title: "综合项目：企业知识库问答与工单协同系统", level: "综合（阶段 4–7）",
+    goal: "端到端系统：RAG 检索 + 多工具 + 权限约束 + 人工审核 + 日志追踪 + 评估 + 成本控制。这是整个学习体系的毕业设计。",
+    flow: "用户提问 → 权限过滤的混合检索（向量+BM25）→ 重排 → 带引用生成 → 置信度分流（直接回答/补充检索/转人工）→ 工单系统联动 → 全轨迹落库 → 周度评估回归",
+    stack: ["LangGraph 或自建循环", "pgvector + BM25", "LLM API（分层选型）", "工单/通知系统", "评估框架（RAGAS）", "持久执行（可选）"],
+    prerequisites: ["m-rag-basics", "m-rag-advanced", "m-context-eng", "m-security", "m-eval", "m-cost", "m-observability", "m-hitl"],
+    steps: [
+      "权限模型先行：定义用户/部门/文档三级可见性，检索层强制过滤",
+      "文档管线：解析（含扫描件）→ 结构分块 → 元数据（来源/部门/更新时间）→ 混合索引",
+      "检索与生成：查询改写 + 混合检索 + 重排 + 带引用输出 + 「无法回答」通道",
+      "Agent 化升级：让 Agent 自主决定「再检索/查工单/转人工」，带步数与 token 预算",
+      "可观测性：run/step 级 trace、token 与成本归因、按周指标看板",
+      "评估体系：30+ 问题评估集（含越权探测与无法回答类），四指标基线",
+      "安全加固：注入探测集、输出校验、工具最小权限、审计日志",
+      "成本优化：模型分层 + 缓存 + 上下文瘦身，用评估集证明质量不降"
+    ],
+    acceptance: [
+      "评估集四指标（检索召回/忠实度/引用准确率/端到端解决率）有基线且有周度趋势",
+      "越权检索探测 100% 被拦截",
+      "单次问答成本有 P50/P95 统计，且有两条已生效的优化措施",
+      "任意失败运行可凭 trace 在 10 分钟内定位根因",
+      "完整文档：架构决策、威胁模型、评估报告、成本报告、运行手册"
+    ],
+    failureTests: ["检索库被注入恶意文档", "外部工单系统 500", "用户提问超出知识库范围", "上下文超长触发压缩"],
+    extensions: ["多租户隔离", "长期记忆（用户偏好/历史问题）", "灰度发布与回滚"],
+    evidence: "教学示例（自行设计）；技术依据为各模块引用的一手资料"
+  },
+  {
+    id: "p4", title: "专项项目：浏览器数据同步 Agent", level: "专项（阶段 3）",
+    goal: "当目标系统没有 API 时，用 Playwright 建立稳定的数据同步，并实践「浏览器操作」特有的失败处理与人工闸门。",
+    flow: "定时/事件触发 → 登录态恢复（storageState）→ 导航与数据提取（自动等待）→ 结构化输出 → 写入内部系统 → 异常截图+通知",
+    stack: ["Playwright（Python/TS）", "结构化输出", "通知渠道"],
+    prerequisites: ["m-browser-auto", "m-data-mapping"],
+    steps: [
+      "评估目标站点：ToS 合规性、登录方式、反自动化强度",
+      "实现登录态保存与复用；会话过期的检测与重登流程",
+      "用面向用户定位器 + 自动等待实现提取；禁用固定 sleep",
+      "失败处理：每步截图 + DOM 快照入 trace；连续失败停止并通知",
+      "对「提交类」操作加人工确认闸门（本项目只读为主）"
+    ],
+    acceptance: [
+      "连续运行 30 天无静默失败（失败必通知）",
+      "一次真实故障能在 trace 支持下 15 分钟内定位",
+      "无任何不可逆操作在无人确认下执行"
+    ],
+    failureTests: ["登录态过期", "页面改版导致定位失败", "目标站点限流"],
+    extensions: ["迁移为 Playwright MCP 供 Agent 调用", "对比 API 化改造的成本收益"],
+    evidence: "教学示例（自行设计）；工具依据 Playwright 官方文档"
+  },
+  {
+    id: "p5", title: "专项项目：多 Agent 并行调研对照实验", level: "专项（阶段 6）",
+    goal: "用同一任务在单 Agent 与多 Agent 两种架构间做对照实验，亲手复现「上下文切分性决定多 Agent 收益」的判断，并量化成本。",
+    flow: "定义调研任务 A（可并行：多来源事实收集）与任务 B（强共享上下文：协作改一份文档）→ 分别用单 Agent 与编排者-工人实现 → 收集质量/成本/延迟数据 → 写结论",
+    stack: ["OpenAI Agents SDK 或 LangGraph", "评估集（20 题）", "token 统计"],
+    prerequisites: ["m-multi-agent", "m-context-eng", "m-eval", "m-cost"],
+    steps: [
+      "设计两个任务：A 可干净切分、B 不可切分；各准备 10 个测试样本",
+      "实现单 Agent 基线（最强模型）",
+      "实现编排者-工人版本（主代理 + N 个子代理），子代理只回传摘要",
+      "跑对照实验：任务成功率、token、延迟、失败模式分布",
+      "写实验报告：在什么条件下多 Agent 值得，代价是多少"
+    ],
+    acceptance: [
+      "实验报告含两组数据与明确结论（而非「感觉」）",
+      "能指出你实验中子代理上下文隔离的具体实现方式",
+      "给出「我的下一个项目是否用多 Agent」的决策及理由"
+    ],
+    failureTests: ["子代理任务描述模糊导致的重复劳动", "主代理汇总时的信息丢失", "成本超预算"],
+    extensions: ["加入引用 Agent（CitationAgent 模式）", "测试 effort scaling（子代理数量 vs 质量曲线）"],
+    evidence: "教学示例（自行设计）；理论依据：Anthropic 多代理文章与 Cognition 反方文章"
+  }
+];
+
+/* 架构选型指南 */
+window.DATA.selection = [
+  { question: "这个任务应该用规则、固定工作流还是 Agent？",
+    options: [
+      { choice: "规则 / 脚本", when: "步骤已知、输入结构化、无判断需求", pros: "最便宜、最可靠、最可测", cons: "无法处理例外与歧义" },
+      { choice: "固定工作流（LLM 作为节点）", when: "步骤已知但某些步骤需要语言判断（分类/摘要/抽取）", pros: "路径可预测、单步可替换、易评估", cons: "例外处理靠人工枚举" },
+      { choice: "Agent（模型主导循环）", when: "步数不可预知、路径依赖发现、需要动态工具选择", pros: "灵活、可处理开放任务", cons: "成本高、延迟高、错误会复合、调试难" },
+      { choice: "人工", when: "错误代价高、判断需要责任主体、输入不可信", pros: "最终兜底", cons: "慢且贵" }
+    ],
+    basis: "Anthropic《Building effective agents》与 OpenAI《A Practical Guide to Building Agents》共识：从最简单方案开始，只在简单方案确实不够时升级。" },
+  { question: "单 Agent 还是多 Agent？",
+    options: [
+      { choice: "单 Agent", when: "默认选项。上下文需要连续共享、任务强依赖", pros: "上下文完整、决策一致、成本低", cons: "受单窗口限制、难以并行" },
+      { choice: "多 Agent（编排者-工人）", when: "任务可干净切分、广度优先、信息量超单窗口、工具异构", pros: "并行探索、上下文隔离、能力可扩展", cons: "token 约 15×对话（Anthropic 数据）、协调复杂、调试困难" },
+      { choice: "多 Agent（ Supervisor / 协调者）", when: "角色边界清晰、需要专业化分工", pros: "模块化、可独立演进", cons: "上下文碎片化风险（Cognition 的警告）" }
+    ],
+    basis: "Anthropic 多代理研究系统（+90.2% 内部评测）与 Cognition《Don't Build Multi-Agents》的公开辩论；判据是「上下文能否干净切分」。" },
+  { question: "无代码、低代码还是代码？",
+    options: [
+      { choice: "无代码（n8n/Make/Zapier）", when: "快速验证、标准化集成、团队无专职开发", pros: "上线快、可视化、托管连接器", cons: "复杂逻辑难表达、版本管理弱、单位执行成本、数据驻留受限" },
+      { choice: "低代码（平台 + 代码节点）", when: "80% 标准化 + 20% 定制", pros: "平衡速度与控制", cons: "两套心智模型" },
+      { choice: "代码（框架或裸 API）", when: "复杂状态、精细权限、需要测试与 CI、成本敏感", pros: "完全可控、可版本化、可测试", cons: "基础设施自建、周期长" }
+    ],
+    basis: "各平台官方定位文档 + 工程实践共识；迁移信号：复杂状态/精细权限/版本管理/单位成本。" },
+  { question: "用 MCP、普通 API、Webhook 还是浏览器自动化？",
+    options: [
+      { choice: "普通 API", when: "目标系统有文档完善的 API，集成点少", pros: "直接、无中间层", cons: "每个工具各自适配" },
+      { choice: "MCP", when: "Agent 需要动态使用多工具、希望工具生态可复用", pros: "一次接入全生态、能力协商标准化", cons: "协议学习成本、安全边界需显式管理" },
+      { choice: "Webhook", when: "事件驱动、需要实时响应", pros: "实时、解耦", cons: "需验签去重、公网端点" },
+      { choice: "浏览器自动化", when: "无 API 且合规允许", pros: "最后手段总能走通", cons: "脆弱、慢、ToS 风险" }
+    ],
+    basis: "MCP 现行规范（2026-07-28）与各模式官方文档；先 API 后 MCP 后浏览器的优先序。" },
+  { question: "什么时候需要 RAG、长期记忆或外部状态存储？",
+    options: [
+      { choice: "RAG", when: "知识库大且更新频繁、答案需引用、需按权限过滤", pros: "知识可更新、可溯源", cons: "管线复杂、需持续评估" },
+      { choice: "长上下文直塞", when: "数据量小且稳定、一次性任务", pros: "简单", cons: "成本与 context rot" },
+      { choice: "长期记忆", when: "跨会话个性化、需要记住用户偏好/历史", pros: "体验连续性", cons: "写入治理与隐私合规成本" },
+      { choice: "外部状态存储", when: "任务长、需断点恢复、需人工审批等待", pros: "可靠性与可控性", cons: "基础设施成本" }
+    ],
+    basis: "Anthropic 上下文工程与记忆相关文献；RAG/微调/长上下文的分工见 RAG 综述。" }
+];
+
+/* 双学习路径 */
+window.DATA.paths = {
+  A: {
+    name: "路径 A：应用优先（Application-First）",
+    idea: "先用可视化工具与现成框架跑通真实自动化，再补足原理。适合以业务结果为导向、或暂无深厚编程背景的学习者。",
+    route: ["阶段 0（概念）", "阶段 1（n8n/Make 工作流 + 平台内 Agent）", "阶段 2（用框架做 Agent，暂不求底层）", "按项目需要选择阶段 3–5 的相关模块（API/Webhook/RAG 基础/人工审核）", "阶段 6 的安全与评估（不可跳过）", "阶段 7（综合项目）"],
+    pros: ["快速产出可见成果，保持动力", "尽早接触真实集成与失败模式", "平台托管减少基础设施负担"],
+    cons: ["容易停留在「平台功能」层，遇到天花板才补原理", "对成本模型与底层机制理解滞后", "迁移到代码时有重构成本"],
+    fit: "运营/产品/业务分析师；希望 2–4 周内见到第一个可用自动化的学习者",
+    handoff: "当出现以下信号时切入路径 B：需要复杂状态/精细权限/版本管理；单位执行成本超出预算；需要测试与 CI；平台限制导致方案变形。"
+  },
+  B: {
+    name: "路径 B：技术深入（Technical Depth）",
+    idea: "从裸 API 与最小实现理解机制，再进入框架与架构。以「可迁移的系统设计能力」为目标。",
+    route: ["阶段 0（含编程基础补齐）", "阶段 1（裸 API 最小 Agent）", "阶段 2（循环/规划/框架抽象对照）", "阶段 3（API/OAuth/Webhook/MCP 规范级理解 + 自建 Server）", "阶段 4（上下文/记忆/RAG 原理与优化）", "阶段 5（持久执行/HITL/可观测性）", "阶段 6（多 Agent 论战/安全/评估/成本）", "阶段 7（架构选型 + 综合项目）"],
+    pros: ["理解每层抽象，调试与选型有依据", "能自建与改造系统，不被平台绑定", "安全与可靠性意识内建于设计"],
+    cons: ["前期反馈慢，可能陷入「学习」而不「产出」", "需要持续的基础设施投入", "容易过度工程"],
+    fit: "工程师/技术负责人；以构建可维护生产系统为目标的学习者",
+    handoff: "用路径 A 的工具做快速验证与原型：不要用代码重做 n8n 一天能验证完的事；两条路径在阶段 6 之后汇合。"
+  },
+  common: "两条路径共享：阶段 0 概念基础、阶段 6 的安全与评估底线、阶段 7 的综合项目验收。区别只在阶段 1–5 的进入顺序与抽象层级。"
+};
+
+/* 研究与质量说明 */
+window.DATA.research = {
+  coverage: "覆盖 15 个规定主题域（A–O）并补充前沿协议与生态动向；检索以英文为主，来源包括：官方文档与工程博客（Anthropic / OpenAI / Google / Microsoft / LangChain / LlamaIndex / n8n / Make / MCP 项目）、协议规范（MCP 2026-07-28、A2A v1.0）、标准文件（OWASP LLM Top 10 2025、NIST AI RMF 与 AI 600-1）、原始论文（arXiv，约 20 篇，其中多数已核对 ID/作者/发表信息）、开源项目（Agents SDK、LangGraph、ADK、goose、RAGAS、pgvector 等）。",
+  sourceTypes: "官方一手资料优先；论文区分预印本与已发表（ReAct/Lost in the Middle/DPR/SWE-bench 等已标注发表venue）；厂商案例明确标注为自述；社区教程仅作线索入口并标注「待核验」。",
+  prioritization: "模块排序由知识依赖决定：概念与 HTTP 基础先行；工具调用先于 Agent 架构；集成（API/Webhook/MCP）先于上下文与检索；可靠性与人工控制先于安全评估；多 Agent 放在单 Agent 与上下文工程之后（依赖对上下文切分的理解）。重要程度分三级：核心必修 / 建议掌握 / 进阶选修与参考。",
+  gaps: "已知缺口：① 部分 arXiv 论文（MRKL/ToT/HuggingGPT/AutoGen/Judge/WebArena/OSWorld）仅凭领域知识收录，未逐条打开（标注「待核验」）；② LangSmith、Letta、Qdrant、Inngest、Restate、Zapier、freeCodeCamp 手册等 URL 未单独核验；③ 企业案例以厂商公开材料为主，缺乏独立审计数据，已在案例模块中声明证据分级；④ 本领域半年一次格局变化，引用版本截至 2026-10-19。",
+  tested: "HTML 交付前执行：数据完整性脚本校验（前置依赖引用、资源 ID 引用、URL 格式、统计数字与实际内容一致）、JavaScript 语法检查、浏览器渲染与控制台检查（见交付说明）。所有「已核验」状态代表实际打开过页面；未打开的均如实标注。",
+  principles: "不编造来源；不把设计示例包装成企业真实案例；厂商数字注明自述；技术结论尽量关联具体文档章节或论文。"
+};
+
+</script>
+<script>
+/* ============ AI Agent 学习地图 · 交互逻辑 ============ */
+(function () {
+  "use strict";
+  var D = window.DATA;
+  var $ = function (sel, el) { return (el || document).querySelector(sel); };
+  var $$ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
+
+  /* ---------- 工具 ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function byId(id) { return D.modules.filter(function (m) { return m.id === id; })[0]; }
+  function stageOf(id) { return D.stages.filter(function (s) { return s.id === id; })[0]; }
+  function domainOf(id) { return D.domains.filter(function (d) { return d.id === id; })[0]; }
+  function resOf(id) { return D.resources.filter(function (r) { return r.id === id; })[0]; }
+  var LEVEL_NAME = { must: "必读", practice: "实践", deep: "深入研究", ref: "参考", case: "案例" };
+  var IMP_CLASS = { "核心必修": "imp-core", "建议掌握": "imp-rec", "进阶选修": "imp-adv", "参考": "imp-adv" };
+
+  /* ---------- 状态 ---------- */
+  var state = {
+    view: "path",
+    stageFilter: "all",
+    impFilter: "all",
+    domainFilter: "all",
+    resLevel: "all",
+    resType: "all",
+    selected: null,
+    graph: { scale: 1, tx: 0, ty: 0 }
+  };
+
+  /* ---------- 进度存储（localStorage，带降级） ---------- */
+  var STORE_KEY = "aalm-progress-v1";
+  var storageOK = (function () {
+    try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); return true; } catch (e) { return false; }
+  })();
+  function getDone() {
+    if (!storageOK) return window.__sessionDone || [];
+    try { var v = JSON.parse(localStorage.getItem(STORE_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function setDone(arr) {
+    if (!storageOK) { window.__sessionDone = arr; toast("当前浏览器不支持本地存储，进度仅在本次会话中有效"); return; }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch (e) { toast("无法写入本地存储，进度仅在本次会话中有效"); }
+  }
+  function isDone(id) { return getDone().indexOf(id) >= 0; }
+  function toggleDone(id) {
+    var arr = getDone(), i = arr.indexOf(id);
+    if (i >= 0) arr.splice(i, 1); else arr.push(id);
+    setDone(arr);
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- 统计（由实际数据计算） ---------- */
+  var stats = {
+    domains: D.domains.length,
+    stages: D.stages.length,
+    modules: D.modules.length,
+    resources: D.resources.length,
+    glossary: D.glossary.length,
+    projects: D.projects.length,
+    must: D.resources.filter(function (r) { return r.level === "must"; }).length,
+    verified: D.resources.filter(function (r) { return r.verified === "已核验"; }).length
+  };
+
+  /* ================= 侧栏导航 ================= */
+  function renderNav() {
+    var nav = $("#nav");
+    var html = "";
+    html += '<div class="nav-group"><div class="nav-title">视图</div>';
+    var views = [["path", "学习路径"], ["map", "知识地图"], ["graph", "依赖关系图"]];
+    views.forEach(function (v) {
+      html += '<button class="nav-item' + (state.view === v[0] ? " active" : "") + '" data-view="' + v[0] + '"><span class="dot" style="background:var(--primary)"></span>' + v[1] + "</button>";
+    });
+    html += "</div>";
+    html += '<div class="nav-group"><div class="nav-title">资料与工具</div>';
+    var tools = [["resources", "资料中心", stats.resources], ["glossary", "术语表", stats.glossary], ["projects", "实践项目", stats.projects], ["selection", "架构选型指南"], ["paths", "双学习路径"], ["about", "研究与质量说明"]];
+    tools.forEach(function (t) {
+      html += '<button class="nav-item' + (state.view === t[0] ? " active" : "") + '" data-view="' + t[0] + '"><span class="dot" style="background:var(--teal)"></span>' + t[1] +
+        (t[2] != null ? '<span class="count">' + t[2] + "</span>" : "") + "</button>";
+    });
+    html += "</div>";
+    html += '<div class="nav-group"><div class="nav-title">知识领域</div>';
+    D.domains.forEach(function (d) {
+      var n = D.modules.filter(function (m) { return m.domain === d.id; }).length;
+      html += '<button class="nav-item' + (state.view === "map" && state.domainFilter === d.id ? " active" : "") + '" data-domain="' + d.id + '"><span class="dot" style="background:' + d.color + '"></span>' + esc(d.name) + '<span class="count">' + n + "</span></button>";
+    });
+    html += "</div>";
+    html += '<div class="nav-group"><div class="nav-title">学习阶段</div>';
+    D.stages.forEach(function (s) {
+      var n = D.modules.filter(function (m) { return m.stage === s.id; }).length;
+      html += '<button class="nav-item' + (state.view === "path" && state.stageFilter === s.id ? " active" : "") + '" data-stage="' + s.id + '"><span class="dot" style="background:var(--border-2)"></span>' + esc(s.name) + " · " + esc(s.title) + '<span class="count">' + n + "</span></button>";
+    });
+    html += "</div>";
+    nav.innerHTML = html;
+    $$("[data-view]", nav).forEach(function (b) {
+      b.addEventListener("click", function () { switchView(b.getAttribute("data-view")); });
+    });
+    $$("[data-domain]", nav).forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.domainFilter = b.getAttribute("data-domain");
+        switchView("map");
+      });
+    });
+    $$("[data-stage]", nav).forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.stageFilter = b.getAttribute("data-stage");
+        switchView("path");
+      });
+    });
+  }
+
+  /* ================= 视图：学习路径 ================= */
+  function moduleCard(m) {
+    var d = domainOf(m.domain), s = stageOf(m.stage);
+    var done = isDone(m.id);
+    var prereqNames = (m.prerequisites || []).map(function (p) { var pm = byId(p); return pm ? pm.title : p; });
+    return '<div class="module-card' + (done ? " done" : "") + '" data-module="' + m.id + '" role="button" tabindex="0">' +
+      '<div class="mc-top"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:' + d.color + ';flex:none"></span>' +
+      "<h3>" + esc(m.title) + "</h3></div>" +
+      '<div class="en">' + esc(m.en) + "</div>" +
+      '<div class="summary">' + esc(m.summary) + "</div>" +
+      '<div class="mc-foot">' +
+      '<span class="tag ' + (IMP_CLASS[m.importance] || "") + '">' + esc(m.importance) + "</span>" +
+      '<span class="tag diff">难度 ' + "●".repeat(m.difficulty) + "○".repeat(3 - m.difficulty) + "</span>" +
+      (prereqNames.length ? '<span class="tag prereq">前置: ' + esc(prereqNames.join("、")) + "</span>" : "") +
+      '<span class="tag check" data-check="' + m.id + '">' + (done ? "✓ 已完成" : "标记完成") + "</span>" +
+      "</div></div>";
+  }
+
+  function renderPathView() {
+    var done = getDone();
+    var pct = stats.modules ? Math.round(done.length / stats.modules * 100) : 0;
+    var html = "";
+    html += '<div class="hero"><h2>从零基础到企业级自动化系统</h2><p>' + esc(D.meta.intro) + "</p></div>";
+    html += '<div class="stats-grid">' +
+      statCard(stats.domains, "知识领域") + statCard(stats.stages, "学习阶段") + statCard(stats.modules, "知识模块") +
+      statCard(stats.resources, "参考资料") + statCard(stats.glossary, "术语条目") + statCard(stats.projects, "实践项目") +
+      "</div>";
+    html += '<div class="filters"><span class="f-label">按阶段筛选：</span><button class="chip' + (state.stageFilter === "all" ? " active" : "") + '" data-sf="all">全部</button>';
+    D.stages.forEach(function (s) {
+      html += '<button class="chip' + (state.stageFilter === s.id ? " active" : "") + '" data-sf="' + s.id + '">' + esc(s.name) + "</button>";
+    });
+    html += '<span class="f-label" style="margin-left:12px">重要程度：</span><button class="chip' + (state.impFilter === "all" ? " active" : "") + '" data-imf="all">全部</button>' +
+      '<button class="chip' + (state.impFilter === "核心必修" ? " active" : "") + '" data-imf="核心必修">核心必修</button>' +
+      '<button class="chip' + (state.impFilter === "建议掌握" ? " active" : "") + '" data-imf="建议掌握">建议掌握</button>' +
+      '<button class="chip' + (state.impFilter === "进阶选修" ? " active" : "") + '" data-imf="进阶选修">进阶选修</button></div>';
+    var stages = state.stageFilter === "all" ? D.stages : [stageOf(state.stageFilter)];
+    stages.forEach(function (s) {
+      var mods = D.modules.filter(function (m) { return m.stage === s.id && (state.impFilter === "all" || m.importance === state.impFilter); });
+      var doneN = D.modules.filter(function (m) { return m.stage === s.id && done.indexOf(m.id) >= 0; }).length;
+      html += '<section class="stage-section" id="' + s.id + '">' +
+        '<div class="stage-head"><h2>' + esc(s.name) + " · " + esc(s.title) + '</h2><span class="weeks">' + esc(s.weeks) + " · 完成 " + doneN + "/" + D.modules.filter(function (m) { return m.stage === s.id; }).length + "</span></div>" +
+        '<p class="stage-goal"><b style="color:var(--text)">目标：</b>' + esc(s.goal) + "</p>" +
+        '<p class="stage-goal"><b style="color:var(--text)">前置：</b>' + esc(s.prereq) + "</p>" +
+        '<div class="stage-exit"><b>完成标准：</b>' + esc(s.exit) + "</div>" +
+        '<div class="module-grid">' + mods.map(moduleCard).join("") + "</div></section>";
+    });
+    $("#main").innerHTML = html;
+    bindModuleCards();
+    $$("[data-sf]").forEach(function (b) { b.addEventListener("click", function () { state.stageFilter = b.getAttribute("data-sf"); renderPathView(); renderNav(); }); });
+    $$("[data-imf]").forEach(function (b) { b.addEventListener("click", function () { state.impFilter = b.getAttribute("data-imf"); renderPathView(); }); });
+  }
+  function statCard(n, label) { return '<div class="stat-card"><div class="num">' + n + '</div><div class="label">' + label + "</div></div>"; }
+
+  /* ================= 视图：知识地图 ================= */
+  function renderMapView() {
+    var html = '<div class="hero"><h2>知识地图：领域 → 模块 → 知识点</h2><p>七个知识领域覆盖 37 个模块。展开领域查看模块与核心知识点，点击知识点进入模块详情；标注了前置依赖的模块需要先完成前置学习。</p></div>';
+    D.domains.forEach(function (d) {
+      var mods = D.modules.filter(function (m) { return m.domain === d.id; });
+      if (state.domainFilter !== "all" && d.id !== state.domainFilter) return;
+      html += '<div class="map-domain"><header data-dom="' + d.id + '"><span class="bar" style="background:' + d.color + '"></span><h3>' + esc(d.name) + '</h3><span class="en">' + esc(d.en) + " · " + mods.length + " 模块</span></header>" +
+        '<div class="body"><p class="desc">' + esc(d.desc) + "</p>";
+      mods.forEach(function (m) {
+        html += '<div style="margin-bottom:10px"><button class="kp-item" data-module="' + m.id + '" style="width:100%;font-weight:600;color:var(--primary)">' + esc(m.title) +
+          ' <span class="kp-mod">' + esc(m.en) + " · " + esc(m.importance) + " · 难度 " + m.difficulty + "/3</span></button>";
+        html += '<div class="kp-list" style="margin-top:6px">' + m.keyConcepts.map(function (kc) {
+          return '<div class="kp-item" data-module="' + m.id + '">' + esc(kc) + '<span class="kp-mod">来自模块：' + esc(m.title) + "</span></div>";
+        }).join("") + "</div></div>";
+      });
+      html += "</div></div>";
+    });
+    $("#main").innerHTML = html;
+    bindModuleCards();
+  }
+
+  /* ================= 视图：依赖关系图 ================= */
+  function renderGraphView() {
+    var html = '<div class="hero"><h2>模块依赖关系图</h2><p>按知识依赖计算的分层布局：横向为依赖层级，纵向为同层模块。实线表示前置依赖关系。点击节点查看模块详情；滚轮缩放，拖拽平移；高亮显示与当前选中模块直接相关的连线。</p></div>' +
+      '<div class="graph-toolbar">' +
+      '<button class="btn" id="gz-in">＋ 放大</button><button class="btn" id="gz-out">－ 缩小</button><button class="btn" id="gz-reset">重置视图</button>' +
+      '<span style="font-size:12px;color:var(--text-3)">共 ' + stats.modules + " 个模块节点</span></div>" +
+      '<div class="graph-wrap"><svg id="graph-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"><g id="graph-g"></g></svg>' +
+      '<div class="graph-legend">' + D.domains.map(function (d) { return '<span class="lg"><span class="sw" style="background:' + d.color + '"></span>' + esc(d.name) + "</span>"; }).join("") + "</div></div>";
+    $("#main").innerHTML = html;
+    drawGraph();
+    $("#gz-in").addEventListener("click", function () { zoomBy(1.25); });
+    $("#gz-out").addEventListener("click", function () { zoomBy(0.8); });
+    $("#gz-reset").addEventListener("click", function () { state.graph = { scale: 1, tx: 0, ty: 0 }; applyGraphTransform(); });
+    setupGraphInteraction();
+  }
+
+  var graphLayout = null;
+  function computeGraphLayout() {
+    var mods = D.modules.slice();
+    var layer = {};
+    function getLayer(id, seen) {
+      if (layer[id] != null) return layer[id];
+      if (seen[id]) return 0; // 防御环
+      seen[id] = true;
+      var m = byId(id);
+      var ps = (m && m.prerequisites) || [];
+      var l = 0;
+      ps.forEach(function (p) { if (byId(p)) l = Math.max(l, getLayer(p, seen) + 1); });
+      layer[id] = l;
+      return l;
+    }
+    mods.forEach(function (m) { getLayer(m.id, {}); });
+    var byLayer = {};
+    mods.forEach(function (m) {
+      var l = layer[m.id];
+      (byLayer[l] = byLayer[l] || []).push(m);
+    });
+    var order = D.stages.map(function (s) { return s.id; });
+    Object.keys(byLayer).forEach(function (l) {
+      byLayer[l].sort(function (a, b) {
+        var ia = order.indexOf(a.stage), ib = order.indexOf(b.stage);
+        return ia - ib || a.title.localeCompare(b.title, "zh");
+      });
+    });
+    var NW = 148, NH = 46, CW = 216, RH = 62;
+    var maxRows = 1;
+    Object.keys(byLayer).forEach(function (l) { maxRows = Math.max(maxRows, byLayer[l].length); });
+    var pos = {};
+    Object.keys(byLayer).forEach(function (l) {
+      var col = byLayer[l], H = col.length * RH;
+      var y0 = (maxRows * RH - H) / 2;
+      col.forEach(function (m, i) { pos[m.id] = { x: 40 + l * CW, y: 30 + y0 + i * RH, w: NW, h: NH, layer: l }; });
+    });
+    var edges = [];
+    mods.forEach(function (m) {
+      (m.prerequisites || []).forEach(function (p) {
+        if (pos[p] && pos[m.id]) edges.push({ from: p, to: m.id });
+      });
+    });
+    return { pos: pos, edges: edges, width: 40 + (Object.keys(byLayer).length) * CW + 40, height: 30 + maxRows * RH + 40 };
+  }
+
+  function drawGraph() {
+    graphLayout = computeGraphLayout();
+    var g = $("#graph-g");
+    var svg = $("#graph-svg");
+    svg.setAttribute("viewBox", "0 0 " + graphLayout.width + " " + graphLayout.height);
+    var parts = [];
+    graphLayout.edges.forEach(function (e) {
+      var a = graphLayout.pos[e.from], b = graphLayout.pos[e.to];
+      var x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+      var mx = (x1 + x2) / 2;
+      parts.push('<path class="gedge" data-edge="' + e.from + "->" + e.to + '" d="M' + x1 + " " + y1 + " C" + mx + " " + y1 + "," + mx + " " + y2 + "," + x2 + " " + y2 + '"/>');
+    });
+    D.modules.forEach(function (m) {
+      var p = graphLayout.pos[m.id];
+      if (!p) return;
+      var d = domainOf(m.domain);
+      var done = isDone(m.id);
+      var short = m.title.length > 9 ? m.title.slice(0, 9) + "…" : m.title;
+      parts.push('<g class="gnode' + (done ? " done" : "") + '" data-module="' + m.id + '" transform="translate(' + p.x + "," + p.y + ')">' +
+        '<rect width="' + p.w + '" height="' + p.h + '" rx="8" fill="' + d.color + '14" stroke="' + d.color + '"/>' +
+        '<text x="10" y="18" font-weight="600">' + esc(short) + "</text>" +
+        '<text x="10" y="34" fill="#667085" font-size="9.5">' + esc(stageOf(m.stage).name) + " · " + esc(m.importance) + "</text>" +
+        "</g>");
+    });
+    g.innerHTML = parts.join("");
+    bindModuleCards(g);
+    applyGraphTransform();
+  }
+
+  function applyGraphTransform() {
+    var g = $("#graph-g");
+    if (!g) return;
+    g.setAttribute("transform", "translate(" + state.graph.tx + "," + state.graph.ty + ") scale(" + state.graph.scale + ")");
+  }
+  function zoomBy(f) {
+    state.graph.scale = Math.min(2.5, Math.max(0.4, state.graph.scale * f));
+    applyGraphTransform();
+  }
+  function setupGraphInteraction() {
+    var svg = $("#graph-svg");
+    if (!svg) return;
+    var drag = null;
+    svg.addEventListener("mousedown", function (e) {
+      if (e.target.closest(".gnode")) return;
+      drag = { x: e.clientX, y: e.clientY, tx: state.graph.tx, ty: state.graph.ty };
+    });
+    window.addEventListener("mousemove", function (e) {
+      if (!drag) return;
+      var r = svg.getBoundingClientRect();
+      var vb = svg.viewBox.baseVal;
+      var k = vb.width / r.width;
+      state.graph.tx = drag.tx + (e.clientX - drag.x) * k;
+      state.graph.ty = drag.ty + (e.clientY - drag.y) * k;
+      applyGraphTransform();
+    });
+    window.addEventListener("mouseup", function () { drag = null; });
+    svg.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? 1.12 : 0.89);
+    }, { passive: false });
+    svg.addEventListener("click", function (e) {
+      var node = e.target.closest(".gnode");
+      if (node) highlightGraph(node.getAttribute("data-module"));
+    });
+  }
+  function highlightGraph(id) {
+    $$(".gnode").forEach(function (n) { n.classList.toggle("selected", n.getAttribute("data-module") === id); });
+    $$(".gedge").forEach(function (p) {
+      var rel = p.getAttribute("data-edge").indexOf(id) >= 0;
+      p.classList.toggle("hl", rel);
+    });
+  }
+
+  /* ================= 视图：资料中心 ================= */
+  function renderResourcesView() {
+    var types = {};
+    D.resources.forEach(function (r) { types[r.type] = 1; });
+    var html = '<div class="hero"><h2>参考资料库</h2><p>共 ' + stats.resources + " 条，按四个层级组织：必读（" + stats.must + " 条）/ 实践 / 深入研究 / 参考。每条资料注明推荐原因、阅读重点与核验状态。已核验 " + stats.verified + " 条（2026-10-19 实际打开确认）。</p></div>";
+    html += '<div class="res-filters"><span class="f-label">层级：</span>';
+    ["all", "must", "practice", "deep", "ref", "case"].forEach(function (lv) {
+      html += '<button class="chip' + (state.resLevel === lv ? " active" : "") + '" data-rl="' + lv + '">' + (lv === "all" ? "全部" : LEVEL_NAME[lv]) + "</button>";
+    });
+    html += '<span class="f-label" style="margin-left:10px">类型：</span><button class="chip' + (state.resType === "all" ? " active" : "") + '" data-rt="all">全部</button>';
+    Object.keys(types).forEach(function (t) {
+      html += '<button class="chip' + (state.resType === t ? " active" : "") + '" data-rt="' + esc(t) + '">' + esc(t) + "</button>";
+    });
+    html += "</div>";
+    var list = D.resources.filter(function (r) {
+      return (state.resLevel === "all" || r.level === state.resLevel) && (state.resType === "all" || r.type === state.resType);
+    });
+    html += '<div class="res-table">' + list.map(resCard).join("") + "</div>";
+    $("#main").innerHTML = html;
+    $$("[data-rl]").forEach(function (b) { b.addEventListener("click", function () { state.resLevel = b.getAttribute("data-rl"); renderResourcesView(); }); });
+    $$("[data-rt]").forEach(function (b) { b.addEventListener("click", function () { state.resType = b.getAttribute("data-rt"); renderResourcesView(); }); });
+    $$("[data-module]").forEach(function (b) { b.addEventListener("click", function () { openModule(b.getAttribute("data-module")); }); });
+  }
+  function resCard(r) {
+    return '<div class="res-card" id="res-' + r.id + '">' +
+      '<div class="rc-head"><h3><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a></h3>" +
+      '<span class="level-badge level-' + r.level + '">' + LEVEL_NAME[r.level] + "</span></div>" +
+      '<div class="rc-meta"><span>' + esc(r.org) + "</span><span>" + esc(r.type) + "</span><span>" + esc(r.date) + "</span>" +
+      '<span class="' + (r.verified === "已核验" ? "verified-yes" : "verified-no") + '">' + (r.verified === "已核验" ? "✓ 链接已核验" : "◌ " + esc(r.verified)) + "</span></div>" +
+      '<div class="rc-body"><b>为什么读它：</b>' + esc(r.why) + "<br><b>重点看：</b>" + esc(r.focus) + "<br><b>读后能力：</b>" + esc(r.outcome) + "</div>" +
+      (r.unique ? '<div class="rc-body"><b>独特价值：</b>' + esc(r.unique) + "</div>" : "") +
+      (r.note ? '<div class="rc-body" style="color:var(--amber)"><b>注意：</b>' + esc(r.note) + "</div>" : "") +
+      '<div class="rc-mods">关联模块：' + r.modules.map(function (mid) {
+        var m = byId(mid); return m ? '<button class="mod-link" data-module="' + mid + '">' + esc(m.title) + "</button>" : "";
+      }).join("") + "</div></div>";
+  }
+
+  /* ================= 视图：术语表 ================= */
+  function renderGlossaryView(q) {
+    var kw = (q || "").trim().toLowerCase();
+    var list = D.glossary.filter(function (g) {
+      return !kw || g.term.toLowerCase().indexOf(kw) >= 0 || (g.en || "").toLowerCase().indexOf(kw) >= 0 || g.def.toLowerCase().indexOf(kw) >= 0;
+    });
+    var html = '<div class="hero"><h2>术语表</h2><p>共 ' + stats.glossary + " 条中英文术语。每个术语给出通俗解释，可点击关联概念进入对应模块。</p></div>" +
+      '<div class="filters"><input id="gloss-search" class="searchbox" style="flex:1;max-width:420px" placeholder="搜索术语（中/英文）…" value="' + esc(q || "") + '"><span class="f-label">' + list.length + " / " + stats.glossary + " 条</span></div>" +
+      '<div class="glossary-grid">' + list.map(function (g) {
+        return '<div class="term-card"><div class="t-head"><h3>' + esc(g.term) + '</h3><span class="en">' + esc(g.en) + "</span></div><p>" + esc(g.def) + "</p>" +
+          '<div class="rc-mods" style="margin-top:8px">' + g.related.map(function (mid) {
+            var m = byId(mid); return m ? '<button class="mod-link" data-module="' + mid + '">' + esc(m.title) + "</button>" : "";
+          }).join("") + "</div></div>";
+      }).join("") + "</div>";
+    $("#main").innerHTML = html;
+    var input = $("#gloss-search");
+    if (input) {
+      input.addEventListener("input", function () {
+        var v = input.value;
+        renderGlossaryView(v);
+        var ni = $("#gloss-search"); if (ni) { ni.focus(); ni.setSelectionRange(v.length, v.length); }
+      });
+    }
+    $$("[data-module]").forEach(function (b) { b.addEventListener("click", function () { openModule(b.getAttribute("data-module")); }); });
+  }
+
+  /* ================= 视图：实践项目 ================= */
+  function renderProjectsView() {
+    var html = '<div class="hero"><h2>实践项目</h2><p>三个递进式核心项目（入门 → 进阶 → 综合）+ 两个专项项目。每个项目含业务目标、流程、技术选型、前置知识、实施步骤、验收标准、异常测试与扩展方向。所有项目均为教学示例（自行设计），非企业真实案例。</p></div>';
+    D.projects.forEach(function (p) {
+      html += '<div class="project-card" id="' + p.id + '"><h3>' + esc(p.title) + '</h3><div class="level">' + esc(p.level) + "</div>" +
+        "<p style=\"font-size:13.5px;color:var(--text-2);margin:8px 0 0\"><b style=\"color:var(--text)\">业务目标：</b>" + esc(p.goal) + "</p>" +
+        '<div class="flow">' + esc(p.flow) + "</div>" +
+        '<div style="font-size:13px"><b>技术选型：</b>' + p.stack.map(esc).join(" · ") + "</div>" +
+        '<div class="cols">' +
+        "<div><h5>前置模块</h5><ul>" + p.prerequisites.map(function (id) { var m = byId(id); return "<li>" + (m ? '<a href="#" data-module="' + id + '">' + esc(m.title) + "</a>" : id) + "</li>"; }).join("") + "</ul></div>" +
+        "<div><h5>实施步骤</h5><ol>" + p.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></div>" +
+        "<div><h5>验收标准</h5><ul>" + p.acceptance.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></div>" +
+        "<div><h5>异常测试</h5><ul>" + p.failureTests.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></div>" +
+        "<div><h5>可扩展方向</h5><ul>" + p.extensions.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></div>" +
+        "</div><div class=\"evidence\">证据说明：" + esc(p.evidence) + "</div></div>";
+    });
+    $("#main").innerHTML = html;
+    $$("[data-module]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openModule(b.getAttribute("data-module")); }); });
+  }
+
+  /* ================= 视图：架构选型 ================= */
+  function renderSelectionView() {
+    var html = '<div class="hero"><h2>架构选型指南</h2><p>五个高频选型问题与判断依据。核心原则：每个「升级到更复杂方案」的决定，都必须有「更简单方案为何不够」的论证。</p></div>';
+    D.selection.forEach(function (s) {
+      html += '<div class="sel-card"><h3>' + esc(s.question) + "</h3>";
+      s.options.forEach(function (o) {
+        html += '<div class="sel-opt"><div class="choice">' + esc(o.choice) + '</div><div class="when"><b>适用：</b>' + esc(o.when) + "</div>" +
+          '<div class="pc"><span>' + esc(o.pros) + '</span><span class="cons">' + esc(o.cons) + "</span></div></div>";
+      });
+      html += '<div class="sel-basis">依据：' + esc(s.basis) + "</div></div>";
+    });
+    $("#main").innerHTML = html;
+  }
+
+  /* ================= 视图：双路径 ================= */
+  function renderPathsView() {
+    var html = '<div class="hero"><h2>两种学习路径</h2><p>' + esc(D.paths.common) + "</p></div>";
+    ["A", "B"].forEach(function (k) {
+      var p = D.paths[k];
+      html += '<div class="path-card"><h3>' + esc(p.name) + '</h3><div class="idea">' + esc(p.idea) + "</div>" +
+        '<div class="path-steps">' + p.route.map(function (r) { return '<span class="path-step">' + esc(r) + "</span>"; }).join("") + "</div>" +
+        '<div class="pc-cols"><div><h5>优点</h5><ul>' + p.pros.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
+        "<div><h5>局限</h5><ul>" + p.cons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>" +
+        '<div style="font-size:13px;margin-top:8px"><b>适合人群：</b>' + esc(p.fit) + "</div>" +
+        '<div class="handoff"><b>与另一路径的衔接：</b>' + esc(p.handoff) + "</div></div>";
+    });
+    $("#main").innerHTML = html;
+  }
+
+  /* ================= 视图：研究与质量说明 ================= */
+  function renderAboutView() {
+    var r = D.research;
+    var html = '<div class="hero"><h2>体系说明与研究方法</h2><p>本页面为自包含单文件 HTML：知识体系数据、渲染逻辑与样式全部内嵌，无外部依赖，可离线打开。进度记录使用浏览器 localStorage；若浏览器禁用存储，进度仅在当次会话有效。</p></div>';
+    html += '<div class="about-section"><h3>适用对象与使用方式</h3><p>' + esc(D.meta.audience) + "</p><p>" + esc(D.meta.method) + "</p><ul>" + D.meta.principles.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>";
+    html += '<div class="about-section"><h3>研究覆盖范围</h3><p>' + esc(r.coverage) + "</p></div>";
+    html += '<div class="about-section"><h3>来源类型与证据分级</h3><p>' + esc(r.sourceTypes) + "</p></div>";
+    html += '<div class="about-section"><h3>优先级与学习顺序的确定方式</h3><p>' + esc(r.prioritization) + "</p></div>";
+    html += '<div class="about-section"><h3>已知缺口与不确定性</h3><p>' + esc(r.gaps) + "</p></div>";
+    html += '<div class="about-section"><h3>测试说明</h3><p>' + esc(r.tested) + "</p></div>";
+    html += '<div class="about-section"><h3>版本信息</h3><p>体系版本 ' + esc(D.meta.version) + " · 资料核验日期 " + esc(D.meta.updated) + " · 共 " + stats.modules + " 模块 / " + stats.resources + " 条资料 / " + stats.glossary + " 条术语 / " + stats.projects + " 个项目</p></div>";
+    $("#main").innerHTML = html;
+  }
+
+  /* ================= 详情面板 ================= */
+  function openModule(id) {
+    var m = byId(id);
+    if (!m) return;
+    state.selected = id;
+    var d = domainOf(m.domain), s = stageOf(m.stage);
+    var done = isDone(id);
+    var head = '<div class="detail-head">' +
+      '<div class="kicker">' + esc(s.name) + " · " + esc(s.title) + " · " + esc(d.name) + "</div>" +
+      "<h2>" + esc(m.title) + '</h2><div class="en">' + esc(m.en) + "</div>" +
+      '<button class="detail-close" id="detail-close" aria-label="关闭详情">✕</button></div>';
+    var html = head + '<div class="detail-body">';
+    html += '<div class="kv"><span class="tag ' + (IMP_CLASS[m.importance] || "") + '">' + esc(m.importance) + "</span>" +
+      '<span class="tag diff">难度 ' + "●".repeat(m.difficulty) + "○".repeat(3 - m.difficulty) + "</span>" +
+      '<button class="tag check" id="detail-check">' + (done ? "✓ 已完成（点击取消）" : "标记为已完成") + "</button></div>";
+    html += '<div class="callout info">' + esc(m.summary) + "</div>";
+    html += section("学习目标", ol(m.objectives));
+    if (m.prerequisites && m.prerequisites.length) {
+      html += section("前置知识", '<div class="kv">' + m.prerequisites.map(function (p) {
+        var pm = byId(p); return pm ? '<button class="mod-link" data-gomodule="' + p + '">' + esc(pm.title) + "</button>" : "";
+      }).join("") + "</div>");
+    }
+    html += section("核心概念", ul(m.keyConcepts));
+    html += renderModuleResources(m);
+    html += section("实践练习", ul(m.practice));
+    html += section("验收标准", ul(m.assessment));
+    html += '<section><h4>常见误区</h4><div class="callout warn">' + ul(m.mistakes) + "</div></section>";
+    if (m.next && m.next.length) {
+      html += section("下一步学习", '<div class="kv">' + m.next.map(function (n) {
+        var nm = byId(n); return nm ? '<button class="mod-link" data-gomodule="' + n + '">' + esc(nm.title) + "</button>" : "";
+      }).join("") + "</div>");
+    }
+    if (m.related && m.related.length) {
+      html += section("相关模块", '<div class="kv">' + m.related.map(function (n) {
+        var nm = byId(n); return nm ? '<button class="mod-link" data-gomodule="' + n + '">' + esc(nm.title) + "</button>" : "";
+      }).join("") + "</div>");
+    }
+    html += "</div>";
+    $("#detail-content").innerHTML = html;
+    $("#detail").classList.add("open");
+    $("#detail-close").addEventListener("click", closeDetail);
+    $("#detail-check").addEventListener("click", function () {
+      toggleDone(id); openModule(id); renderCurrentView(); updateProgressUI();
+    });
+    $$("[data-gomodule]").forEach(function (b) { b.addEventListener("click", function () { openModule(b.getAttribute("data-gomodule")); }); });
+    if (state.view === "graph") highlightGraph(id);
+  }
+  function section(title, body) { return "<section><h4>" + esc(title) + "</h4>" + body + "</section>"; }
+  function ul(arr) { return "<ul>" + (arr || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
+  function ol(arr) { return "<ol>" + (arr || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"; }
+  function renderModuleResources(m) {
+    var order = { must: 0, practice: 1, deep: 2, ref: 3, case: 4 };
+    var rs = m.resources.map(resOf).filter(Boolean).sort(function (a, b) { return order[a.level] - order[b.level]; });
+    if (!rs.length) return "";
+    return section("学习资料（按优先级）", rs.map(function (r) {
+      return '<div class="res-item"><div class="r-head"><span class="level-badge level-' + r.level + '">' + LEVEL_NAME[r.level] + "</span>" +
+        '<span class="r-title"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a></span></div>" +
+        '<div class="r-meta">' + esc(r.org) + " · " + esc(r.type) + " · " + esc(r.date) + ' · <span class="' + (r.verified === "已核验" ? "verified-yes" : "verified-no") + '">' + (r.verified === "已核验" ? "✓已核验" : esc(r.verified)) + "</span></div>" +
+        '<div class="r-why">' + esc(r.why) + "</div>" +
+        '<div class="r-why" style="color:var(--text-3)">重点：' + esc(r.focus) + "</div>" +
+        (r.note ? '<div class="r-note">注意：' + esc(r.note) + "</div>" : "") + "</div>";
+    }).join(""));
+  }
+  function closeDetail() {
+    $("#detail").classList.remove("open");
+    state.selected = null;
+  }
+
+  /* ================= 模块卡绑定 ================= */
+  function bindModuleCards(root) {
+    $$("[data-module]", root || document).forEach(function (el) {
+      if (el.getAttribute("data-bound")) return;
+      el.setAttribute("data-bound", "1");
+      el.addEventListener("click", function (e) {
+        if (e.target.closest("[data-check]")) return;
+        openModule(el.getAttribute("data-module"));
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModule(el.getAttribute("data-module")); }
+      });
+    });
+    $$("[data-check]").forEach(function (el) {
+      if (el.getAttribute("data-bound")) return;
+      el.setAttribute("data-bound", "1");
+      el.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleDone(el.getAttribute("data-check"));
+        renderCurrentView(); updateProgressUI();
+        toast(isDone(el.getAttribute("data-check")) ? "已标记完成" : "已取消完成标记");
+      });
+    });
+  }
+
+  /* ================= 搜索 ================= */
+  function setupSearch() {
+    var input = $("#global-search"), box = $("#search-results");
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase();
+      if (!q) { box.classList.remove("open"); box.innerHTML = ""; return; }
+      var mods = D.modules.filter(function (m) {
+        return m.title.toLowerCase().indexOf(q) >= 0 || m.en.toLowerCase().indexOf(q) >= 0 || m.summary.toLowerCase().indexOf(q) >= 0 ||
+          m.keyConcepts.join(" ").toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 6);
+      var ress = D.resources.filter(function (r) {
+        return r.title.toLowerCase().indexOf(q) >= 0 || r.org.toLowerCase().indexOf(q) >= 0 || r.why.toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 6);
+      var glos = D.glossary.filter(function (g) {
+        return g.term.toLowerCase().indexOf(q) >= 0 || (g.en || "").toLowerCase().indexOf(q) >= 0 || g.def.toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 6);
+      var projs = D.projects.filter(function (p) {
+        return p.title.toLowerCase().indexOf(q) >= 0 || p.goal.toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 4);
+      var html = "";
+      if (mods.length) html += '<div class="sr-group">知识模块</div>' + mods.map(function (m) {
+        return '<button class="sr-item" data-srmodule="' + m.id + '">' + esc(m.title) + '<span class="sr-sub">' + esc(m.en) + "</span></button>";
+      }).join("");
+      if (ress.length) html += '<div class="sr-group">参考资料</div>' + ress.map(function (r) {
+        return '<button class="sr-item" data-srres="' + r.id + '">' + esc(r.title) + '<span class="sr-sub">' + esc(r.org) + " · " + esc(r.type) + "</span></button>";
+      }).join("");
+      if (glos.length) html += '<div class="sr-group">术语</div>' + glos.map(function (g) {
+        return '<button class="sr-item" data-srgloss="' + esc(g.term) + '">' + esc(g.term) + '<span class="sr-sub">' + esc(g.en) + "</span></button>";
+      }).join("");
+      if (projs.length) html += '<div class="sr-group">实践项目</div>' + projs.map(function (p) {
+        return '<button class="sr-item" data-srproj="' + p.id + '">' + esc(p.title) + '<span class="sr-sub">' + esc(p.level) + "</span></button>";
+      }).join("");
+      if (!html) html = '<div class="sr-empty">未找到匹配内容</div>';
+      box.innerHTML = html;
+      box.classList.add("open");
+      $$("[data-srmodule]", box).forEach(function (b) { b.addEventListener("click", function () { box.classList.remove("open"); openModule(b.getAttribute("data-srmodule")); }); });
+      $$("[data-srres]", box).forEach(function (b) { b.addEventListener("click", function () { box.classList.remove("open"); state.resLevel = "all"; state.resType = "all"; switchView("resources"); var el = $("#res-" + b.getAttribute("data-srres")); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }); });
+      $$("[data-srgloss]", box).forEach(function (b) { b.addEventListener("click", function () { box.classList.remove("open"); switchView("glossary"); renderGlossaryView(b.getAttribute("data-srgloss")); }); });
+      $$("[data-srproj]", box).forEach(function (b) { b.addEventListener("click", function () { box.classList.remove("open"); switchView("projects"); var el = $("#" + b.getAttribute("data-srproj")); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }); });
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { box.classList.remove("open"); input.blur(); }
+      if (e.key === "Enter") { var first = $(".sr-item", box); if (first) first.click(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".searchbox") && !e.target.closest("#search-results")) box.classList.remove("open");
+    });
+  }
+
+  /* ================= 进度 UI ================= */
+  function updateProgressUI() {
+    var done = getDone();
+    var pct = stats.modules ? Math.round(done.length / stats.modules * 100) : 0;
+    $("#progress-fill").style.width = pct + "%";
+    $("#progress-text").textContent = done.length + "/" + stats.modules + "（" + pct + "%）";
+  }
+
+  /* ================= 视图切换 ================= */
+  function renderCurrentView() {
+    if (state.view === "path") renderPathView();
+    else if (state.view === "map") renderMapView();
+    else if (state.view === "graph") renderGraphView();
+    else if (state.view === "resources") renderResourcesView();
+    else if (state.view === "glossary") renderGlossaryView("");
+    else if (state.view === "projects") renderProjectsView();
+    else if (state.view === "selection") renderSelectionView();
+    else if (state.view === "paths") renderPathsView();
+    else if (state.view === "about") renderAboutView();
+  }
+  function switchView(v) {
+    state.view = v;
+    renderNav();
+    renderCurrentView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("#sidebar").classList.remove("open");
+  }
+
+  /* ================= 导出与打印 ================= */
+  function setupActions() {
+    $("#btn-print").addEventListener("click", function () { window.print(); });
+    $("#btn-export").addEventListener("click", function () {
+      var done = getDone();
+      var data = {
+        exported: new Date().toISOString(),
+        system: "AI Agent 与自动化工作流学习地图 v" + D.meta.version,
+        completed: done.map(function (id) { var m = byId(id); return m ? { id: id, title: m.title, stage: m.stage } : { id: id }; }),
+        total: stats.modules,
+        percent: stats.modules ? Math.round(done.length / stats.modules * 100) : 0
+      };
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "learning-progress.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("进度已导出为 JSON");
+    });
+    $("#menu-btn").addEventListener("click", function () { $("#sidebar").classList.toggle("open"); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeDetail();
+        $("#sidebar").classList.remove("open");
+        $("#search-results").classList.remove("open");
+      }
+    });
+    if (!storageOK) {
+      $("#storage-note").style.display = "";
+    }
+  }
+
+  /* ================= 初始化 ================= */
+  function init() {
+    renderNav();
+    renderCurrentView();
+    updateProgressUI();
+    setupSearch();
+    setupActions();
+  }
+  document.addEventListener("DOMContentLoaded", init);
+})();
+
+</script>
+</body>
+</html>

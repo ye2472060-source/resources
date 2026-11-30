@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordPress 独立站从 0 到 1 标准化落地 SOP</title>
+<meta name="description" content="公司内部标准作业流程：WordPress 独立站从项目准备、基础设施、建站、合规、SEO 到上线运维的全流程执行手册与验收清单。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M14 20c0-3.3 2.7-6 6-6h24c3.3 0 6 2.7 6 6v24c0 3.3-2.7 6-6 6H20c-3.3 0-6-2.7-6-6V20z' fill='none' stroke='%23e6f4f1' stroke-width='3'/%3E%3Cpath d='M20 42V22h6l6 12 6-12h6v20h-6V32l-6 12-6-12v10z' fill='%23e6f4f1'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#eef1f6;
+  --surface:#ffffff;
+  --ink:#182736;
+  --ink-2:#42566c;
+  --muted:#74859a;
+  --line:#dbe2ec;
+  --line-2:#e9edf4;
+  --brand:#0f766e;
+  --brand-strong:#0b5c56;
+  --brand-bg:#e7f4f2;
+  --navy:#0d1b2e;
+  --navy-2:#14243c;
+  --amber:#a16207;
+  --amber-bg:#fdf3e0;
+  --amber-line:#f0d9a8;
+  --red:#b42318;
+  --red-bg:#fdeceb;
+  --red-line:#f2c3c0;
+  --green:#15803d;
+  --green-bg:#e9f6ee;
+  --blue:#1d4ed8;
+  --blue-bg:#e9effc;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(13,27,46,.06),0 4px 14px rgba(13,27,46,.05);
+  --sidebar-w:290px;
+  --mono:"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);
+  font-size:15px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:#b9e0d9;color:var(--navy)}
+a{color:var(--brand-strong);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd{
+  font-family:var(--mono);
+  background:#0f1b2b;color:#cfe9e2;
+  padding:1px 6px;border-radius:5px;font-size:.88em;
+  word-break:break-all;
+}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ============ 布局骨架 ============ */
+.layout{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh}
+.sidebar{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);
+  color:#d7e1ee;padding:28px 22px 32px;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;flex:none;
+  background:var(--brand);color:#e6f4f1;font-weight:900;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-name{font-weight:900;font-size:15.5px;color:#fff;line-height:1.3}
+.brand-sub{font-size:11.5px;color:#93a5bd;margin:6px 0 18px}
+.side-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.side-meta span{
+  font-size:11px;color:#b8c7da;background:rgba(255,255,255,.08);
+  padding:2px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.1);
+}
+.side-progress{margin:2px 0 20px}
+.side-progress .lab{display:flex;justify-content:space-between;font-size:12px;color:#b8c7da;margin-bottom:6px}
+.pbar{height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2dd4bf,#f59e0b);border-radius:3px;transition:width .3s}
+.side-nav{list-style:none}
+.side-nav .nav-sec{
+  font-size:11px;letter-spacing:.12em;color:#7d93ab;font-weight:700;
+  margin:18px 0 8px;text-transform:uppercase;
+}
+.side-nav a{
+  display:flex;align-items:center;gap:9px;
+  color:#c3d0e1;font-size:13.5px;padding:7px 10px;border-radius:8px;
+  border-left:3px solid transparent;text-decoration:none;
+}
+.side-nav a:hover{background:rgba(255,255,255,.07);color:#fff;text-decoration:none}
+.side-nav a.active{
+  background:rgba(15,118,110,.28);color:#fff;border-left-color:#2dd4bf;font-weight:700;
+}
+.side-nav a .n{
+  font-family:var(--mono);font-size:11px;color:#7fd1c3;flex:none;width:22px;text-align:right;
+}
+.side-foot{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:11.5px;color:#7d93ab;line-height:1.7}
+
+/* ============ 主内容 ============ */
+.main{min-width:0;padding:0 0 90px}
+.wrap{max-width:980px;margin:0 auto;padding:0 34px}
+
+/* ============ Hero ============ */
+.hero{padding:44px 0 26px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;color:var(--brand-strong);
+  background:var(--brand-bg);border:1px solid #cfe7e2;
+  padding:3px 12px;border-radius:20px;margin-bottom:16px;
+}
+.hero h1{font-size:30px;font-weight:900;letter-spacing:-.01em;line-height:1.3;margin-bottom:12px}
+.hero .lead{font-size:15.5px;color:var(--ink-2);max-width:72ch}
+.hero .lead b{color:var(--ink)}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12.5px;color:var(--ink-2);background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:5px 12px;
+}
+.meta-chip svg{flex:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow);
+}
+.stat .v{font-size:22px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat .v em{font-style:normal;font-size:13px;color:var(--brand);margin-left:2px}
+.stat .k{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ============ 章节结构 ============ */
+.sec{margin:0 0 46px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:8px}
+.sec-badge{
+  flex:none;width:44px;height:44px;border-radius:12px;
+  background:var(--navy);color:#7fd1c3;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:15px;font-family:var(--mono);
+}
+.sec-head h2{font-size:22px;font-weight:900;letter-spacing:-.01em;line-height:1.35;margin-top:2px}
+.sec-head .tag{
+  display:inline-block;font-size:12px;font-weight:700;color:var(--brand-strong);
+  background:var(--brand-bg);border-radius:20px;padding:2px 10px;margin-left:10px;vertical-align:2px;
+}
+.sec-desc{color:var(--ink-2);font-size:14.5px;max-width:78ch;margin:4px 0 18px 58px}
+.sub{margin:26px 0 8px}
+.sub h3{
+  font-size:16px;font-weight:900;color:var(--navy);
+  display:flex;align-items:center;gap:9px;margin-bottom:10px;
+}
+.sub h3::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--brand)}
+p{margin:8px 0}
+ul.plain,ol.plain{margin:8px 0 8px 22px}
+ul.plain li,ol.plain li{margin:5px 0}
+
+/* ============ 步骤 ============ */
+ol.steps{list-style:none;counter-reset:step;margin:12px 0 4px}
+ol.steps>li{
+  counter-increment:step;position:relative;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px 14px 54px;margin:10px 0;box-shadow:var(--shadow);
+}
+ol.steps>li::before{
+  content:counter(step,decimal-leading-zero);
+  position:absolute;left:14px;top:14px;
+  width:30px;height:30px;border-radius:8px;
+  background:var(--brand-bg);color:var(--brand-strong);
+  font-family:var(--mono);font-weight:900;font-size:12.5px;
+  display:flex;align-items:center;justify-content:center;
+}
+ol.steps .t{font-weight:700;color:var(--navy)}
+ol.steps ul,ol.steps ol{margin:6px 0 0 20px}
+ol.steps li>ul>li{margin:4px 0}
+ol.steps .cfg{
+  margin:10px 0 2px;font-size:13.5px;color:var(--ink-2);
+}
+ol.steps .cfg b{color:var(--ink)}
+ol.steps .cfg code{font-size:.85em}
+
+/* ============ 表格 ============ */
+.tbl-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table.tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;min-width:560px}
+table.tbl colgroup col:first-child{width:18%}
+.tbl th{
+  background:var(--navy);color:#d7e1ee;text-align:left;
+  padding:9px 12px;font-weight:700;font-size:12.5px;letter-spacing:.02em;
+}
+.tbl td{padding:9px 12px;border-top:1px solid var(--line-2);vertical-align:top;color:var(--ink-2)}
+.tbl td b,.tbl td strong{color:var(--ink)}
+.tbl tbody tr:nth-child(even){background:#f7f9fc}
+.tbl .yes{color:var(--green);font-weight:700}
+.tbl .no{color:var(--red);font-weight:700}
+.tbl .mid{color:var(--amber);font-weight:700}
+
+/* ============ 提示块 ============ */
+.callout{
+  border-radius:var(--radius);padding:13px 16px 13px 18px;margin:14px 0;
+  border:1px solid;font-size:14px;line-height:1.75;
+}
+.callout .ct{font-weight:900;display:block;margin-bottom:3px}
+.callout.warn{background:var(--amber-bg);border-color:var(--amber-line);color:#5c3d0a}
+.callout.warn .ct{color:var(--amber)}
+.callout.tip{background:var(--brand-bg);border-color:#cfe7e2;color:#0c3f3a}
+.callout.tip .ct{color:var(--brand-strong)}
+.callout.crit{background:var(--red-bg);border-color:var(--red-line);color:#64140e}
+.callout.crit .ct{color:var(--red)}
+.callout ul{margin:6px 0 0 20px}
+.callout li{margin:3px 0}
+
+/* ============ 验收清单 ============ */
+.chklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin:12px 0 6px}
+.chklist.single{grid-template-columns:1fr}
+label.chk{
+  display:flex;align-items:flex-start;gap:9px;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:8px 11px;font-size:13.5px;cursor:pointer;line-height:1.55;
+  transition:border-color .15s,background .15s;
+}
+label.chk:hover{border-color:var(--brand)}
+label.chk input{position:absolute;opacity:0;pointer-events:none}
+label.chk .box{
+  flex:none;width:17px;height:17px;margin-top:2px;border-radius:4px;
+  border:1.6px solid #aeb9c8;background:#fff;position:relative;transition:all .15s;
+}
+label.chk .box::after{
+  content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);
+  transition:transform .15s;
+}
+label.chk input:checked~.box{background:var(--green);border-color:var(--green)}
+label.chk input:checked~.box::after{transform:rotate(45deg) scale(1)}
+label.chk input:checked~.tx{color:var(--muted);text-decoration:line-through}
+label.chk .tx b{color:var(--ink)}
+.chk-count{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.chk-count b{color:var(--brand-strong);font-variant-numeric:tabular-nums}
+
+/* ============ 阶段流程条 ============ */
+.phase-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:0;margin:22px 0 6px}
+.phase-node{
+  position:relative;background:var(--surface);border:1px solid var(--line);
+  border-radius:9px;padding:10px 8px;text-align:center;box-shadow:var(--shadow);
+}
+.phase-node .pn{font-family:var(--mono);font-size:10.5px;font-weight:900;color:var(--brand-strong)}
+.phase-node .pt{font-size:11.5px;font-weight:700;color:var(--navy);line-height:1.4;margin-top:2px}
+.phase-node::after{
+  content:"";position:absolute;right:-9px;top:50%;transform:translateY(-50%);
+  border:5px solid transparent;border-left:7px solid var(--muted);
+}
+.phase-node:last-child::after{display:none}
+.phase-node.hot{border-color:#9fcfc7;background:var(--brand-bg)}
+
+/* ============ SVG 示意 ============ */
+.fig{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px;margin:14px 0;box-shadow:var(--shadow);overflow-x:auto;
+}
+.fig .cap{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+.fig .cap b{color:var(--ink-2)}
+.tree ul{list-style:none;margin:6px 0 6px 0;padding-left:0}
+.tree .lvl1{margin-left:0}
+.tree .node{position:relative;padding:4px 0 4px 22px}
+.tree .node::before{
+  content:"";position:absolute;left:8px;top:0;bottom:0;width:1px;background:var(--line);
+}
+.tree .node:last-child::before{height:10px}
+.tree .node::after{
+  content:"";position:absolute;left:8px;top:15px;width:12px;height:1px;background:var(--line);
+}
+.tree .root::before,.tree .root::after{display:none}
+.tree .tag{
+  display:inline-block;font-size:10.5px;font-weight:700;border-radius:12px;
+  padding:0 8px;margin-left:6px;vertical-align:1px;
+}
+.tree .tag.core{background:var(--brand-bg);color:var(--brand-strong)}
+.tree .tag.basic{background:var(--blue-bg);color:var(--blue)}
+.tree .tag.comply{background:var(--amber-bg);color:var(--amber)}
+.tree .tag.opt{background:#eef1f6;color:var(--muted)}
+
+/* ============ 流程图 ============ */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.flow .box{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:9px;
+  padding:9px 14px;font-size:13px;font-weight:700;color:var(--navy);box-shadow:var(--shadow);
+}
+.flow .box.hl{border-color:var(--brand);background:var(--brand-bg);color:var(--brand-strong)}
+.flow .arrow{color:var(--muted);font-weight:900;font-size:14px}
+.flow .branch{font-size:12px;color:var(--muted);font-weight:700}
+.flow .out{display:flex;flex-direction:column;gap:6px;margin-left:6px}
+
+/* ============ 附录 / 其他 ============ */
+.appx .sec-badge{background:var(--brand-strong);color:#d9f2ec}
+.copy-box{position:relative}
+.copy-btn{
+  position:absolute;right:10px;top:10px;z-index:2;
+  font-size:12px;font-weight:700;color:var(--brand-strong);background:#eaf6f4;
+  border:1px solid #cfe7e2;border-radius:7px;padding:4px 12px;cursor:pointer;
+}
+.copy-btn:hover{background:#d9efe9}
+pre.tpl{
+  background:#0f1b2b;color:#dbe7f3;border-radius:var(--radius);
+  padding:44px 18px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;
+}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:14px 0}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);
+}
+.card h4{font-size:14.5px;font-weight:900;color:var(--navy);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.card h4 .ico{width:26px;height:26px;border-radius:7px;background:var(--brand-bg);color:var(--brand-strong);display:flex;align-items:center;justify-content:center;flex:none}
+.card p,.card li{font-size:13.5px;color:var(--ink-2)}
+.card ul{margin:4px 0 0 18px}
+.card li{margin:3px 0}
+
+.footer{
+  border-top:1px solid var(--line);margin-top:30px;padding-top:22px;
+  color:var(--muted);font-size:12.5px;line-height:1.9;
+}
+.footer .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+/* ============ 图表容器 ============ */
+.chart{width:100%;height:340px;margin:14px 0 4px}
+.chart.h320{height:320px}
+.chart-note{font-size:12.5px;color:var(--muted);margin:2px 0 14px}
+.chart-note b{color:var(--ink-2)}
+
+/* ============ 移动端 ============ */
+.topbar{display:none}
+@media (max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:min(320px,86vw);z-index:60;
+    transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.35);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .topbar{
+    display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;
+    background:var(--navy);color:#fff;padding:10px 16px;
+  }
+  .topbar .burger{
+    width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+    background:transparent;color:#fff;font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .topbar .tt{font-weight:900;font-size:14px;line-height:1.3}
+  .topbar .tt small{display:block;font-weight:400;font-size:11px;color:#93a5bd}
+  .mask{position:fixed;inset:0;background:rgba(10,18,30,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+  .mask.on{opacity:1;pointer-events:auto}
+  .wrap{padding:0 20px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .chklist{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .phase-strip{grid-template-columns:repeat(4,1fr);gap:6px}
+  .phase-node::after{display:none}
+  .hero h1{font-size:24px}
+  .sec-desc{margin-left:0}
+  .sec-head{flex-wrap:wrap}
+}
+
+/* ============ 打印 ============ */
+@media print{
+  .sidebar,.topbar,.mask,.copy-btn{display:none!important}
+  .layout{display:block}
+  body{background:#fff;font-size:12px}
+  .wrap{max-width:100%;padding:0 8mm}
+  .sec{page-break-inside:avoid}
+  .chart{page-break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="burger" id="burger" aria-label="打开目录"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <div class="tt">独立站建站 SOP<small>WordPress 从 0 到 1</small></div>
+</div>
+<div class="mask" id="mask"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">W</div>
+    <div>
+      <div class="brand-name">独立站建站 SOP</div>
+      <div style="font-size:11.5px;color:#93a5bd">WordPress · WooCommerce</div>
+    </div>
+  </div>
+  <div class="brand-sub">公司内部标准作业流程 · 建站执行人手一册</div>
+  <div class="side-meta">
+    <span>v1.0</span><span>内部文档</span><span>2026-10</span><span>约 30 天周期</span>
+  </div>
+  <div class="side-progress">
+    <div class="lab"><span>整体验收进度</span><b id="progLab">0 / 0</b></div>
+    <div class="pbar"><i id="progBar"></i></div>
+  </div>
+  <ul class="side-nav" id="sideNav">
+    <li class="nav-sec">阅读与规划</li>
+    <li><a href="#howto"><span class="n">·</span>如何使用本文档</a></li>
+    <li><a href="#overview"><span class="n">·</span>建站阶段总览</a></li>
+    <li class="nav-sec">执行阶段</li>
+    <li><a href="#p0"><span class="n">P0</span>项目准备与需求梳理</a></li>
+    <li><a href="#p1"><span class="n">P1</span>域名与服务器</a></li>
+    <li><a href="#p2"><span class="n">P2</span>安装与安全基线</a></li>
+    <li><a href="#p3"><span class="n">P3</span>主题与品牌视觉</a></li>
+    <li><a href="#p4"><span class="n">P4</span>电商功能与插件</a></li>
+    <li><a href="#p5"><span class="n">P5</span>内容与合规</a></li>
+    <li><a href="#p6"><span class="n">P6</span>SEO 与数据埋点</a></li>
+    <li><a href="#p7"><span class="n">P7</span>测试、上线与交接</a></li>
+    <li><a href="#p8"><span class="n">P8</span>上线后日常运维</a></li>
+    <li class="nav-sec">附录与速查</li>
+    <li><a href="#appxA"><span class="n">A</span>上线总验收清单</a></li>
+    <li><a href="#appxB"><span class="n">B</span>预算参考表</a></li>
+    <li><a href="#appxC"><span class="n">C</span>插件清单总表</a></li>
+    <li><a href="#appxD"><span class="n">D</span>服务商速查表</a></li>
+    <li><a href="#appxE"><span class="n">E</span>故障排查速查</a></li>
+    <li><a href="#appxF"><span class="n">F</span>项目信息卡模板</a></li>
+  </ul>
+  <div class="side-foot">
+    维护：网站运营部 · 运营总监<br>
+    修订记录：v1.0 首版发布（2026-10-11）<br>
+    反馈渠道：见飞书运维群置顶帖
+  </div>
+</aside>
+
+<main class="main">
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="top">
+    <span class="kicker">标准作业流程 · SOP · 建站执行手册</span>
+    <h1>WordPress 独立站从 0 到 1 标准化落地 SOP</h1>
+    <p class="lead">本文档将建站拆解为 <b>8 个阶段、逐条可勾选的验收清单</b>，员工按顺序执行即可标准化交付一个可上线、可运营、可扩展的独立站。每个阶段均包含<b>目标、前置条件、操作步骤、验收标准与常见误区</b>，执行人在完成全部验收项后方可进入下一阶段。</p>
+    <div class="meta-row">
+      <span class="meta-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>版本 v1.0 · 2026-10-11</span>
+      <span class="meta-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 5v14h12V5"/></svg>维护：网站运营部</span>
+      <span class="meta-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-7-10a7 7 0 1 1 14 0c0 5.4-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>适用：建站执行人 / 审核人</span>
+      <span class="meta-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.9 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>密级：内部资料，禁止外传</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v">8<em>个阶段</em></div><div class="k">P0 准备 → P8 运维</div></div>
+      <div class="stat"><div class="v">30<em>天</em></div><div class="k">标准交付周期（并行可压缩）</div></div>
+      <div class="stat"><div class="v">50+<em>项</em></div><div class="k">可勾选验收项，逐项留痕</div></div>
+      <div class="stat"><div class="v">20+<em>个</em></div><div class="k">必装 / 选装插件清单</div></div>
+    </div>
+  </header>
+
+  <!-- ============ 如何使用 ============ -->
+  <section class="sec" id="howto">
+    <div class="sec-head">
+      <div class="sec-badge">§</div>
+      <h2>如何使用本文档</h2>
+    </div>
+    <p class="sec-desc">本文档是执行手册而非参考资料：<b>先读后做、边做边勾、勾完再走</b>。不跳过任何验收项，尤其涉及资金与合规的步骤必须留痕。</p>
+
+    <div class="sub"><h3>执行规则</h3></div>
+    <ol class="steps">
+      <li><span class="t">顺序执行，禁止跳阶段。</span> 每阶段末尾的验收清单是进入下一阶段的通行证。P0 未完成不得采购服务器；P4 支付未在沙箱验证通过不得申请正式商户号。</li>
+      <li><span class="t">勾选即留痕。</span> 页面上的复选框会保存在本地浏览器（不会上传），支持随时刷新继续。团队交接时，把「附录 A 上线总验收清单」复制进项目文档作为交付证据。</li>
+      <li><span class="t">遇到「红线」立即停止。</span> 标红（<span style="color:var(--red);font-weight:700">红线</span>）的条目属强制合规或资金安全项，缺一不可上线。拿不准先问直属上级，不要自行决定。</li>
+      <li><span class="t">信息以最新为准。</span> 文中价格、费率、法规为编制时点的示例与基线，执行时以服务商官方页面与法务确认为准；每年 Q1 由运营总监复核更新本手册。</li>
+    </ol>
+
+    <div class="sub"><h3>术语速查</h3></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
+        <thead><tr><th>术语</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><b>独立站</b></td><td>自建自营、不依附第三方平台的电商网站，拥有独立域名、自有流量与数据，收款与履约自行把控。</td></tr>
+          <tr><td><b>WordPress</b></td><td>开源建站程序（CMS），全球市场占有率最高，配合 WooCommerce 插件即可搭建电商独立站。</td></tr>
+          <tr><td><b>主题 / 插件</b></td><td>主题（Theme）决定网站外观与排版；插件（Plugin）扩展功能（支付、物流、SEO、安全等）。</td></tr>
+          <tr><td><b>DNS / SSL / CDN</b></td><td>DNS 域名解析（网址指向服务器）；SSL 加密证书（https 锁）；CDN 内容分发网络（加速全球访问）。</td></tr>
+          <tr><td><b>GA4 / GSC</b></td><td>GA4：Google Analytics 4 数据分析工具；GSC：Google Search Console 搜索收录与监控工具。</td></tr>
+          <tr><td><b>欧代 / 美代</b></td><td>欧盟 / 美国境内指定的产品责任实体（Responsible Person），接收监管与消费者联络，跨境卖家合规必备。</td></tr>
+          <tr><td><b>IOSS / VAT</b></td><td>IOSS：欧盟进口一站式申报（150 欧元以下包裹代收代缴 VAT）；VAT 增值税，各市场税率不同。</td></tr>
+          <tr><td><b>COD</b></td><td>货到付款（Cash on Delivery），东南亚等市场的主流支付方式之一。</td></tr>
+          <tr><td><b>Staging</b></td><td>预发布环境（测试站），与线上隔离，用于安全地改代码、更新插件、测试新功能。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 阶段总览 ============ -->
+  <section class="sec" id="overview">
+    <div class="sec-head">
+      <div class="sec-badge">→</div>
+      <h2>建站阶段总览</h2>
+    </div>
+    <p class="sec-desc">标准周期约 30 个自然日。P0–P2 串行打地基；P3–P5 可部分并行；P6–P7 收口上线；P8 为持续运维。以下甘特图展示各阶段时间窗口与依赖关系，执行人据此排期。</p>
+
+    <div class="phase-strip" aria-label="八个建站阶段">
+      <div class="phase-node"><div class="pn">P0</div><div class="pt">项目准备</div></div>
+      <div class="phase-node"><div class="pn">P1</div><div class="pt">域名服务器</div></div>
+      <div class="phase-node"><div class="pn">P2</div><div class="pt">安装与安全</div></div>
+      <div class="phase-node"><div class="pn">P3</div><div class="pt">主题与视觉</div></div>
+      <div class="phase-node hot"><div class="pn">P4</div><div class="pt">电商功能</div></div>
+      <div class="phase-node hot"><div class="pn">P5</div><div class="pt">内容与合规</div></div>
+      <div class="phase-node"><div class="pn">P6</div><div class="pt">SEO 与数据</div></div>
+      <div class="phase-node"><div class="pn">P7</div><div class="pt">测试上线</div></div>
+    </div>
+    <div class="fig">
+      <div class="chart h320" id="ganttChart" role="img" aria-label="建站阶段甘特图"></div>
+      <div class="cap">图 1 · 建站 30 天甘特图（菱形为关键里程碑：域名生效 / 支付沙箱通过 / 正式上线）</div>
+    </div>
+    <div class="callout tip"><span class="ct">排期提示</span>
+      <ul>
+        <li>P3 视觉与 P4 功能存在内容依赖（产品图与文案），若产品资料到位晚，<b>先完成 P3 的页面结构骨架</b>，避免 P4 空转。</li>
+        <li>合规服务（欧代、海外主体注册）办理周期 1–3 周，<b>务必在 P0 即启动</b>，否则会卡住 P5/P7 的上线节点。</li>
+      </ul>
+    </div>
+  </section>
+
+<!-- ============ P0 ============ -->
+  <section class="sec" id="p0">
+    <div class="sec-head">
+      <div class="sec-badge">P0</div>
+      <h2>项目准备与需求梳理 <span class="tag">Day 1–3</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>在花一分钱之前，把「卖给谁、卖什么、用什么收款、预算多少、谁负责」全部钉死，形成一张可交付的项目信息卡。建站失败的主因 90% 不是技术，而是准备期含糊。</p>
+
+    <div class="sub"><h3>操作步骤</h3></div>
+    <ol class="steps">
+      <li>
+        <span class="t">明确站点定位（不通过不往下走）</span>
+        <ul>
+          <li>目标市场：<b>选 1 个核心市场 + 至多 2 个次级市场</b>（例：美国为主，加拿大、英国为辅）。不要一开始就「全球铺开」。</li>
+          <li>目标人群与客单价：人群画像、价格带、竞品 3 家（记录其域名、定价、物流时效、支付方式）。</li>
+          <li>品类与货源：SKU 预估量、毛利率（货值 / 物流 / 手续费之后 ≥ 40% 才值得做独立站）。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">确定收款与合规主体（影响全局，最易返工）</span>
+        <ul>
+          <li>收款：中国大陆主体 → <b>PayPal 企业账户 + 第三方信用卡收单</b>（详见 P4）；已注册香港 / 美国 / 新加坡公司 → 可加 Stripe 或本地收单，转化率更高。</li>
+          <li>合规：是否做欧盟市场 → 需要欧代（GPSR 强制，2024-12-13 起）；是否做美国 → 关注各州销售税与 FTC 退款规则。</li>
+          <li><b>红线：</b>目标市场 + 收款方案 + 合规主体三者必须互相匹配，P0 结束时由运营总监签字确认。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">填写「项目信息卡」（模板见附录 F）</span>
+        <ul>
+          <li>字段：品牌名（中英）、域名候选 3 个、目标市场、主语言、预算上限、期望上线日、负责人（PM / 建站 / 内容 / 审核）。</li>
+          <li>信息卡进入项目文档，作为后续所有阶段的验收口径。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">编制预算并申请（参考表见附录 B）</span>
+        <ul>
+          <li>一次性 + 首年订阅合计参考：中小站点约 <b>USD 1,200–1,800</b>（不含支付手续费与货款）。</li>
+          <li>记住三类隐藏成本：<b>支付手续费约 3%–4% 按流水计</b>、合规服务（欧代等）按年计、插件多为按年订阅而非买断。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">收集素材与资料（P0 结束前到位）</span>
+        <ul>
+          <li>品牌 Logo（AI/SVG + PNG 透明底）、品牌色/字体规范；产品主图（白底 ≥800×800px）、详情图每品 4–8 张；公司资质（营业执照 / 收款账号开户资料 / 海外主体注册文件）。</li>
+          <li>资料缺位时同步开工：可先做 P1/P2 基础设施，但 <b>P3 视觉与 P4 商品上架不得在无素材状态下编造内容</b>。</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="sub"><h3>验收清单（全部勾选后方可进入 P1）</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p0-1"><span class="box"></span><span class="tx">已明确核心市场与 2 个次级市场，并记录竞品 3 家</span></label>
+      <label class="chk"><input type="checkbox" data-key="p0-2"><span class="box"></span><span class="tx">收款方案与公司主体匹配，运营总监已确认</span></label>
+      <label class="chk"><input type="checkbox" data-key="p0-3"><span class="box"></span><span class="tx">项目信息卡已填写并进入项目文档（附录 F 模板）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p0-4"><span class="box"></span><span class="tx">预算已批准，含手续费与合规隐藏成本</span></label>
+      <label class="chk"><input type="checkbox" data-key="p0-5"><span class="box"></span><span class="tx">品牌与产品素材已收集（缺项已列清单并定负责人）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p0-6"><span class="box"></span><span class="tx">欧代 / 海外主体等长周期合规事项已在 P0 启动</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>不做定位直接买域名服务器</b>——方向错了，后面每一步都是返工，且域名一旦注册难改名。</li>
+        <li><b>预算只算「建站费」</b>——手续费（3%–4% 流水）、合规服务、插件订阅一年后才发现超支。</li>
+        <li><b>先做站再想合规</b>——欧盟 GPSR、美国销售税这类事项补做成本远高于预做。</li>
+        <li><b>素材等「完美」再开工</b>——用占位符拖期；正确做法是资料与基建并行，到点必须收口。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ P1 ============ -->
+  <section class="sec" id="p1">
+    <div class="sec-head">
+      <div class="sec-badge">P1</div>
+      <h2>域名与服务器 <span class="tag">Day 2–5</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>完成域名注册、海外服务器开通、DNS 解析与 SSL 证书，使网站在浏览器中可正常访问。本阶段两大铁律：<b>域名与主机分开注册商</b>、<b>面向目标客户所在区域选机房</b>。</p>
+
+    <div class="sub"><h3>操作步骤</h3></div>
+    <ol class="steps">
+      <li>
+        <span class="t">注册域名（Day 2）</span>
+        <ul>
+          <li>后缀优先 <b>.com</b>；备选 .co / .net / .shop（按品牌检索结果定）。外贸站<b>不建议 .cn</b>（面向海外无信任感）。</li>
+          <li>注册商建议：Namecheap（含 WHOIS 隐私保护）、GoDaddy、Cloudflare Registrar（成本价）；国内注册商注册海外业务域名亦可，但需注意实名与解析出口。</li>
+          <li>一次性注册 <b>≥ 2 年</b>（利于搜索引擎信任），开启自动续费提醒，记录到期日到项目日历。</li>
+          <li><b>红线：</b>域名与服务器必须分属不同服务商，防止迁移时被「卡脖子」或续费被溢价。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">选购服务器（Day 2–3）</span>
+        <ul>
+          <li>机房位置 = 目标客户位置：欧美站选美西/美东或欧洲机房（SiteGround、Cloudways、Hostinger、Kinsta 等）；东南亚站选新加坡。切勿用国内机房（需备案且海外访问慢）。</li>
+          <li>配置基线（中小独立站起步）：<b>2 核 CPU / 2–4GB 内存 / NVMe ≥40GB / 月流量 ≥1TB</b>，支持 PHP 8.1+、免费 SSL、每日自动备份。</li>
+          <li>选「管理型主机」（面板托管）降低运维门槛：WordPress 一键安装、一键 SSL、内置缓存。预算充足再上 Cloudways 等 VPS 托管。</li>
+          <li>下单前核对：是否有免费域名邮箱或临时预览地址、是否支持随时升级套餐、续费价与首年价差异（写入附录 B 备注）。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">DNS 解析（Day 3–4）</span>
+        <ul>
+          <li>推荐将 DNS 托管到 <b>Cloudflare（免费版）</b>：解析快、自带 CDN 与基础防护，后续 P7 上线直接「点亮橙色云朵」启用代理。</li>
+          <li>添加记录：<code>A 记录 @ → 主机 IP</code>、<code>A 记录 www → 主机 IP</code>；TTL 设为 <code>300s</code>（上线切换时生效快）。</li>
+          <li>用 <code>dnschecker.org</code> 验证全球生效（目标市场节点必须通过）。</li>
+          <li>期间用主机商提供的「临时预览地址」开发，<b>正式上线前不要对外宣传域名</b>。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">启用 SSL 并强制 HTTPS（Day 4–5）</span>
+        <ul>
+          <li>托管面板一键签发 <code>Let's Encrypt</code> 证书（自动续期）；使用 Cloudflare 则可开启边缘证书。</li>
+          <li>安装 WordPress 后立即在后台设置里开启「HTTPS 强制跳转」，并用 <code>.htaccess</code> 做全站 301（见 P2 步骤 4 的配置代码）。</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="sub"><h3>验收清单</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p1-1"><span class="box"></span><span class="tx">域名已注册（.com 优先，≥2 年，自动续费开启），与主机分属不同服务商</span></label>
+      <label class="chk"><input type="checkbox" data-key="p1-2"><span class="box"></span><span class="tx">服务器为海外机房（与目标市场匹配），配置 ≥ 2核/2G/NVMe，含每日备份</span></label>
+      <label class="chk"><input type="checkbox" data-key="p1-3"><span class="box"></span><span class="tx">DNS 已托管 Cloudflare，A 记录解析成功，目标市场节点验证通过</span></label>
+      <label class="chk"><input type="checkbox" data-key="p1-4"><span class="box"></span><span class="tx">SSL 证书已签发且有效，浏览器无证书告警</span></label>
+      <label class="chk"><input type="checkbox" data-key="p1-5"><span class="box"></span><span class="tx">账号、到期日、续费价已录入项目信息卡与密码管理器</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>用国内服务器做外贸站</b>——ICP 备案周期长、海外访问慢、支付风控易被拒。外贸独立站一律海外机房。</li>
+        <li><b>域名和主机同一家买</b>——省几十块，迁移时发现域名被锁、续费被加价。</li>
+        <li><b>按国内打开速度判断网站快慢</b>——衡量标准是<b>目标客户所在国</b>的加载速度，用 PageSpeed 的海外节点测试。</li>
+        <li><b>忽略 WHOIS 隐私保护</b>——联系方式公开会招致垃圾邮件与钓鱼。</li>
+        <li><b>SSL 只装不强制</b>——不强制 HTTPS，用户能看到 http 站、SEO 权重与支付信任都受损。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ P2 ============ -->
+  <section class="sec" id="p2">
+    <div class="sec-head">
+      <div class="sec-badge">P2</div>
+      <h2>WordPress 安装与安全基线 <span class="tag">Day 5–7</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>完成 WordPress 核心安装与后台基础设置，一次性打牢<b>安全、性能、备份</b>三大地基。此阶段欠的债，上线后都要加倍偿还。</p>
+
+    <div class="sub"><h3>操作步骤</h3></div>
+    <ol class="steps">
+      <li>
+        <span class="t">安装 WordPress 核心</span>
+        <ul>
+          <li>管理型主机：面板「一键安装 WordPress」（自动建库）；手动安装：下载最新版 → 上传 → 创建数据库 → 填写 <code>wp-config.php</code> → 运行安装脚本。</li>
+          <li>环境要求：PHP <b>≥ 8.1</b>（推荐 8.2/8.3）、MySQL 8 或 MariaDB、HTTPS 正常。</li>
+          <li>安装时<b>修改数据库表前缀</b>：默认 <code>wp_</code> 改为随机前缀（如 <code>wp9x3_</code>），降低注入风险。</li>
+          <li>语言：直接安装目标市场语言（英文站装英文版，避免后期切换 hreflang 混乱）。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">后台基础设置（设置 → 常规 / 阅读 / 讨论）</span>
+        <ul>
+          <li>站点标题与副标题：写入品牌名 + 一句话价值主张（SEO 的 title 前缀来源）。</li>
+          <li>固定链接：<code>/%postname%/</code>（伪静态，SEO 必需），保存后验证产品页 URL 无 <code>?p=123</code>。</li>
+          <li>时区：目标市场主时区；日期格式统一。</li>
+          <li>成员资格：<b>关闭「任何人可以注册」</b>；评论默认关闭（电商站）或「需审核后显示」。</li>
+          <li>媒体设置：缩略图尺寸统一预设（800×800 等），避免商品图被裁切失真。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">安全基线（逐条执行，缺一不可）</span>
+        <ul>
+          <li>管理员账号：<b>禁用 admin 用户名</b>，创建新管理员；密码 ≥ 15 位（密码管理器生成），邮箱为独立域名邮箱。</li>
+          <li>启用两步验证：安装 <code>WP 2FA</code> 或 <code>Wordfence Login Security</code>，管理员强制 2FA。</li>
+          <li>限制登录尝试：5 次失败锁定 15 分钟（Wordfence / Limit Login Attempts）。</li>
+          <li>隐藏登录入口（可选）：<code>WPS Hide Login</code> 自定义登录 URL，注意与安全插件的兼容性测试。</li>
+          <li>禁用文件编辑：<code>wp-config.php</code> 追加 <code>define('DISALLOW_FILE_EDIT', true);</code>；关闭 XML-RPC（若不用 App 远程发布）。</li>
+          <li>清理默认物：删除预装主题（Twenty* 系列保留一个作备用）、删除 Hello Dolly 插件；删除默认「未分类」与示例文章/页面。</li>
+          <li>更新策略：核心小版本自动更新开启；主题与插件更新<b>先在 staging 验证</b>再上生产（见 P7）。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">性能基线（上线前必须完成）</span>
+        <ul>
+          <li>缓存：LiteSpeed Cache（免费、强）或 WP Rocket（付费、省心）+ <code>Perfmatters</code> 禁用无用脚本。</li>
+          <li>图片：ShortPixel / Imagify 自动压缩并输出 WebP；商品主图控制 ≤200KB。</li>
+          <li>数据库：每周优化一次（插件 Schedule 清理修订版本与垃圾）。</li>
+          <li>插件数量纪律：<b>总数控制在 20 个以内</b>，同功能只装一个，安装即记录用途（见附录 C）。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">备份（不备份不开发，立即配置）</span>
+        <ul>
+          <li>推荐 <code>UpdraftPlus</code>（免费，异地存 Google Drive / S3）或 <code>BlogVault</code>（付费托管、含恢复一键）。</li>
+          <li>策略：<b>每日自动备份 + 保留 30 天 + 上线前手动快照</b>；每季度做一次「恢复演练」验证备份可用。</li>
+          <li>备份内容必须包含：数据库 + 全部文件（含主题、插件、上传目录）。</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="callout crit"><span class="ct">红线</span>
+      <ul>
+        <li>未完成安全基线（2FA / 强密码 / 限制登录）<b>禁止</b>接入任何支付插件。</li>
+        <li>未配置每日异地备份 <b>禁止</b>进入 P4 商品与支付配置阶段。</li>
+        <li>严禁使用破解（nulled）主题 / 插件——后门风险直接导致资金损失与数据泄露，一经发现按公司制度处理。</li>
+      </ul>
+    </div>
+
+    <div class="sub"><h3>验收清单</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p2-1"><span class="box"></span><span class="tx">WordPress 最新稳定版 + PHP ≥8.1，数据库前缀已随机化</span></label>
+      <label class="chk"><input type="checkbox" data-key="p2-2"><span class="box"></span><span class="tx">固定链接 %postname% 生效，注册功能关闭，默认内容已清理</span></label>
+      <label class="chk"><input type="checkbox" data-key="p2-3"><span class="box"></span><span class="tx">管理员非 admin、强密码 + 2FA、登录限制已开启</span></label>
+      <label class="chk"><input type="checkbox" data-key="p2-4"><span class="box"></span><span class="tx">文件编辑已禁用，缓存与图片压缩已配置</span></label>
+      <label class="chk"><input type="checkbox" data-key="p2-5"><span class="box"></span><span class="tx">每日异地备份已生效，已做一次手动恢复演练</span></label>
+      <label class="chk"><input type="checkbox" data-key="p2-6"><span class="box"></span><span class="tx">插件清单已建立（附录 C），总数与用途记录在案</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>默认 admin 用户名 + 弱密码</b>——这是被暴力破解的第一入口。</li>
+        <li><b>插件「多多益善」</b>——每多一个插件就多一分兼容与安全风险；同功能重复装（多个缓存插件）会直接互相冲突。</li>
+        <li><b>不更新核心与插件</b>——WordPress 的绝大多数被黑事件来自已知漏洞未修补。</li>
+        <li><b>备份「设置完就当存在」</b>——不验证恢复，等于没备份；数据无价，恢复演练必须做。</li>
+        <li><b>用破解版主题插件省钱</b>——省的是小钱，丢的是账号、客户数据与整站。</li>
+      </ul>
+    </div>
+  </section>
+
+<!-- ============ P3 ============ -->
+  <section class="sec" id="p3">
+    <div class="sec-head">
+      <div class="sec-badge">P3</div>
+      <h2>主题选型与品牌视觉 <span class="tag">Day 7–12</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>选定主题、搭好全站页面结构（信息架构）、落地品牌视觉。记住：<b>主题是骨架，内容是血肉</b>——选主题看代码质量与更新频率，不是看 demo 漂不漂亮。</p>
+
+    <div class="sub"><h3>步骤 1 · 主题选型标准</h3></div>
+    <ol class="steps">
+      <li>
+        <span class="t">硬性筛选条件（不满足直接排除）</span>
+        <ul>
+          <li>评分 ≥ 4.5、<b>最近 30 天内更新过</b>（长期不更新的主题是安全隐患）；</li>
+          <li>明确兼容 WooCommerce；支持主流页面构建器（Elementor / Gutenberg）；响应式与移动端优化；</li>
+          <li>多语言友好（兼容 WPML / Polylang）——多市场策略的刚需。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">三条路线选其一（对照表）</span>
+      </li>
+    </ol>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:20%"><col style="width:34%"><col style="width:28%"><col style="width:18%"></colgroup>
+        <thead><tr><th>路线</th><th>代表主题</th><th>适合场景</th><th>上手难度</th></tr></thead>
+        <tbody>
+          <tr><td><b>电商全家桶</b></td><td>Flatsome / WoodMart</td><td>商品多、品类杂、要开箱即用的电商组件（商品卡、分类、变体展示）</td><td class="mid">中</td></tr>
+          <tr><td><b>轻量主题 + 构建器</b></td><td>Astra / Blocksy / GeneratePress + Elementor</td><td>品牌感强、要完全自定义版式、开发团队可控</td><td class="mid">中高</td></tr>
+          <tr><td><b>官方全站编辑（FSE）</b></td><td>Storefront / Twenty Twenty-Four</td><td>小规模起步、预算极简、团队熟悉 Gutenberg</td><td class="yes">低</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout tip"><span class="ct">运营总监建议</span>
+      团队统一默认路线：<b>轻量主题（Astra/Blocksy）+ Elementor + WooCommerce</b>——灵活、生态成熟、招聘人才容易；只有「快消杂货铺」型项目才上 Flatsome 类全家桶。选型结果写入项目信息卡，禁止个人偏好随意更换。
+    </div>
+
+    <div class="sub"><h3>步骤 2 · 全站信息架构（页面结构）</h3></div>
+    <div class="fig">
+      <div class="tree" role="img" aria-label="站点信息架构树">
+        <ul class="lvl1">
+          <li class="node root" style="font-weight:900">首页（导航 + 转化枢纽）<span class="tag core">必建</span></li>
+          <li class="node" style="font-weight:700">品类页（按产品线分组）<span class="tag core">必建</span>
+            <ul>
+              <li class="node">产品详情页（每 SKU 一页）<span class="tag core">必建</span>
+                <ul>
+                  <li class="node">图集 / 变体选择 / 价格 / 加购 / 库存 / 信任标识</li>
+                  <li class="node">详情描述、规格参数、评价、相关推荐</li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li class="node" style="font-weight:700">关于我们<span class="tag core">必建</span></li>
+          <li class="node" style="font-weight:700">帮助中心 / FAQ / 物流与退换政策<span class="tag core">必建</span></li>
+          <li class="node" style="font-weight:700">购物车 / 结账 / 订单查询<span class="tag core">必建</span>
+            <ul><li class="node">结账页极简：无导航、无弹窗、无干扰模块</li></ul>
+          </li>
+          <li class="node">博客 / 内容营销<span class="tag basic">建议</span>
+            <ul><li class="node">按月计划，长尾 SEO 主要载体</li></ul>
+          </li>
+          <li class="node">法务页面（隐私 / 条款 / 退款 / 联系方式）<span class="tag comply">合规必建</span></li>
+          <li class="node">会员中心 / 联盟计划<span class="tag opt">视阶段</span></li>
+        </ul>
+      </div>
+      <div class="cap">图 2 · 独立站标准信息架构（<b class="core">必建</b>为上线底线，<b class="comply">合规</b>页见 P5）</div>
+    </div>
+
+    <div class="sub"><h3>步骤 3 · 首页模块标准序列（8 段式）</h3></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:16%"><col style="width:84%"></colgroup>
+        <thead><tr><th>顺序</th><th>模块</th></tr></thead>
+        <tbody>
+          <tr><td><b>1</b></td><td>Hero 主视觉：品牌主张 + 主推品 + CTA（「立即选购」）</td></tr>
+          <tr><td><b>2</b></td><td>信任背书条：物流时效 / 支付图标 / 30 天退款 / 认证标识</td></tr>
+          <tr><td><b>3</b></td><td>核心品类入口（4–6 张分类卡）</td></tr>
+          <tr><td><b>4</b></td><td>热销 / 新品商品列表（8 个，带评价星标）</td></tr>
+          <tr><td><b>5</b></td><td>品牌故事 / 卖点三宫格（为什么选我们）</td></tr>
+          <tr><td><b>6</b></td><td>真实用户评价轮播（带图，插件见 P4）</td></tr>
+          <tr><td><b>7</b></td><td>邮件订阅（留资入口，配合弃单挽回）</td></tr>
+          <tr><td><b>8</b></td><td>页脚：联系方式 / 政策链接 / 支付与物流图标 / 社媒</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub"><h3>步骤 4 · 品牌视觉落地</h3></div>
+    <ol class="steps">
+      <li><span class="t">视觉令牌（一次定死，全局复用）</span>：品牌主色 ≤3 个（写入 CSS 变量）、标题字体与正文字体各 1、Logo 规范（AI/SVG + PNG 两套）、favicon（SVG 内联）。</li>
+      <li><span class="t">所有页面共用页头页脚</span>：导航（≤7 项）、购物车入口、语言切换器占位（多市场时）。</li>
+      <li><span class="t">移动端优先核查</span>：375px 宽度下导航不溢出、按钮可单手点击、图片不裁切主体。</li>
+    </ol>
+
+    <div class="sub"><h3>验收清单</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p3-1"><span class="box"></span><span class="tx">主题已选定（符合硬性筛选），选型理由记录在案</span></label>
+      <label class="chk"><input type="checkbox" data-key="p3-2"><span class="box"></span><span class="tx">全站信息架构按图 2 搭建，无缺页（法务页在 P5 补内容）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p3-3"><span class="box"></span><span class="tx">首页 8 段式模块已按序落地，含信任背书条</span></label>
+      <label class="chk"><input type="checkbox" data-key="p3-4"><span class="box"></span><span class="tx">品牌视觉令牌（色 / 字体 / Logo / favicon）已统一</span></label>
+      <label class="chk"><input type="checkbox" data-key="p3-5"><span class="box"></span><span class="tx">375px 移动端检查通过：无横向滚动、无遮挡</span></label>
+      <label class="chk"><input type="checkbox" data-key="p3-6"><span class="box"></span><span class="tx">demo 示例内容已全部清理（无残留商品 / 文章 / 图片）</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>只看 demo 外观下单</b>——demo 好看不等于代码轻、不等于好维护；被黑的主题九成来自贪图 demo。</li>
+        <li><b>导入整套 demo 不清理</b>——残留示例商品、图片、链接会污染 SEO 与品牌可信度。</li>
+        <li><b>忽视结账页体验</b>——结账页堆满促销弹窗与导航，弃购率直接翻倍；结账页只做一件事：付钱。</li>
+        <li><b>主题更新「永远不点」</b>——主题是攻击面之一，与核心、插件同等对待。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ P4 ============ -->
+  <section class="sec" id="p4">
+    <div class="sec-head">
+      <div class="sec-badge">P4</div>
+      <h2>电商功能与插件 <span class="tag">Day 10–18</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>完成 WooCommerce 核心配置、商品体系、<b>支付（沙箱验证通过）</b>、物流运费与转化组件。本阶段是独立站的心脏——支付与物流配置错误将直接造成资金与口碑损失。</p>
+
+    <div class="sub"><h3>步骤 1 · WooCommerce 核心配置</h3></div>
+    <ol class="steps">
+      <li>
+        <span class="t">安装并运行设置向导</span>
+        <ul>
+          <li>店铺地址：填写公司注册 / 经营地址（部分收款机构核验用）。</li>
+          <li>币种：核心市场货币（美国站 USD，欧洲站 EUR）；计量单位按品类（in/lb 或 cm/kg）。</li>
+          <li>税率策略：美国市场可用 WooCommerce Tax / TaxJar 自动计算各州销售税；欧盟市场若注册 IOSS 则按目的地税率代收；B2C 常用「含税价」展示，页面需明示「Price includes VAT」。跨境税率<b>以财税部门最终确认为准</b>，本手册不构成税务建议。</li>
+        </ul>
+      </li>
+      <li>
+        <span class="t">商品体系</span>
+        <ul>
+          <li>类目 ≤3 级（例：Apparel → Women → Dresses），类目页 URL 语义化。</li>
+          <li>变体用属性管理（颜色 / 尺寸），价格与库存按变体设置。</li>
+          <li>SKU 编码规范：<code>品牌-品类-序号</code>（如 <code>BR-TSH-001</code>），全站唯一，与 ERP / 物流单对应。</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="sub"><h3>步骤 2 · 支付配置（重点）</h3></div>
+    <div class="fig">
+      <div class="flow" role="img" aria-label="收款方案决策流程">
+        <div class="box hl">目标市场已定（P0）</div><span class="arrow">→</span>
+        <div class="box">欧美为主</div><span class="arrow">→</span>
+        <div class="out">
+          <div class="box">PayPal 企业账户（必装，信任度最高）</div>
+          <div class="box">信用卡收单：Stripe（海外主体）或第三方卡收单（大陆主体）</div>
+          <div class="box">分期可选：Klarna / Afterpay（高客单品类加分）</div>
+        </div>
+        <span class="arrow" style="margin-left:8px">|</span>
+        <div class="box">东南亚为主</div><span class="arrow">→</span>
+        <div class="out">
+          <div class="box">PayPal + 本地钱包（GrabPay / 当地钱包）</div>
+          <div class="box">COD 货到付款（该市场主力，需物流商支持）</div>
+        </div>
+        <span class="arrow" style="margin-left:8px">|</span>
+        <div class="box">拉美 / 其他</div><span class="arrow">→</span>
+        <div class="out"><div class="box">本地支付 + 卡收单（PSE / OXXO / boleto 等按国别配置）</div></div>
+      </div>
+      <div class="cap">图 3 · 收款方案决策流程（配置细则见下表）</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:16%"><col style="width:22%"><col style="width:26%"><col style="width:36%"></colgroup>
+        <thead><tr><th>通道</th><th>中国大陆主体</th><th>参考费率</th><th>注意事项</th></tr></thead>
+        <tbody>
+          <tr><td><b>PayPal 企业账户</b></td><td class="yes">可开通</td><td>约 4.4% + 固定费（跨境）</td><td>免费申请；风控严格，同 IP 多账号易关联；拒付率过高会限额。</td></tr>
+          <tr><td><b>Stripe</b></td><td class="no">不支持</td><td>2.9% + $0.30（美区标准）</td><td>需美国 / 香港 / 新加坡等公司主体；体验最好（内嵌结账，转化高）。</td></tr>
+          <tr><td><b>第三方卡收单</b></td><td class="yes">可开通</td><td>约 2.5%–3.5%</td><td>Airwallex、PingPong、Payoneer 等渠道，按行业与流水审批，需备公司资料。</td></tr>
+          <tr><td><b>本地 / 分期支付</b></td><td class="mid">视渠道</td><td>约 2%–6%</td><td>Klarna / Afterpay（欧美分期）、COD（东南亚）。按市场增量配置，非起步必备。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li><span class="t">配置与测试</span>
+        <ul>
+          <li>PayPal：申请企业账户 → WooCommerce 支付设置填入 API 凭证 → 开启沙箱 → <b>用测试账号完成一单一分不差的测试</b>。</li>
+          <li>Stripe / 卡收单：同样先测试模式，验证成功页、失败页、邮件通知三态。</li>
+          <li><b>红线：任一支付通道未在沙箱跑通，不得申请 / 激活正式商户号。</b>测试订单截图存入项目文档。</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="sub"><h3>步骤 3 · 物流与运费</h3></div>
+    <ol class="steps">
+      <li><span class="t">运费区（Shipping Zones）</span>：按核心市场建区（美国 / 欧盟 / 其他国家），每区独立定价。</li>
+      <li><span class="t">计费方式</span>：起步「固定运费」；品类重或高客单时升级「按重量 / 按件」。设置<b>包邮阈值</b>（建议 = 客单价 × 1.5–2 倍，促加购）。</li>
+      <li><span class="t">物流商对接</span>：云途 / 燕文 / 4PX / 递四方等，关键看三点：时效（欧美标快 5–10 天）、跟踪号回传（下单后自动填单号并发邮件）、COD 支持（东南亚市场）。</li>
+      <li><span class="t">时效承诺与售后页</span>：物流政策页写明「发货时效 / 运输时效 / 关税承担 / 退换流程」，并放入结账页信任区。</li>
+    </ol>
+
+    <div class="sub"><h3>步骤 4 · 转化组件（上线前按需落地）</h3></div>
+    <div class="cards">
+      <div class="card"><h4><span class="ico">↗</span>弃单挽回</h4><ul><li>Klaviyo（邮件自动化）或 Mailchimp；购物车放弃后 1h / 24h 两封邮件。</li><li>需提前配置 P3 首页订阅位 + 隐私合规（P5）。</li></ul></div>
+      <div class="card"><h4><span class="ico">★</span>真实评价</h4><ul><li>Judge.me / Loox：带图评价、星级自动请求邮件。</li><li>评价与 Schema 联动（P6 SEO 的 Review 结构化数据）。</li></ul></div>
+      <div class="card"><h4><span class="ico">✓</span>加速结账</h4><ul><li>CheckoutWC 或 CartFlows 一页结账；地址自动填充；开启访客结账（Guest Checkout，不强制注册）。</li></ul></div>
+      <div class="card"><h4><span class="ico">%</span>优惠体系</h4><ul><li>首单优惠码（10% 起）、满减规则；优惠码规则写入结账页，避免「领了用不了」的投诉。</li></ul></div>
+    </div>
+
+    <div class="sub"><h3>验收清单</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p4-1"><span class="box"></span><span class="tx">WooCommerce 向导完成：地址 / 币种 / 计量 / 税率策略已确认</span></label>
+      <label class="chk"><input type="checkbox" data-key="p4-2"><span class="box"></span><span class="tx">类目与 SKU 规范已建，示例商品已录入（测试用）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p4-3"><span class="box"></span><span class="tx">至少 1 个支付通道沙箱测试通过（成功 / 失败 / 邮件三态截图）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p4-4"><span class="box"></span><span class="tx">运费区与包邮阈值已按市场配置，物流商已对接回传单号</span></label>
+      <label class="chk"><input type="checkbox" data-key="p4-5"><span class="box"></span><span class="tx">转化组件按需部署，无僵尸按钮，优惠码可正常核销</span></label>
+      <label class="chk"><input type="checkbox" data-key="p4-6"><span class="box"></span><span class="tx">所有新增插件已登记附录 C（用途 / 版本 / 费用）</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>只接 PayPal 不接信用卡</b>——欧美约一半线上支付走卡 / 数字钱包，缺失直接损失转化。</li>
+        <li><b>Stripe 走非正规「代开」渠道</b>——主体不符、风控冻结、资金追讨无门，红线行为。</li>
+        <li><b>运费一刀切</b>——全球统一运费会导致某些市场亏本、某些市场吓跑客户。</li>
+        <li><b>不测退款流程</b>——只测「收款成功」不测「退款 / 拒付」，上线后售后投诉无解。</li>
+        <li><b>插件冲突不自查</b>——缓存插件 + 安全插件 + 构建器叠加后白屏，务必每装一个就测一遍前后台。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ P5 ============ -->
+  <section class="sec" id="p5">
+    <div class="sec-head">
+      <div class="sec-badge">P5</div>
+      <h2>内容与合规 <span class="tag">Day 12–20</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>让全站内容达到「可直接面向海外消费者」的水准，并完成目标市场的法律合规页面。<b>合规不是法务部门的事，是上线的强制前置条件</b>——缺一个合规页面，就可能被支付机构冻结、被市场监管下架。</p>
+
+    <div class="sub"><h3>步骤 1 · 内容体系与文案规范</h3></div>
+    <ol class="steps">
+      <li><span class="t">文案统一标准</span>：默认英文（目标市场为英语区时）；品牌口吻（正式但不生硬）；语法用 Grammarly 校验；产品描述避免「营销废话堆砌」，写清规格 / 材质 / 尺寸 / 使用方式。</li>
+      <li><span class="t">图片规范</span>：主图白底 ≥800×800px（≤200KB）；详情图 4–8 张含场景图；可加 30s 短视频；所有图 alt 文本必填（SEO + 无障碍）。</li>
+      <li><span class="t">页面内容优先级</span>：产品页 > 品类页 > 首页 > 关于 / FAQ > 博客。每上线一个产品页即满足「图、文、价、库存、评价位」五项齐备。</li>
+    </ol>
+
+    <div class="sub"><h3>步骤 2 · 法务页面（上线强制项）</h3></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+        <thead><tr><th>页面</th><th>必含内容</th></tr></thead>
+        <tbody>
+          <tr><td><b>Terms of Service</b></td><td>主体信息（公司全名 / 地址 / 邮箱）、使用条款、知识产权、争议解决（含管辖法律）</td></tr>
+          <tr><td><b>Privacy Policy</b></td><td>收集哪些数据、用途、Cookie 说明、第三方处理者（支付 / 物流 / 分析）、数据主体权利、联系方式</td></tr>
+          <tr><td><b>Return &amp; Refund Policy</b></td><td>退款时限（建议 14–30 天）、退货条件、退款流程与到账时间、运费承担方</td></tr>
+          <tr><td><b>Shipping Policy</b></td><td>发货时效、运输时效、跟踪号规则、关税与清关责任、不可达地区</td></tr>
+          <tr><td><b>Contact Us</b></td><td>公开可用的公司地址 + 邮箱 +（可选）表单；<b>不得留个人微信号</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout crit"><span class="ct">红线：不得照抄模板</span>
+      法务页面必须与<b>真实公司主体、真实联系方式、真实政策</b>一致，并由法务 / 合规负责人审核签字后发布。照抄他站模板 + 主体不符 = 支付机构拒付风险与监管处罚双重雷区。
+    </div>
+
+    <div class="sub"><h3>步骤 3 · 市场合规（按目标市场勾选执行）</h3></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
+        <thead><tr><th>市场</th><th>合规要点</th></tr></thead>
+        <tbody>
+          <tr><td><b>欧盟（GPSR）</b></td><td>自 2024-12-13 起，《通用产品安全法规 (EU) 2023/988》强制适用于销往欧盟的非食品消费品：① 指定<b>欧盟境内责任实体（欧代）</b>并在商品 / 包装 / 站点明示联系方式；② 商品标注制造商名称、商标、型号 / 批次、安全警示；③ 技术文件留存 10 年备查；④ 在售商品上架前完成合规核对。GPSR 同样要求线上界面展示可追溯与安全信息。</td></tr>
+          <tr><td><b>欧盟（GDPR）</b></td><td>Cookie 同意横幅（必要 / 分析 / 营销分级）；隐私政策含数据处理者清单与跨境传输说明；支持数据主体访问 / 删除 / 导出；与工具商（GA4、Klaviyo 等）签署 DPA。</td></tr>
+          <tr><td><b>美国</b></td><td>FTC 对退款承诺的监管（承诺即兑现）；加州 CCPA/CPRA（向加州居民销售时）；远程卖家各州销售税注册（达阈值州需代收）；DSA 类平台义务不适用但保留。</td></tr>
+          <tr><td><b>其他市场</b></td><td>加拿大、澳大利亚、墨西哥均有消费权益与退款法规；东南亚各国税制不同，出口前向财税确认 VAT / 关税处理。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout tip"><span class="ct">落地工具</span>
+      Cookie 同意：Complianz（WP 插件，免费版覆盖 GDPR/CCPA）或 Cookiebot；多语言合规文本由法务提供底稿，翻译后人工复核。合规核对表由运营总监每季度复查一次。
+    </div>
+
+    <div class="sub"><h3>步骤 4 · 多语言（多市场时才做）</h3></div>
+    <ol class="steps">
+      <li><span class="t">插件</span>：WPML（付费、兼容最强）或 Polylang（免费）；切换器放页头。</li>
+      <li><span class="t">流程</span>：机器翻译初稿 → 母语者 / 专业译员校对 → 术语表维护（品牌词、尺寸表、政策用语统一）。</li>
+      <li><span class="t">技术</span>：每语言独立 URL（<code>/en/ /de/</code>），配置 <code>hreflang</code>（P6 一并完成）。</li>
+    </ol>
+
+    <div class="sub"><h3>验收清单</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p5-1"><span class="box"></span><span class="tx">产品 / 品类 / 首页文案达标，语法已校验，图片 alt 全填</span></label>
+      <label class="chk"><input type="checkbox" data-key="p5-2"><span class="box"></span><span class="tx">5 个法务页面已上线且主体信息真实，合规负责人已审核签字</span></label>
+      <label class="chk"><input type="checkbox" data-key="p5-3"><span class="box"></span><span class="tx">Cookie 同意横幅已启用（分级），隐私政策覆盖追踪工具</span></label>
+      <label class="chk"><input type="checkbox" data-key="p5-4"><span class="box"></span><span class="tx">欧盟市场：欧代已指定，GPSR 商品标注与产品页信息已核对</span></label>
+      <label class="chk"><input type="checkbox" data-key="p5-5"><span class="box"></span><span class="tx">美国市场：销售税与退款政策已按州核对</span></label>
+      <label class="chk"><input type="checkbox" data-key="p5-6"><span class="box"></span><span class="tx">多语言站点：翻译已校对，URL 与 hreflang 配置完成</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>法务页面用英文模板填中文公司名</b>——监管与支付机构一看即穿，直接触发冻结 / 下架。</li>
+        <li><b>无视 GDPR 直接装追踪代码</b>——未获同意即采集数据，罚款按营业额比例计算，独立站同样适用。</li>
+        <li><b>做欧盟市场却无欧代</b>——GPSR 强制，无欧代 = 商品不可合法销售，且平台 / 收单会要求下架。</li>
+        <li><b>只做英文版就打天下</b>——德语 / 法语 / 西语市场的转化与广告成本差异巨大，主战场确定后尽早做本地化。</li>
+      </ul>
+    </div>
+  </section>
+
+<!-- ============ P6 ============ -->
+  <section class="sec" id="p6">
+    <div class="sec-head">
+      <div class="sec-badge">P6</div>
+      <h2>SEO 与数据埋点 <span class="tag">Day 18–23</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>完成站内 SEO 基线（让 Google 收录且排得上）、建立全链路数据体系（GA4 + GSC + 广告像素 + 转化事件）。<b>数据体系必须在流量进来之前建好</b>——否则每一分广告费都花得不明不白。</p>
+
+    <div class="sub"><h3>步骤 1 · 站内 SEO 基线</h3></div>
+    <ol class="steps">
+      <li><span class="t">安装 SEO 插件</span>：Rank Math（免费版够用）或 Yoast。生成 XML 站点地图；全站 Meta 模板（标题 50–60 字符、描述 150 字符内）。</li>
+      <li><span class="t">结构化数据（Schema）</span>：Organization（全站）、Product（价格 / 库存 / 评价，每产品页）、Review（评价插件自动输出）。用 Search Console 的「富媒体结果」报告验证无报错。</li>
+      <li><span class="t">技术 SEO</span>：<code>robots.txt</code> 允许抓取、屏蔽 <code>/wp-admin</code> 与后台；每个页面唯一 canonical；404 页自定义（带搜索框与热销推荐）；全站 https；图片 alt；H1 每页唯一。</li>
+      <li><span class="t">内容 SEO</span>：品类页与产品页标题模板（品牌词 + 品类词 + 修饰词）；博客每月 2–4 篇 FAQ / 对比型长尾文，内链指向产品页。</li>
+    </ol>
+
+    <div class="sub"><h3>步骤 2 · 数据体系（上线前全部配好）</h3></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:18%"><col style="width:42%"><col style="width:40%"></colgroup>
+        <thead><tr><th>工具</th><th>配置动作</th><th>验收标准</th></tr></thead>
+        <tbody>
+          <tr><td><b>GA4</b></td><td>创建媒体资源 → 数据流 → 安装 gtag；开启增强型电商事件（view_item / add_to_cart / begin_checkout / purchase）；排除公司自有 IP。</td><td>测试下单后「实时报告」能看到 purchase 事件，金额与币种正确</td></tr>
+          <tr><td><b>GSC</b></td><td>域名验证（DNS TXT 或 HTML 标签）→ 提交 sitemap.xml → 设置邮箱通知。</td><td>覆盖报告有数据，sitemap「成功」状态</td></tr>
+          <tr><td><b>Meta / TikTok Pixel</b></td><td>像素安装 + 标准事件（PageView / ViewContent / AddToCart / Purchase）+ 事件参数（value、currency、content_ids）。</td><td>广告后台「测试事件」显示真实触发</td></tr>
+          <tr><td><b>UTM 规范</b></td><td>所有外投链接统一 <code>utm_source / utm_medium / utm_campaign / utm_content</code> 命名规范。</td><td>GA4 流量来源可区分渠道与素材</td></tr>
+          <tr><td><b>监控</b></td><td>UptimeRobot（免费 50 个监控点）监控首页 / 结账页 / 下单接口；异常告警到运维群。</td><td>告警已触发一次并成功收到通知</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout tip"><span class="ct">进阶（第二阶段再上）</span>
+      服务器端转化追踪：GA4 配 SGTM、Meta 配 Conversion API（CAPI），可规避广告拦截器丢数据、提升广告归因质量。独立站月流水进入稳定期后由运营主导上线。
+    </div>
+
+    <div class="sub"><h3>验收清单</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p6-1"><span class="box"></span><span class="tx">SEO 插件已配置，sitemap 已生成，Meta 模板全站生效</span></label>
+      <label class="chk"><input type="checkbox" data-key="p6-2"><span class="box"></span><span class="tx">Product / Organization Schema 无报错（GSC 富媒体验证）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p6-3"><span class="box"></span><span class="tx">canonical / robots / 404 页已就位，H1 唯一性抽查通过</span></label>
+      <label class="chk"><input type="checkbox" data-key="p6-4"><span class="box"></span><span class="tx">GA4 增强电商事件测试通过（purchase 事件金额正确）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p6-5"><span class="box"></span><span class="tx">GSC 已验证并提交 sitemap，广告像素测试事件通过</span></label>
+      <label class="chk"><input type="checkbox" data-key="p6-6"><span class="box"></span><span class="tx">UTM 规范文档已发布，监控告警已实际触发验证</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>上线后才想起装 GA4</b>——前几周流量数据永久丢失，广告归因全是黑洞。</li>
+        <li><b>只埋 PageView 不埋转化事件</b>——有流量、有订单，但不知道钱从哪个渠道来。</li>
+        <li><b>重复内容无 canonical</b>——多语言 / 变体 URL 互相打架，Google 收录错误页面。</li>
+        <li><b>只看 PV 不看转化</b>——独立站运营的北极星指标是转化率与 ROI，不是浏览量。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ P7 ============ -->
+  <section class="sec" id="p7">
+    <div class="sec-head">
+      <div class="sec-badge">P7</div>
+      <h2>测试、上线与交接 <span class="tag">Day 23–27</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>上线前全站 QA、性能达标、安全收口、完成 DNS 切换，并向运营团队完成交接。<b>上线的核心原则：一切改动先在 staging，线上环境只做「切换」不做「开发」。</b></p>
+
+    <div class="sub"><h3>步骤 1 · 上线前全站测试（QA 清单）</h3></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:18%"><col style="width:82%"></colgroup>
+        <thead><tr><th>维度</th><th>测试项</th></tr></thead>
+        <tbody>
+          <tr><td><b>功能</b></td><td>注册 / 登录 / 密码找回；搜索与筛选；购物车增删改；优惠码；库存联动；订单邮件（下单 / 发货 / 妥投）</td></tr>
+          <tr><td><b>支付</b></td><td>每个通道各测：成功单、失败单、拒付单、退款单；订单状态流转正确</td></tr>
+          <tr><td><b>物流</b></td><td>各运费区价格计算正确；包邮阈值边界（差 $1 不包、达 $1 包）；跟踪号回传</td></tr>
+          <tr><td><b>响应式</b></td><td>375 / 768 / 1440px 三档；iOS Safari + Android Chrome；结账流程在手机上完整跑通</td></tr>
+          <tr><td><b>性能</b></td><td>PageSpeed：移动端 ≥ 60、桌面端 ≥ 80；首屏 < 3s（海外节点测试）</td></tr>
+          <tr><td><b>安全</b></td><td>无混合内容（http 资源）；登录限制生效；测试账号已删除；弱口令扫描通过</td></tr>
+          <tr><td><b>内容</b></td><td>无死链（Screaming Frog 免费版扫全站）；无占位文案 / Lorem / TODO；拼写检查</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub"><h3>步骤 2 · 上线切换（按序执行）</h3></div>
+    <ol class="steps">
+      <li><span class="t">最终备份</span>：上线前手动快照（数据库 + 文件），存异地。</li>
+      <li><span class="t">Cloudflare 点亮橙色云朵</span>：DNS 代理开启（CDN + 防护），TTL 300s。</li>
+      <li><span class="t">强制 HTTPS 验证</span>：访问 <code>http://域名</code> 确认 301 到 https。</li>
+      <li><span class="t">缓存预热</span>：清空缓存 → 生成 sitemap → 在 GSC 手动请求首页与品类页编入索引。</li>
+      <li><span class="t">真实小额订单</span>：用真实支付通道下一单 $1–5 订单 → 确认收款通知 → 退款 → 确认退款到账。全程留截图。</li>
+      <li><span class="t">DNS 全球验证</span>：dnschecker 目标市场节点 100% 生效；GA4 实时报告看到来自真实 IP 的访问。</li>
+      <li><span class="t">旧站 / 测试站收尾</span>：staging 站点禁止对外可访问（加 Basic Auth 或下线）；如有旧域名，301 到新站并告知老客户。</li>
+    </ol>
+
+    <div class="sub"><h3>步骤 3 · 交接（上线日当天完成）</h3></div>
+    <ol class="steps">
+      <li><span class="t">账号清单</span>：域名 / 主机 / Cloudflare / WP 后台 / 支付 / 物流 / GA4 / GSC / 广告像素 / 邮箱——全部录入公司密码管理器，标注所有者与职责。</li>
+      <li><span class="t">权限最小化</span>：只给执行人必要角色（内容编辑 = Editor，不做管理员）；员工离职当日回收。</li>
+      <li><span class="t">培训</span>：给运营团队做 1 小时上手培训（后台操作 / 订单处理 / 内容更新 / 退款流程），录屏存档。</li>
+      <li><span class="t">运维手册</span>：交付《运维手册》（备份恢复 / 常见排障 / 更新流程 / 供应商联系方式），模板见附录 E。</li>
+    </ol>
+
+    <div class="sub"><h3>验收清单</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p7-1"><span class="box"></span><span class="tx">QA 清单全项通过（功能 / 支付 / 物流 / 响应式 / 性能 / 安全 / 内容）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p7-2"><span class="box"></span><span class="tx">PageSpeed 达标（移动 ≥60 / 桌面 ≥80），海外节点首屏 <3s</span></label>
+      <label class="chk"><input type="checkbox" data-key="p7-3"><span class="box"></span><span class="tx">真实小额订单已下单并退款，收款与退款双向验证通过</span></label>
+      <label class="chk"><input type="checkbox" data-key="p7-4"><span class="box"></span><span class="tx">DNS 全球生效，HTTPS 强制跳转，GA4 实时可见真实访问</span></label>
+      <label class="chk"><input type="checkbox" data-key="p7-5"><span class="box"></span><span class="tx">staging 已隔离，旧域名 301 处理完毕（如有）</span></label>
+      <label class="chk"><input type="checkbox" data-key="p7-6"><span class="box"></span><span class="tx">账号清单入密码管理器，培训完成，运维手册已交接</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>在线上环境直接改代码 / 更新插件</b>——白屏、数据丢失、被搜索引擎降权都在这一念之间。</li>
+        <li><b>上线即删 staging</b>——staging 是后续所有更新验证的唯一沙盒，必须保留（可降配）。</li>
+        <li><b>账号用微信明文交接</b>——全部进密码管理器；明文口令等于把整站送给钓鱼者。</li>
+        <li><b>上线日不测真实订单</b>——沙箱通过 ≠ 真实环境通过；风控、汇率、地址校验只在真实订单里现形。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ P8 ============ -->
+  <section class="sec" id="p8">
+    <div class="sec-head">
+      <div class="sec-badge">P8</div>
+      <h2>上线后日常运维 <span class="tag">持续 · 第 27 天起</span></h2>
+    </div>
+    <p class="sec-desc"><b>目标：</b>站点稳定运行 + 数据驱动持续迭代。建站是开始不是结束——独立站的生死在运营前 90 天。</p>
+
+    <div class="cards">
+      <div class="card"><h4><span class="ico">◷</span>每日（5 分钟）</h4><ul><li>备份状态正常（收到成功通知）</li><li>订单 / 支付异常（UptimeRobot + 收单后台）</li><li>GA4 关键页访问量无异常归零</li></ul></div>
+      <div class="card"><h4><span class="ico">↻</span>每周（30 分钟）</h4><ul><li>核心 / 主题 / 插件更新：staging 验证 → 生产更新</li><li>Wordfence 安全扫描结果</li><li>垃圾评论清理、库存核对</li><li>周数据：会话 / 转化率 / 弃购率</li></ul></div>
+      <div class="card"><h4><span class="ico">◧</span>每月（半天）</h4><ul><li>内容更新：博客 2–4 篇、产品上新</li><li>数据复盘：渠道 ROI、品类贡献、支付成功率</li><li>成本核对：主机 / 插件 / 手续费账单</li><li>A/B 测试排期（结账页 / 价格 / 文案）</li></ul></div>
+      <div class="card"><h4><span class="ico">▣</span>每季度（1 天）</h4><ul><li>大版本升级评估、备份恢复演练</li><li>合规复查：法务页 / 税率 / GPSR 商品抽查</li><li>供应商比价续约、预算复盘</li></ul></div>
+    </div>
+
+    <div class="sub"><h3>关键指标基线（用于自身对比，非行业标准）</h3></div>
+    <div class="fig">
+      <div class="chart h320" id="funnelChart" role="img" aria-label="电商转化漏斗示例"></div>
+      <div class="cap">图 4 · 独立站转化漏斗示例基线（会话 → 支付）。上线后每周对照自身漏斗找断点：浏览→加购流失大查价格与信任，加购→结账流失大查运费与结账体验，结账→支付流失大查支付通道与拒付。</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:30%"><col style="width:20%"><col style="width:50%"></colgroup>
+        <thead><tr><th>指标</th><th>参考基线</th><th>异常时排查方向</th></tr></thead>
+        <tbody>
+          <tr><td><b>整体转化率</b></td><td>1%–3%</td><td>流量质量（渠道 / 关键词）与落地页匹配度</td></tr>
+          <tr><td><b>购物车弃购率</b></td><td>&lt; 70%</td><td>运费透明度、结账页长度、支付通道覆盖</td></tr>
+          <tr><td><b>支付成功率</b></td><td>&gt; 95%</td><td>拒付原因（卡 / 地址校验 / 风控）、通道配置</td></tr>
+          <tr><td><b>页面加载（LCP）</b></td><td>&lt; 2.5s</td><td>图片体积、缓存命中率、CDN 节点</td></tr>
+          <tr><td><b>回访率</b></td><td>&gt; 20%</td><td>邮件营销、再营销像素、内容更新频率</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub"><h3>验收清单（上线第 90 天复盘用）</h3></div>
+    <div class="chklist">
+      <label class="chk"><input type="checkbox" data-key="p8-1"><span class="box"></span><span class="tx">每日 / 每周 / 每月 / 每季运维节奏已排入团队日历并执行</span></label>
+      <label class="chk"><input type="checkbox" data-key="p8-2"><span class="box"></span><span class="tx">90 天内无重大安全事故；所有更新均在 staging 验证后上线</span></label>
+      <label class="chk"><input type="checkbox" data-key="p8-3"><span class="box"></span><span class="tx">转化漏斗数据已建立周报，至少完成 1 轮 A/B 测试</span></label>
+      <label class="chk"><input type="checkbox" data-key="p8-4"><span class="box"></span><span class="tx">季度合规复查完成，法务页与税率无过期项</span></label>
+      <label class="chk"><input type="checkbox" data-key="p8-5"><span class="box"></span><span class="tx">备份恢复演练通过（数据库 + 文件实际恢复成功）</span></label>
+    </div>
+
+    <div class="callout warn"><span class="ct">常见误区</span>
+      <ul>
+        <li><b>更新即崩又无回滚方案</b>——上线后每更新一次插件都可能白屏；没有 staging 与备份回滚，等于裸奔。</li>
+        <li><b>装了监控不看告警</b>——告警进群不处理，等于没有监控。</li>
+        <li><b>权限不回收</b>——离职员工的账号是后门，回收动作写入离职流程。</li>
+        <li><b>「建完就完事」</b>——独立站前 90 天不做迭代，流量与排名都会被更勤快的对手吃掉。</li>
+      </ul>
+    </div>
+  </section>
+
+<!-- ============ 附录 ============ -->
+  <section class="sec appx" id="appxA">
+    <div class="sec-head">
+      <div class="sec-badge">A</div>
+      <h2>上线总验收清单 <span class="tag">上线 Gate · 全部勾选才可切换 DNS</span></h2>
+    </div>
+    <p class="sec-desc">以下清单与各阶段验收项<b>自动同步勾选状态</b>（浏览器本地保存）。上线日由建站负责人逐项复核，并在此页面点击「复制验收结果」粘贴进项目文档作为交付证据。</p>
+    <div style="margin:10px 0 4px">
+      <button class="copy-btn" id="copyChecklist" style="position:static;display:inline-flex;align-items:center;gap:6px">复制已勾选项</button>
+      <span class="chk-count">已勾选 <b id="gateCount">0</b> / <b id="gateTotal">0</b></span>
+    </div>
+    <div class="sub"><h3>阶段 P0–P8 验收项（镜像）</h3></div>
+    <div id="gateList">
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P0 项目准备</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p0-1"><span class="box"></span><span class="tx">已明确核心市场与 2 个次级市场，并记录竞品 3 家</span></label>
+        <label class="chk"><input type="checkbox" data-key="p0-2"><span class="box"></span><span class="tx">收款方案与公司主体匹配，运营总监已确认</span></label>
+        <label class="chk"><input type="checkbox" data-key="p0-3"><span class="box"></span><span class="tx">项目信息卡已填写并进入项目文档</span></label>
+        <label class="chk"><input type="checkbox" data-key="p0-4"><span class="box"></span><span class="tx">预算已批准，含手续费与合规隐藏成本</span></label>
+        <label class="chk"><input type="checkbox" data-key="p0-5"><span class="box"></span><span class="tx">品牌与产品素材已收集</span></label>
+        <label class="chk"><input type="checkbox" data-key="p0-6"><span class="box"></span><span class="tx">欧代 / 海外主体等长周期合规事项已启动</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P1 域名与服务器</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p1-1"><span class="box"></span><span class="tx">域名已注册（.com 优先，≥2 年），与主机分属不同服务商</span></label>
+        <label class="chk"><input type="checkbox" data-key="p1-2"><span class="box"></span><span class="tx">服务器为海外机房，配置 ≥2核/2G/NVMe，含每日备份</span></label>
+        <label class="chk"><input type="checkbox" data-key="p1-3"><span class="box"></span><span class="tx">DNS 已托管 Cloudflare，目标市场节点验证通过</span></label>
+        <label class="chk"><input type="checkbox" data-key="p1-4"><span class="box"></span><span class="tx">SSL 证书已签发且有效，无证书告警</span></label>
+        <label class="chk"><input type="checkbox" data-key="p1-5"><span class="box"></span><span class="tx">账号、到期日、续费价已录入密码管理器</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P2 安装与安全基线</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p2-1"><span class="box"></span><span class="tx">WordPress 最新稳定版 + PHP ≥8.1，数据库前缀已随机化</span></label>
+        <label class="chk"><input type="checkbox" data-key="p2-2"><span class="box"></span><span class="tx">固定链接生效，注册关闭，默认内容已清理</span></label>
+        <label class="chk"><input type="checkbox" data-key="p2-3"><span class="box"></span><span class="tx">管理员非 admin、强密码 + 2FA、登录限制已开启</span></label>
+        <label class="chk"><input type="checkbox" data-key="p2-4"><span class="box"></span><span class="tx">文件编辑禁用，缓存与图片压缩已配置</span></label>
+        <label class="chk"><input type="checkbox" data-key="p2-5"><span class="box"></span><span class="tx">每日异地备份生效，已做恢复演练</span></label>
+        <label class="chk"><input type="checkbox" data-key="p2-6"><span class="box"></span><span class="tx">插件清单已建立，总数与用途记录在案</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P3 主题与品牌视觉</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p3-1"><span class="box"></span><span class="tx">主题符合硬性筛选，选型理由记录在案</span></label>
+        <label class="chk"><input type="checkbox" data-key="p3-2"><span class="box"></span><span class="tx">全站信息架构按标准搭建，无缺页</span></label>
+        <label class="chk"><input type="checkbox" data-key="p3-3"><span class="box"></span><span class="tx">首页 8 段式模块已按序落地</span></label>
+        <label class="chk"><input type="checkbox" data-key="p3-4"><span class="box"></span><span class="tx">品牌视觉令牌已统一</span></label>
+        <label class="chk"><input type="checkbox" data-key="p3-5"><span class="box"></span><span class="tx">375px 移动端检查通过</span></label>
+        <label class="chk"><input type="checkbox" data-key="p3-6"><span class="box"></span><span class="tx">demo 示例内容已全部清理</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P4 电商功能与插件</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p4-1"><span class="box"></span><span class="tx">WooCommerce 向导完成，税率策略已确认</span></label>
+        <label class="chk"><input type="checkbox" data-key="p4-2"><span class="box"></span><span class="tx">类目与 SKU 规范已建，示例商品已录入</span></label>
+        <label class="chk"><input type="checkbox" data-key="p4-3"><span class="box"></span><span class="tx">至少 1 个支付通道沙箱测试通过（三态截图）</span></label>
+        <label class="chk"><input type="checkbox" data-key="p4-4"><span class="box"></span><span class="tx">运费区与包邮阈值已配置，物流商已对接</span></label>
+        <label class="chk"><input type="checkbox" data-key="p4-5"><span class="box"></span><span class="tx">转化组件按需部署，优惠码可正常核销</span></label>
+        <label class="chk"><input type="checkbox" data-key="p4-6"><span class="box"></span><span class="tx">新增插件已全部登记附录 C</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P5 内容与合规</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p5-1"><span class="box"></span><span class="tx">文案达标、语法校验、图片 alt 全填</span></label>
+        <label class="chk"><input type="checkbox" data-key="p5-2"><span class="box"></span><span class="tx">5 个法务页已上线且主体真实，合规负责人已审核</span></label>
+        <label class="chk"><input type="checkbox" data-key="p5-3"><span class="box"></span><span class="tx">Cookie 同意横幅已启用，隐私政策覆盖追踪工具</span></label>
+        <label class="chk"><input type="checkbox" data-key="p5-4"><span class="box"></span><span class="tx">欧盟市场：欧代已指定，GPSR 标注已核对</span></label>
+        <label class="chk"><input type="checkbox" data-key="p5-5"><span class="box"></span><span class="tx">美国市场：销售税与退款政策已核对</span></label>
+        <label class="chk"><input type="checkbox" data-key="p5-6"><span class="box"></span><span class="tx">多语言站点：翻译校对与 hreflang 完成</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P6 SEO 与数据埋点</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p6-1"><span class="box"></span><span class="tx">SEO 插件已配置，sitemap 与 Meta 模板生效</span></label>
+        <label class="chk"><input type="checkbox" data-key="p6-2"><span class="box"></span><span class="tx">Product / Organization Schema 无报错</span></label>
+        <label class="chk"><input type="checkbox" data-key="p6-3"><span class="box"></span><span class="tx">canonical / robots / 404 页就位，H1 唯一</span></label>
+        <label class="chk"><input type="checkbox" data-key="p6-4"><span class="box"></span><span class="tx">GA4 增强电商事件测试通过</span></label>
+        <label class="chk"><input type="checkbox" data-key="p6-5"><span class="box"></span><span class="tx">GSC 已验证，广告像素测试通过</span></label>
+        <label class="chk"><input type="checkbox" data-key="p6-6"><span class="box"></span><span class="tx">UTM 规范已发布，监控告警已验证</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P7 测试、上线与交接</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p7-1"><span class="box"></span><span class="tx">QA 清单全项通过</span></label>
+        <label class="chk"><input type="checkbox" data-key="p7-2"><span class="box"></span><span class="tx">PageSpeed 达标，海外节点首屏 <3s</span></label>
+        <label class="chk"><input type="checkbox" data-key="p7-3"><span class="box"></span><span class="tx">真实小额订单下单并退款，双向验证通过</span></label>
+        <label class="chk"><input type="checkbox" data-key="p7-4"><span class="box"></span><span class="tx">DNS 全球生效，HTTPS 强制，GA4 可见真实访问</span></label>
+        <label class="chk"><input type="checkbox" data-key="p7-5"><span class="box"></span><span class="tx">staging 已隔离，旧域名 301 处理完毕</span></label>
+        <label class="chk"><input type="checkbox" data-key="p7-6"><span class="box"></span><span class="tx">账号清单入密码管理器，培训完成，运维手册交接</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">P8 上线后运维（90 天复盘）</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="p8-1"><span class="box"></span><span class="tx">运维节奏已排入团队日历并执行</span></label>
+        <label class="chk"><input type="checkbox" data-key="p8-2"><span class="box"></span><span class="tx">90 天内无重大安全事故，更新均先 staging</span></label>
+        <label class="chk"><input type="checkbox" data-key="p8-3"><span class="box"></span><span class="tx">转化漏斗周报已建立，完成 1 轮 A/B 测试</span></label>
+        <label class="chk"><input type="checkbox" data-key="p8-4"><span class="box"></span><span class="tx">季度合规复查完成</span></label>
+        <label class="chk"><input type="checkbox" data-key="p8-5"><span class="box"></span><span class="tx">备份恢复演练通过</span></label>
+      </div>
+      <p style="font-weight:700;color:var(--navy);margin:14px 0 6px">签署与归档</p>
+      <div class="chklist">
+        <label class="chk"><input type="checkbox" data-key="gate-1"><span class="box"></span><span class="tx">建站负责人确认以上全部验收项属实并签字</span></label>
+        <label class="chk"><input type="checkbox" data-key="gate-2"><span class="box"></span><span class="tx">运营总监审批放行，确认合规与支付事项无遗漏</span></label>
+        <label class="chk"><input type="checkbox" data-key="gate-3"><span class="box"></span><span class="tx">验收结果已复制归档至项目文档（含截图）</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 附录 B ============ -->
+  <section class="sec appx" id="appxB">
+    <div class="sec-head">
+      <div class="sec-badge">B</div>
+      <h2>预算参考表 <span class="tag">示例估算 · 以实际询价为准</span></h2>
+    </div>
+    <p class="sec-desc">适用于中小规模独立站（<b>首年</b>口径，单位 USD）。下表与图示为编制时点的示例中位值，用于立项与预算申请；实际以服务商当期报价为准。</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:26%"><col style="width:22%"><col style="width:52%"></colgroup>
+        <thead><tr><th>科目</th><th>首年费用</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><b>域名 .com</b></td><td>$12–18/年</td><td>建议一次性注册 ≥2 年；WHOIS 隐私保护多数免费</td></tr>
+          <tr><td><b>海外服务器（管理型）</b></td><td>$120–360/年</td><td>2核/2G 起步；注意首年优惠价与次年续费价差</td></tr>
+          <tr><td><b>主题授权</b></td><td>$59–199 一次性</td><td>ThemeForest 或官方直购；免费主题路线为 $0</td></tr>
+          <tr><td><b>插件订阅</b></td><td>$150–400/年</td><td>构建器 Pro / 邮件 / 评价 / 多语言等按需叠加</td></tr>
+          <tr><td><b>安全 / 备份 / 监控</b></td><td>$0–150/年</td><td>Wordfence / BlogVault / UptimeRobot 免费版可覆盖起步</td></tr>
+          <tr><td><b>合规服务（按需）</b></td><td>$500–1,500/年</td><td>欧代（GPSR）、海外主体维护、商标等；不做欧盟市场可省</td></tr>
+          <tr><td><b>支付通道手续费</b></td><td>约流水 3%–4%</td><td>按 GMV 计，不在固定预算内，立项时单独测算</td></tr>
+          <tr><td><b>合计（不含手续费）</b></td><td><b>$900–1,800</b></td><td>后续年度：域名 + 主机续费 + 插件订阅 + 合规 ≈ $800–1,400</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fig">
+      <div class="chart h320" id="budgetChart" role="img" aria-label="首年预算构成条形图"></div>
+      <div class="cap">图 5 · 首年预算构成（示例中位值，USD；合规与主体在欧盟市场项目中的占比最高）</div>
+    </div>
+  </section>
+
+  <!-- ============ 附录 C ============ -->
+  <section class="sec appx" id="appxC">
+    <div class="sec-head">
+      <div class="sec-badge">C</div>
+      <h2>插件清单总表 <span class="tag">建站即登记 · 总数 ≤ 20 个</span></h2>
+    </div>
+    <p class="sec-desc">统一插件选型，禁止个人随意安装。新增插件必须登记本表（用途 / 版本 / 费用），并在 staging 验证兼容性。</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:22%"><col style="width:14%"><col style="width:34%"><col style="width:30%"></colgroup>
+        <thead><tr><th>插件</th><th>优先级</th><th>用途</th><th>费用 / 备注</th></tr></thead>
+        <tbody>
+          <tr><td><b>WooCommerce</b></td><td class="yes">必装</td><td>电商核心（商品 / 订单 / 结账）</td><td>免费；随 WP 核心更新</td></tr>
+          <tr><td><b>Wordfence</b></td><td class="yes">必装</td><td>安全防火墙 + 登录限制 + 扫描</td><td>免费版够用；付费版按站点</td></tr>
+          <tr><td><b>WP 2FA</b></td><td class="yes">必装</td><td>管理员两步验证</td><td>免费</td></tr>
+          <tr><td><b>LiteSpeed Cache / WP Rocket</b></td><td class="yes">必装其一</td><td>页面缓存与性能优化</td><td>前者免费（LiteSpeed 主机），后者 $59/年</td></tr>
+          <tr><td><b>UpdraftPlus / BlogVault</b></td><td class="yes">必装其一</td><td>每日备份 + 异地存储</td><td>UpdraftPlus 免费 + 存储费；BlogVault 托管付费</td></tr>
+          <tr><td><b>Rank Math / Yoast</b></td><td class="yes">必装</td><td>SEO：sitemap / Meta / Schema</td><td>免费版够用</td></tr>
+          <tr><td><b>ShortPixel / Imagify</b></td><td class="yes">必装</td><td>图片压缩与 WebP</td><td>免费额度 + 按量付费</td></tr>
+          <tr><td><b>Complianz / Cookiebot</b></td><td class="mid">按市场</td><td>Cookie 同意与 GDPR/CCPA</td><td>Complianz 免费版覆盖主要市场</td></tr>
+          <tr><td><b>Elementor（Pro）</b></td><td class="mid">视主题</td><td>页面构建器</td><td>免费版 + Pro $59/年；FSE 路线可省</td></tr>
+          <tr><td><b>Klaviyo / Mailchimp</b></td><td class="mid">建议</td><td>邮件营销 + 弃单挽回自动化</td><td>按联系人量付费，500 内免费起步</td></tr>
+          <tr><td><b>Judge.me / Loox</b></td><td class="mid">建议</td><td>产品评价 + 星级 Schema</td><td>免费版 + 付费解锁视频评价</td></tr>
+          <tr><td><b>WPML / Polylang</b></td><td class="mid">按市场</td><td>多语言与 hreflang</td><td>WPML 付费；Polylang 免费</td></tr>
+          <tr><td><b>CheckoutWC / CartFlows</b></td><td class="no">可选</td><td>一页结账提速</td><td>付费；上线稳定后再评估</td></tr>
+          <tr><td><b>WPS Hide Login</b></td><td class="no">可选</td><td>隐藏登录地址</td><td>免费；需测与安全插件兼容</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout crit"><span class="ct">纪律</span> 新插件准入三问：是否重复现有功能？是否近 30 天有更新？是否在 staging 全流程测过（前后台 + 结账）？三问不过，不装。
+    </div>
+  </section>
+
+  <!-- ============ 附录 D ============ -->
+  <section class="sec appx" id="appxD">
+    <div class="sec-head">
+      <div class="sec-badge">D</div>
+      <h2>服务商速查表 <span class="tag">默认选型 · 每年 Q1 复核</span></h2>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:18%"><col style="width:42%"><col style="width:40%"></colgroup>
+        <thead><tr><th>环节</th><th>默认选型</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td><b>域名注册</b></td><td>Namecheap / Cloudflare Registrar</td><td>与主机分离；开启自动续费</td></tr>
+          <tr><td><b>服务器</b></td><td>SiteGround / Hostinger（管理型）；Cloudways（VPS）</td><td>欧美市场选欧美机房；东南亚选新加坡</td></tr>
+          <tr><td><b>DNS / CDN</b></td><td>Cloudflare（免费版）</td><td>解析 + CDN + 基础防护一站完成</td></tr>
+          <tr><td><b>主题 / 插件</b></td><td>WordPress.org 官方库 / ThemeForest</td><td>只买授权版，禁止 nulled</td></tr>
+          <tr><td><b>支付</b></td><td>PayPal（必装）→ Stripe（海外主体）→ 第三方卡收单</td><td>按 P4 决策流程；测试模式先行</td></tr>
+          <tr><td><b>物流</b></td><td>云途 / 燕文 / 4PX / 递四方</td><td>比价维度：时效 / 跟踪号回传 / COD 支持</td></tr>
+          <tr><td><b>合规</b></td><td>欧代服务商 / 商标与主体代理 / 合作律所</td><td>长周期（1–3 周），P0 启动</td></tr>
+          <tr><td><b>数据分析</b></td><td>GA4 / GSC / Meta Pixel / TikTok Pixel</td><td>转化事件必须配全</td></tr>
+          <tr><td><b>监控告警</b></td><td>UptimeRobot / Wordfence Central</td><td>告警进运维群，必须有人响应</td></tr>
+          <tr><td><b>企业邮箱</b></td><td>Google Workspace / Zoho Mail</td><td>域名邮箱用于收款与法务联络</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 附录 E ============ -->
+  <section class="sec appx" id="appxE">
+    <div class="sec-head">
+      <div class="sec-badge">E</div>
+      <h2>故障排查速查 <span class="tag">先备份 · 再动手 · 改一处验一处</span></h2>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
+        <thead><tr><th>症状</th><th>排查与处置顺序</th></tr></thead>
+        <tbody>
+          <tr><td><b>前台白屏（WSOD）</b></td><td>① 改插件目录名禁用全部插件 → ② 若恢复，逐个启用以定位冲突插件 → ③ 查 PHP error log（面板日志）→ ④ 若为内存不足，调高 <code>WP_MEMORY_LIMIT</code></td></tr>
+          <tr><td><b>500 错误</b></td><td>① 重命名 <code>.htaccess</code> 让 WP 重建 → ② 检查文件权限（目录 755 / 文件 644）→ ③ 检查 PHP 版本与插件兼容性</td></tr>
+          <tr><td><b>无法登录后台</b></td><td>① 清浏览器缓存与 Cookie → ② 安全插件误锁则 FTP 改名插件目录 → ③ 通过 phpMyAdmin / WP-CLI 重置管理员密码 → ④ 确认 2FA 未绑定设备时按插件文档重置</td></tr>
+          <tr><td><b>支付失败 / 拒付高</b></td><td>① 确认是否误开测试模式 → ② 看收单后台拒付原因码（卡余额 / 地址校验 / 风控）→ ③ 核对币种与结算货币 → ④ 高拒付联系收单方优化风控参数</td></tr>
+          <tr><td><b>订单邮件收不到</b></td><td>① 配置 SMTP 插件（WP Mail SMTP）→ ② 校验域名的 SPF / DKIM / DMARC → ③ 用测试邮件验证到 Gmail / Outlook → ④ 检查垃圾箱</td></tr>
+          <tr><td><b>页面加载慢</b></td><td>① 查缓存命中率（Cache 面板）→ ② 图片是否超 200KB → ③ CDN 节点覆盖 → ④ 数据库膨胀则优化表与修订清理 → ⑤ PageSpeed 逐项修</td></tr>
+          <tr><td><b>疑似被黑</b></td><td>① 立即 Wordfence 扫描 + 隔离 → ② 从备份恢复（先查备份是否也中毒）→ ③ 全量改密（WP / 主机 / 邮箱 / 支付）→ ④ 排查后门插件与主题 → ⑤ 上报安全事件给运营总监</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout tip"><span class="ct">排障三原则</span>
+      先备份再动手；一次只改一个变量；每步都验证「是否恢复」。排查超过 30 分钟未定位，立即上报，不要在生产环境反复试错。
+    </div>
+  </section>
+
+  <!-- ============ 附录 F ============ -->
+  <section class="sec appx" id="appxF">
+    <div class="sec-head">
+      <div class="sec-badge">F</div>
+      <h2>项目信息卡模板 <span class="tag">P0 必填 · 复制使用</span></h2>
+    </div>
+    <p class="sec-desc">每个建站项目在 P0 建立此卡，作为立项、验收与交接的统一口径。字段为空视为未完成。</p>
+    <div class="copy-box">
+      <button class="copy-btn" data-target="#tplProject">复制模板</button>
+      <pre class="tpl" id="tplProject">项目信息卡（WordPress 独立站）
+==============================
+项目名称          : ___
+品牌名（中 / 英）  : ___ / ___
+域名（候选 3 个）  : 1.___ 2.___ 3.___
+目标市场          : 核心 ___ ；次级 ___, ___
+主语言 / 多语言   : ___ （是否多语言：是 / 否）
+品类与 SKU 预估   : ___ / ___ 个
+客单价区间        : $___ – $___
+毛利率目标        : ≥ ___%（货值+物流+手续费后）
+收款方案          : ___（PayPal / Stripe / 卡收单 / 本地支付）
+公司主体          : ___（大陆 / 香港 / 美国 / 其他）
+合规事项          : 欧盟GPSR__（欧代__） / 美国税__ / 其他__
+预算上限（首年）  : $___
+期望上线日        : ____-__-__
+负责人            : PM ___ / 建站 ___ / 内容 ___ / 审核 ___
+素材到位日        : Logo___ 产品图___ 文案___ 资质___
+关键风险与依赖    : ___</pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <b>版本与维护</b>
+    <div>本文档为内部标准作业流程（SOP），由网站运营部维护，每年 Q1 复核一次。v1.0 发布于 2026-10-11。</div>
+    <div class="row">
+      <span class="meta-chip">变更历史：v1.0 首版（含 GPSR / Stripe 主体限制等 2025 政策要点）</span>
+      <span class="meta-chip">免责声明：文中价格、费率、转化基线为示例估算；法规条款以官方最新文本为准</span>
+      <span class="meta-chip">反馈：飞书运维群置顶帖提交修订建议</span>
+    </div>
+  </footer>
+
+
+
+
+</div>
+</main>
+</div>
+<script>
+/* ================= 工具函数 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ================= 验收清单（本地保存 + 镜像同步） ================= */
+const STORE_KEY = 'wp_sop_progress_v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+function saveState(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+function updateProgress(){
+  const all = $$('input[data-key]');
+  const done = all.filter(i => i.checked).length;
+  $('#progLab').textContent = done + ' / ' + all.length;
+  $('#progBar').style.width = (all.length ? (done / all.length * 100) : 0) + '%';
+  const gTotal = $('#gateTotal'), gCount = $('#gateCount');
+  if (gTotal) gTotal.textContent = all.length;
+  if (gCount) gCount.textContent = done;
+}
+
+function applyKey(k){
+  $$('input[data-key="' + k + '"]').forEach(i => { i.checked = !!state[k]; });
+}
+$$('input[data-key]').forEach(i => applyKey(i.dataset.key));
+updateProgress();
+
+document.addEventListener('change', e => {
+  const inp = e.target.closest('input[data-key]');
+  if (!inp) return;
+  state[inp.dataset.key] = inp.checked;
+  saveState();
+  applyKey(inp.dataset.key);
+  updateProgress();
+});
+
+/* ================= 复制功能 ================= */
+function writeClipboard(text, btn){
+  const done = () => { const old = btn.textContent; btn.textContent = '已复制'; setTimeout(() => btn.textContent = old, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else { fallbackCopy(text, done); }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta); cb();
+}
+$$('.copy-btn[data-target]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = $(btn.dataset.target);
+    if (t) writeClipboard(t.textContent.trim(), btn);
+  });
+});
+const copyChk = $('#copyChecklist');
+if (copyChk) copyChk.addEventListener('click', () => {
+  const items = $$('input[data-key]:checked').map(i => {
+    const tx = i.closest('label.chk') ? i.closest('label.chk').querySelector('.tx') : null;
+    return tx ? tx.textContent.trim() : '';
+  }).filter(Boolean);
+  const text = '独立站建站验收清单（通过 ' + items.length + ' 项）\n' +
+    items.map((t, i) => (i + 1) + '. ' + t).join('\n');
+  writeClipboard(text, copyChk);
+});
+
+/* ================= 移动端抽屉 ================= */
+const sb = $('#sidebar'), mask = $('#mask'), burger = $('#burger');
+function closeNav(){ sb.classList.remove('open'); mask.classList.remove('on'); }
+if (burger) burger.addEventListener('click', () => { sb.classList.toggle('open'); mask.classList.toggle('on'); });
+if (mask) mask.addEventListener('click', closeNav);
+$$('#sideNav a').forEach(a => a.addEventListener('click', closeNav));
+
+/* ================= 侧边导航滚动定位 ================= */
+const navLinks = $$('#sideNav a');
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+    }
+  });
+}, { rootMargin: '-12% 0px -75% 0px' });
+$$('section.sec[id]').forEach(s => spy.observe(s));
+
+/* ================= ECharts（jsDelivr 主源，cdnjs 备用） ================= */
+function loadECharts(cb){
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js';
+  s.onload = () => cb();
+  s.onerror = () => {
+    const s2 = document.createElement('script');
+    s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js';
+    s2.onload = () => cb();
+    s2.onerror = () => cb();
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+}
+function chartFallback(el){
+  if (el) el.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#74859a;font-size:13px">图表组件未能加载（需联网访问 CDN）。请联网后刷新页面查看。</div>';
+}
+loadECharts(() => {
+  if (!window.echarts) { ['#ganttChart','#budgetChart','#funnelChart'].forEach(chartFallback); return; }
+  const charts = [];
+  const AXIS_C = '#74859a', LABEL_C = '#42566c', GRID_C = '#eef1f6';
+
+  /* --- 图 1：建站甘特图 --- */
+  const ganttEl = $('#ganttChart');
+  if (ganttEl) {
+    const phases = [
+      { name: 'P0 项目准备与需求梳理', s: 1, e: 3 },
+      { name: 'P1 域名与服务器', s: 2, e: 5 },
+      { name: 'P2 安装与安全基线', s: 5, e: 7 },
+      { name: 'P3 主题与品牌视觉', s: 7, e: 12 },
+      { name: 'P4 电商功能与插件', s: 10, e: 18 },
+      { name: 'P5 内容与合规', s: 12, e: 20 },
+      { name: 'P6 SEO 与数据埋点', s: 18, e: 23 },
+      { name: 'P7 测试、上线与交接', s: 23, e: 27 },
+      { name: 'P8 上线后日常运维', s: 27, e: 30 }
+    ];
+    const colors = { 'P0': '#0f766e', 'P1': '#0f766e', 'P2': '#0f766e', 'P3': '#0f766e', 'P4': '#0d9488', 'P5': '#0d9488', 'P6': '#0f766e', 'P7': '#b45309', 'P8': '#64748b' };
+    const axis = phases.map(p => p.name);
+    const milestones = [
+      { day: 5,  phase: 'P1 域名与服务器', label: '域名 + SSL 就绪' },
+      { day: 17, phase: 'P4 电商功能与插件', label: '支付沙箱通过' },
+      { day: 27, phase: 'P7 测试、上线与交接', label: '正式上线' }
+    ];
+    const g = echarts.init(ganttEl);
+    g.setOption({
+      tooltip: {
+        trigger: 'item',
+        formatter: p => {
+          if (p.seriesType === 'custom') return '<b>' + p.name + '</b><br>第 ' + p.value[0] + ' – ' + p.value[2] + ' 天';
+          if (p.seriesType === 'scatter') return '<b>' + p.data[2] + '</b><br>第 ' + p.data[0] + ' 天';
+          return '';
+        }
+      },
+      grid: { left: 8, right: 26, top: 6, bottom: 6, containLabel: true },
+      xAxis: {
+        type: 'value', min: 1, max: 30, interval: 5,
+        axisLabel: { color: AXIS_C, fontSize: 11 },
+        axisLine: { show: false }, axisTick: { show: false },
+        splitLine: { lineStyle: { color: GRID_C } }
+      },
+      yAxis: {
+        type: 'category', data: axis, inverse: true,
+        axisTick: { show: false }, axisLine: { show: false },
+        axisLabel: { color: LABEL_C, fontSize: 12 }
+      },
+      series: [
+        {
+          type: 'custom', name: '阶段',
+          encode: { x: [0, 2], y: 1 },
+          renderItem: (params, api) => {
+            const idx = api.value(1);
+            const s = api.coord([api.value(0), idx]);
+            const e = api.coord([api.value(2), idx]);
+            const h = api.size([0, 1])[1] * 0.42;
+            const rect = echarts.graphic.clipRectByRect(
+              { x: s[0], y: s[1] - h / 2, width: Math.max(e[0] - s[0], 2), height: h },
+              { x: params.coordSys.x, y: params.coordSys.y, width: params.coordSys.width, height: params.coordSys.height }
+            );
+            return rect ? { type: 'rect', shape: rect, style: api.style({ fill: api.value(3), r: 3 }) } : null;
+          },
+          data: phases.map(p => ({ name: p.name, value: [p.s, axis.indexOf(p.name), p.e, colors[p.name.split(' ')[0]]] }))
+        },
+        {
+          type: 'scatter', name: '里程碑',
+          symbol: 'diamond', symbolSize: 12,
+          itemStyle: { color: '#f59e0b', borderColor: '#fff', borderWidth: 1.5 },
+          label: { show: true, position: 'top', fontSize: 10.5, color: '#a16207', fontWeight: 700, formatter: p => p.data[2] },
+          data: milestones.map(m => [m.day, axis.indexOf(m.phase), m.label])
+        }
+      ]
+    });
+    charts.push(g);
+  }
+
+  /* --- 图 5：预算构成 --- */
+  const bgEl = $('#budgetChart');
+  if (bgEl) {
+    const b = echarts.init(bgEl);
+    b.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 8, right: 62, top: 8, bottom: 6, containLabel: true },
+      xAxis: { type: 'value', axisLabel: { color: AXIS_C, fontSize: 11 }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: GRID_C } } },
+      yAxis: { type: 'category', data: ['合规与主体', '付费插件', '服务器托管', '主题授权', '安全与监控', '域名'], inverse: true, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: LABEL_C, fontSize: 12 } },
+      series: [{
+        type: 'bar', barWidth: 18,
+        itemStyle: { color: '#0f766e', borderRadius: [0, 6, 6, 0] },
+        label: { show: true, position: 'right', formatter: '$' + '{c}', color: LABEL_C, fontSize: 11.5, fontWeight: 700 },
+        data: [900, 275, 240, 130, 75, 15]
+      }]
+    });
+    charts.push(b);
+  }
+
+  /* --- 图 4：转化漏斗 --- */
+  const fnEl = $('#funnelChart');
+  if (fnEl) {
+    const f = echarts.init(fnEl);
+    f.setOption({
+      tooltip: { trigger: 'item', formatter: p => p.name + '：' + p.value + '%（相对会话）' },
+      series: [{
+        type: 'funnel',
+        left: '14%', right: '10%', top: 12, bottom: 12,
+        minSize: '22%', maxSize: '100%', sort: 'descending', gap: 3,
+        label: { show: true, position: 'inside', formatter: '{b} {c}%', color: '#fff', fontWeight: 700, fontSize: 12.5 },
+        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        color: ['#134e4a', '#0f766e', '#0d9488', '#14b8a6', '#2dd4bf'],
+        data: [
+          { name: '会话访问', value: 100 },
+          { name: '浏览商品', value: 45 },
+          { name: '加入购物车', value: 12 },
+          { name: '开始结账', value: 6 },
+          { name: '完成支付', value: 3 }
+        ]
+      }]
+    });
+    charts.push(f);
+  }
+
+  window.addEventListener('resize', () => charts.forEach(c => c.resize()));
+});
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
