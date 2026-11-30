@@ -363,41 +363,41 @@
   };
 
   const CATEGORIES = [
-    { id: "ai", zh: "AI 与技术能力", en: "AI & Technical Capability" },
-    { id: "business", zh: "商业分析与组织", en: "Business & Organization" },
-    { id: "ecommerce", zh: "跨境电商与独立站", en: "E-Commerce & Independent Sites" },
-    { id: "growth", zh: "营销增长与创业", en: "Growth & Entrepreneurship" },
-    { id: "softskills", zh: "表达与个人影响力", en: "Communication & Influence" }
+    { id: "ai", zh: "AI 与核心能力", en: "AI & Core Capabilities" },
+    { id: "business", zh: "商业分析与企业", en: "Business & Enterprise" },
+    { id: "ecommerce", zh: "电商与网站建设", en: "E-Commerce & Web Building" },
+    { id: "growth", zh: "营销增长与创业", en: "Marketing & Growth" },
+    { id: "softskills", zh: "个人软实力", en: "Personal Soft Skills" }
   ];
 
   const RESOURCES = [
-    // 1. AI 与技术能力
+    // 1. AI 与核心能力
     {
       category: "ai",
       href: "./AI-Agent-Automation-Learning-Map/",
-      zh: "AI 智能体与自动化",
-      en: "AI Agent & Automation"
+      zh: "AI智能体与自动化工作流",
+      en: "AI Agent & Automation Workflows"
     },
     {
       category: "ai",
       href: "./ai-career-competitiveness-trend-skill-proof/",
-      zh: "AI 时代职业竞争力",
+      zh: "AI时代职业竞争力",
       en: "AI-Era Career Competitiveness"
     },
     {
       category: "ai",
       href: "./ai-era-computer-programming-for-everyone/",
-      zh: "AI 时代计算机与编程",
+      zh: "AI时代编程学习",
       en: "AI-Era Computer Programming"
     },
     {
       category: "ai",
       href: "./ai-information-retrieval-fact-check/",
-      zh: "AI 信息检索与事实核查",
+      zh: "AI信息检索与事实核查",
       en: "AI Information Retrieval & Fact-Checking"
     },
 
-    // 2. 商业分析与组织
+    // 2. 商业分析与企业
     {
       category: "business",
       href: "./business-analysis-market-research/",
@@ -408,7 +408,7 @@
       category: "business",
       href: "./data-analysis-business-decision/",
       zh: "数据分析与商业决策",
-      en: "Data Analysis & Business Decision"
+      en: "Data Analysis & Business Decisions"
     },
     {
       category: "business",
@@ -419,57 +419,63 @@
     {
       category: "business",
       href: "./large-enterprise-organization-work-system/",
-      zh: "大型企业组织与工作系统",
+      zh: "大型企业组织系统",
       en: "Enterprise Organization & Work Systems"
     },
     {
       category: "business",
       href: "./modern-large-enterprise-analysis/",
-      zh: "现代大型企业结构分析",
+      zh: "现代大型企业分析",
       en: "Modern Large Enterprise Analysis"
     },
     {
       category: "business",
       href: "./finance-literacy-knowledge-base/",
-      zh: "财经与金融通识",
+      zh: "财经与商业通识",
       en: "Finance & Economic Literacy"
     },
 
-    // 3. 跨境电商与独立站
+    // 3. 电商与网站建设
+    {
+      category: "ecommerce",
+      href: "./website-learning/",
+      zh: "网站开发与技术基础",
+      en: "Web Development & Technical Foundations"
+    },
     {
       category: "ecommerce",
       href: "./cross-border-ecommerce-self-study-guide/",
-      zh: "跨境电商系统运营",
-      en: "Cross-Border E-Commerce Operations"
+      zh: "跨境电商运营体系",
+      en: "Cross-Border E-Commerce System"
     },
     {
       category: "ecommerce",
       href: "./amazon-product-research-whitepaper/",
-      zh: "亚马逊选品与市场分析",
-      en: "Amazon Product Research & Analysis"
+      zh: "亚马逊选品分析",
+      en: "Amazon Product Research"
     },
     {
       category: "ecommerce",
       href: "./independent-site-operation-knowledge-graph/",
-      zh: "独立站全链路运营",
+      zh: "独立站运营体系",
       en: "Independent Site Operations"
     },
     {
       category: "ecommerce",
       href: "./Shopify-dtc-learning-manual/",
-      zh: "Shopify DTC 品牌运营",
-      en: "Shopify DTC Brand Operations"
+      zh: "Shopify DTC品牌运营",
+      en: "Shopify DTC Operations"
     },
     {
       category: "ecommerce",
       href: "./Shopify-store-building-sop/",
-      zh: "Shopify 独立站搭建",
+      zh: "Shopify独立站建站",
       en: "Shopify Store Building"
     },
     {
       category: "ecommerce",
       href: "./WordPress-website-building-sop/",
-      zh: "WordPress 独立站搭建",
+      zh: "WordPress独立站建站",
       en: "WordPress Website Building"
     },
 
@@ -477,19 +483,19 @@
     {
       category: "growth",
       href: "./Meta-Google-advertising-sop-guide/",
-      zh: "Meta 与 Google 广告投放",
+      zh: "Meta与Google广告投放",
       en: "Meta & Google Advertising"
     },
     {
       category: "growth",
       href: "./seo-geo-growth-digital-marketing-system/",
-      zh: "SEO 与 GEO 数字营销增长",
-      en: "SEO & GEO Digital Marketing Growth"
+      zh: "SEO与GEO数字营销",
+      en: "SEO & GEO Digital Marketing"
     },
     {
       category: "growth",
       href: "./product-operation-growth-strategy-user-research-retention-monetization/",
-      zh: "产品运营与用户增长策略",
+      zh: "产品运营与增长策略",
       en: "Product Operations & Growth Strategy"
     },
     {
@@ -499,7 +505,7 @@
       en: "Solo Entrepreneurship & One-Person Business"
     },
 
-    // 5. 表达与个人影响力
+    // 5. 个人软实力
     {
       category: "softskills",
       href: "./personal-brand-professional-influence/",
@@ -509,8 +515,8 @@
     {
       category: "softskills",
       href: "./sales-negotiation-skills/",
-      zh: "销售与商业谈判",
-      en: "Sales & Business Negotiation"
+      zh: "销售与谈判能力",
+      en: "Sales & Negotiation Skills"
     },
     {
       category: "softskills",
